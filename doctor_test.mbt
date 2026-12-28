@@ -906,3 +906,80 @@ test "link pair: access/trunk mismatch and different subnets" {
   assert_eq(diags.length(), 1)
   assert_true(diags[0].message.contains("同一网段"))
 }
+
+///|
+test "intent: config matching lab requirements passes" {
+  let config =
+    #|vlan batch 10 20
+    #|interface GigabitEthernet0/0/1
+    #| port link-type access
+    #| port default vlan 10
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10 20
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #|interface Vlanif20
+    #| ip address 192.168.20.1 24
+    #|
+  let intent =
+    #|vlan 10 20
+    #|gateway 10 192.168.10.1/24
+    #|gateway 20 192.168.20.1/24
+    #|subnet 192.168.20.0/24
+    #|trunk-allow 10 20
+    #|access GigabitEthernet0/0/1 vlan 10
+    #|
+  assert_eq(
+    @vrp-lab-doctor.check_intent(
+      config,
+      @vrp-lab-doctor.parse_intent(intent),
+    ).length(),
+    0,
+  )
+  assert_true(
+    @vrp-lab-doctor.intent_report(config, intent).contains("全部对上"),
+  )
+}
+
+///|
+test "intent: missing vlan and wrong gateway are reported" {
+  let config =
+    #|vlan batch 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.9 24
+    #|
+  let intent =
+    #|vlan 10 20
+    #|gateway 10 192.168.10.1/24
+    #|gateway 20 192.168.20.1/24
+    #|
+  let diags = @vrp-lab-doctor.check_intent(
+    config,
+    @vrp-lab-doctor.parse_intent(intent),
+  )
+  // VLAN20 没建 + 网关10 配错 + Vlanif20 不存在 = 3
+  assert_eq(diags.length(), 3)
+}
+
+///|
+test "intent: trunk allow and access assignment mismatch" {
+  let config =
+    #|vlan batch 10 20
+    #|interface GigabitEthernet0/0/1
+    #| port link-type access
+    #| port default vlan 20
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10
+    #|
+  let intent =
+    #|trunk-allow 10 20
+    #|access GigabitEthernet0/0/1 vlan 10
+    #|
+  let diags = @vrp-lab-doctor.check_intent(
+    config,
+    @vrp-lab-doctor.parse_intent(intent),
+  )
+  assert_eq(diags.length(), 2)
+}
