@@ -1271,3 +1271,64 @@ test "check p: vty aaa with local-user passes, console none not reported" {
     #|
   assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
 }
+
+///|
+test "check q: mtu out of range is an error" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/1
+      #| mtu 15000
+      #| ip address 10.0.0.1 30
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 2)
+  assert_true(errors[0].fix.contains("mtu 1500"))
+}
+
+///|
+test "check q: tiny mtu warns but pppoe 1492 passes" {
+  let warnings = warnings_of(
+    (
+      #|interface GigabitEthernet0/0/1
+      #| mtu 200
+      #| ip address 10.0.0.1 30
+      #|
+    ),
+  )
+  assert_eq(warnings.length(), 1)
+  let ok =
+    #|interface Dialer1
+    #| mtu 1492
+    #| tcp adjust-mss 1452
+    #| ip address 10.0.0.1 30
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(ok).length(), 0)
+}
+
+///|
+test "check q: tcp adjust-mss larger than mtu minus header warns" {
+  let warnings = warnings_of(
+    (
+      #|interface GigabitEthernet0/0/1
+      #| mtu 1400
+      #| tcp adjust-mss 1460
+      #| ip address 10.0.0.1 30
+      #|
+    ),
+  )
+  assert_eq(warnings.length(), 1)
+  assert_true(warnings[0].fix.contains("1360"))
+}
+
+///|
+test "check q: jumbo mtu 9000 with matching mss passes" {
+  let text =
+    #|interface GigabitEthernet0/0/1
+    #| mtu 9000
+    #| tcp adjust-mss 8960
+    #| ip address 10.0.0.1 30
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}

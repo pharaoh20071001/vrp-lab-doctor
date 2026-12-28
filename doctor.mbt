@@ -52,6 +52,10 @@ pub(all) struct InterfaceConfig {
   mut dot1q_vid : Int32
   mut dot1q_line : Int32
   mut arp_broadcast : Bool
+  mut mtu : Int32
+  mut mtu_line : Int32
+  mut tcp_mss : Int32
+  mut tcp_mss_line : Int32
 }
 
 ///|
@@ -471,6 +475,10 @@ fn new_interface(name : String, line : Int32) -> InterfaceConfig {
     dot1q_vid: -1,
     dot1q_line: 0,
     arp_broadcast: false,
+    mtu: -1,
+    mtu_line: 0,
+    tcp_mss: -1,
+    tcp_mss_line: 0,
   }
 }
 
@@ -1165,6 +1173,23 @@ pub fn parse_config(text : String) -> ParsedConfig {
       lower_ascii(tokens[1]) == "broadcast" &&
       lower_ascii(tokens[2]) == "enable" {
       iface.arp_broadcast = true
+    } else if head == "mtu" && tokens.length() >= 2 {
+      match parse_int(tokens[1]) {
+        Some(v) => {
+          iface.mtu = v
+          iface.mtu_line = line_number
+        }
+        None => ()
+      }
+    } else if head == "tcp" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "adjust-mss" {
+      match parse_int(tokens[2]) {
+        Some(v) => {
+          iface.tcp_mss = v
+          iface.tcp_mss_line = line_number
+        }
+        None => ()
+      }
     } else if head == "shutdown" {
       iface.shutdown = true
       iface.shutdown_line = line_number
@@ -2183,6 +2208,47 @@ fn check_management_security(
 }
 
 ///|
+/// 检查 q：接口 MTU 与 TCP MSS 异常。
+/// - MTU 超出 IP 允许范围 68-9600（多半多敲/少敲一位数）
+/// - MTU 小于 576 明显异常小，大包全被分片、性能雪崩（只提醒）
+/// - tcp adjust-mss 比 MTU-40 还大，钳制等于没钳（只提醒）
+/// 没配 mtu 的接口用默认 1500，不报；PPPoE 的 1492 之类正常值不报。
+fn check_mtu(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for iface in config.interfaces {
+    if iface.mtu >= 0 && (iface.mtu < 68 || iface.mtu > 9600) {
+      diagnostics.push(
+        error_diag(
+          iface.mtu_line,
+          "接口 \{iface.name} 的 mtu \{iface.mtu} 超出合理范围 68-9600，多半是多敲或少敲了一位数。MTU 写错时小包能通、大包黑洞，是实验里最难查的那种半通不通。",
+          "进 interface \{iface.name} 改回 mtu 1500（巨帧实验才用 9000 一类大值，且两端要一致）",
+        ),
+      )
+    } else if iface.mtu >= 68 && iface.mtu < 576 {
+      diagnostics.push(
+        warning_diag(
+          iface.mtu_line,
+          "接口 \{iface.name} 的 mtu 只有 \{iface.mtu}，远小于以太网默认 1500。能通是能通，但大包全被切碎分片，传文件慢得离谱；不是实验专门要求的话多半写错了。",
+          "确认实验要求，否则进 interface \{iface.name} 改回 mtu 1500",
+        ),
+      )
+    }
+    if iface.tcp_mss >= 0 && iface.mtu >= 68 &&
+      iface.tcp_mss > iface.mtu - 40 {
+      diagnostics.push(
+        warning_diag(
+          iface.tcp_mss_line,
+          "接口 \{iface.name} 的 tcp adjust-mss \{iface.tcp_mss} 比 mtu \{iface.mtu} 减去 IP/TCP 头 40 字节还大。MSS 钳制就是为了让 TCP 段塞得进 MTU，钳得比 MTU 还大等于没钳，大包照样被丢。",
+          "把 tcp adjust-mss 改成 \{iface.mtu - 40} 或更小",
+        ),
+      )
+    }
+  }
+}
+
+///|
 /// 对整段配置做全部检查，结果按行号排序（同行错误排在提醒前面）。
 pub fn check_config(text : String) -> Array[Diagnostic] {
   let config = parse_config(text)
@@ -2203,6 +2269,7 @@ pub fn check_config(text : String) -> Array[Diagnostic] {
   check_nat(config, diagnostics)
   check_subinterfaces(config, diagnostics)
   check_management_security(config, diagnostics)
+  check_mtu(config, diagnostics)
   sort_diagnostics(diagnostics)
   diagnostics
 }
