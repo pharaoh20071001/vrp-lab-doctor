@@ -16,9 +16,22 @@ pub fn parse_config(String) -> ParsedConfig
 
 pub fn report(String) -> String
 
+pub fn report_json(String) -> String
+
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
+pub(all) struct DhcpPool {
+  name : String
+  line : Int32
+  mut network_value : Int64
+  mut prefix : Int32
+  mut gateway_text : String
+  mut gateway_value : Int64
+  mut gateway_line : Int32
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Diagnostic {
   line : Int32
@@ -47,18 +60,49 @@ pub(all) struct InterfaceConfig {
   mut shutdown : Bool
   mut shutdown_line : Int32
   vlanif_id : Int32
+  mut description : String
+  mut description_line : Int32
+  mut eth_trunk_id : Int32
+  mut trunk_members : Array[String]
+}
+
+#derive(@debug.Debug)
+pub(all) struct OspfNetwork {
+  network_text : String
+  network_value : Int64
+  wildcard_value : Int64
+  area_text : String
+  line : Int32
 }
 
 #derive(@debug.Debug)
 pub(all) struct ParsedConfig {
   vlans : Array[Int32]
   interfaces : Array[InterfaceConfig]
+  ospf_networks : Array[OspfNetwork]
+  ospf_interface_areas : Array[(String, String, Int32)]
+  static_routes : Array[StaticRoute]
+  acls_defined : Array[String]
+  acl_refs : Array[(String, String, Int32)]
+  dhcp_enabled : Bool
+  dhcp_pools : Array[DhcpPool]
+  dhcp_global_ifaces : Array[(String, Int32)]
 }
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Severity {
   Error
   Warning
+}
+
+#derive(@debug.Debug)
+pub(all) struct StaticRoute {
+  dest_text : String
+  dest_value : Int64
+  prefix : Int32
+  nexthop_text : String
+  nexthop_value : Int64
+  line : Int32
 }
 
 // Type aliases

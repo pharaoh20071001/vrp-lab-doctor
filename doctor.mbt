@@ -1369,10 +1369,10 @@ fn check_eth_trunk_and_description(
           ),
         )
       }
-      for member in iface.trunk_members {
+      for member_name in iface.trunk_members {
         let mut found = false
         for other in config.interfaces {
-          if lower_ascii(other.name) == lower_ascii(member) {
+          if lower_ascii(other.name) == lower_ascii(member_name) {
             found = true
           }
         }
@@ -1380,7 +1380,7 @@ fn check_eth_trunk_and_description(
           diagnostics.push(
             warning_diag(
               iface.line,
-              "Eth-Trunk\{trunk_id} 的成员口 \{member} 在配置里不存在，接口名是不是抄错了？",
+              "Eth-Trunk\{trunk_id} 的成员口 \{member_name} 在配置里不存在，接口名是不是抄错了？",
               "对照 display interface brief 确认成员口名字",
             ),
           )
