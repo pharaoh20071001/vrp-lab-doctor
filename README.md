@@ -12,7 +12,7 @@
 
 这个工具就是把这一步自动化：贴入 `display current-configuration` 的配置文本，它逐行检查实验里最常见的坑，按行号排好，每条都给中文说明和修复命令。改完再贴回来体检，全绿了再去 ping。
 
-## 已实现的检查（v0.1）
+## 检查规则表
 
 | 检查 | 级别 | 说明 |
 | --- | --- | --- |
@@ -21,6 +21,20 @@
 | IP 地址重复 | 错误 | 两个接口配了同一个 IP |
 | 网关/网段问题 | 错误 | IP 或掩码格式写错；IP 是网络地址/广播地址（/31、/32 不报）；同一设备两个三层接口网段重叠 |
 | trunk 口没放行 | 提醒 | trunk 接口一条 `allow-pass` 都没有，或只放行了默认 VLAN 1 |
+| OSPF network 网段无接口 IP | 错误 | `network` 宣告的网段（按反掩码算）里没有任何接口 IP，邻居建不起来 |
+| OSPF 区域不一致 | 提醒 | 同一进程宣告多个区域（非 ABR 多半抄错）；接口 `ospf enable` 区域与 `network` 宣告对不上 |
+| 静态路由下一跳不可达 | 错误 | 下一跳不在本机任何直连网段里 |
+| 静态路由目标与直连重叠 | 提醒 | 目标网段和直连网段重叠，直连优先级更高，这条路由不会生效 |
+
+## 排错流程
+
+1. 在设备或 eNSP 里敲 `display current-configuration`，把整段配置复制出来。
+2. 贴进工具跑体检，先看【错误】再看【提醒】，按行号从上往下改；每条都给了修复命令，照着敲。
+3. 改完再贴回来体检一遍，直到报告说「✅ 体检通过」。
+4. 还 ping 不通时，按报告提示查工具看不到的部分：对端设备配置、PC 的 IP/网关/掩码、线有没有接对口、接口物理状态（`display interface brief`）。
+5. 两台设备互联的实验，两边的配置各体检一遍；trunk 两端放行的 VLAN、相连接口的区域号要人工对照一致。
+
+示例配置在 `examples/`：`correct.cfg` 是配对的配置（零诊断），`typical-errors.cfg` 埋了常见坑，`expected-report.md` 是两份的预期报告。
 
 解析支持的写法：`vlan batch 10 20`、`vlan batch 10 to 20`、`vlan 10`、`interface X` 视图块、`port link-type access/trunk`、`port default vlan N`、`port trunk allow-pass vlan ...`（含 `all` 和范围）、`port trunk pvid vlan N`、`ip address A.B.C.D 255.255.255.0` / `ip address A.B.C.D 24` / `ip address A.B.C.D/24`、`shutdown` / `undo shutdown`、`interface VlanifN`。认不出的行直接跳过，不中断。
 
@@ -43,6 +57,7 @@ moon test
 ```moonbit
 let text = "...贴入你的 VRP 配置..."
 println(@doctor.report(text))          // 中文体检报告
+println(@doctor.report_json(text))     // JSON 诊断，接编辑器/脚本用
 let diags = @doctor.check_config(text) // 结构化诊断列表（行号/级别/说明/改法）
 ```
 
@@ -93,11 +108,11 @@ interface Vlanif20
 
 ## 计划
 
-- **OSPF 检查**：`network` 网段和接口 IP 对不上、区域号两端不一致、router-id 重复
-- **静态路由检查**：下一跳不在直连网段、出接口写错
+- **ACL / DHCP 检查**：引用未定义的 ACL、DHCP 地址池与 Vlanif 网段不一致
+- **Eth-Trunk 检查**：成员口缺失、单成员聚合、成员口误配 IP
 - **多设备拓扑对照**：贴入两台设备的配置，查 trunk 两端 allow-pass 不一致、access/trunk 模式对不上、两端网关不在同一网段
 - **实验意图对照**：先填实验要求（哪个 VLAN、网关是多少），再和实际配置逐项对
-- 命令行版：从文件读配置、输出 JSON 诊断，方便接编辑器
+- 命令行版：从文件读配置（JSON 诊断已可通过 `report_json` 输出）
 
 ## AI 辅助开发说明
 
