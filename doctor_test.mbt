@@ -364,3 +364,46 @@ test "ospf: multiple areas warn, interface area mismatch warns" {
   )
   assert_eq(warnings.length(), 2)
 }
+
+///|
+test "static route: reachable nexthop to remote network passes" {
+  let text =
+    #|vlan batch 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #|#
+    #|ip route-static 192.168.30.0 255.255.255.0 192.168.10.2
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "static route: nexthop outside connected subnets is an error" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #|#
+      #|ip route-static 192.168.30.0 24 10.0.0.2
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("下一跳"))
+}
+
+///|
+test "static route: destination overlapping connected subnet warns" {
+  let warnings = warnings_of(
+    (
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #|#
+      #|ip route-static 192.168.10.0/24 192.168.10.2
+      #|
+    ),
+  )
+  assert_eq(warnings.length(), 1)
+}

@@ -59,6 +59,18 @@ pub(all) struct OspfNetwork {
 }
 
 ///|
+/// 一条静态路由：目标网段 + 下一跳。
+#derive(Debug)
+pub(all) struct StaticRoute {
+  dest_text : String
+  dest_value : Int64
+  prefix : Int32
+  nexthop_text : String
+  nexthop_value : Int64
+  line : Int32
+}
+
+///|
 /// 整段配置解析结果：建过的 VLAN + 所有接口块 + OSPF 宣告。
 #derive(Debug)
 pub(all) struct ParsedConfig {
@@ -66,6 +78,7 @@ pub(all) struct ParsedConfig {
   interfaces : Array[InterfaceConfig]
   ospf_networks : Array[OspfNetwork]
   ospf_interface_areas : Array[(String, String, Int32)]
+  static_routes : Array[StaticRoute]
 }
 
 // ---------- 基础字符串工具 ----------
@@ -449,6 +462,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
   let interfaces : Array[InterfaceConfig] = []
   let ospf_networks : Array[OspfNetwork] = []
   let ospf_interface_areas : Array[(String, String, Int32)] = []
+  let static_routes : Array[StaticRoute] = []
   let lines = split_lines(text)
   let mut current = -1
   let mut in_ospf = false
@@ -487,6 +501,64 @@ pub fn parse_config(text : String) -> ParsedConfig {
           })
         _ => ()
       }
+      continue
+    }
+    if head == "ip" &&
+      tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "route-static" {
+      // ip route-static 目标 掩码 下一跳 [优先级]，也认 目标/前缀 下一跳
+      let mut dest_text = tokens[2]
+      let mut prefix = -1
+      let mut nexthop_index = 4
+      if tokens[2].contains("/") {
+        let parts : Array[String] = []
+        let mut cur = StringBuilder()
+        for c in tokens[2] {
+          if c == '/' {
+            parts.push(cur.to_string())
+            cur = StringBuilder()
+          } else {
+            cur.write_char(c)
+          }
+        }
+        parts.push(cur.to_string())
+        if parts.length() == 2 {
+          dest_text = parts[0]
+          match parse_int(parts[1]) {
+            Some(v) => prefix = v
+            None => ()
+          }
+          nexthop_index = 3
+        }
+      } else if tokens[3].contains(".") {
+        match mask_to_prefix(tokens[3]) {
+          Some(v) => prefix = v
+          None => ()
+        }
+      } else {
+        match parse_int(tokens[3]) {
+          Some(v) => prefix = v
+          None => ()
+        }
+      }
+      if nexthop_index < tokens.length() {
+        match (parse_ipv4(dest_text), parse_ipv4(tokens[nexthop_index])) {
+          (Some(dest), Some(nexthop)) =>
+            if prefix >= 0 && prefix <= 32 {
+              static_routes.push({
+                dest_text,
+                dest_value: dest,
+                prefix,
+                nexthop_text: tokens[nexthop_index],
+                nexthop_value: nexthop,
+                line: line_number,
+              })
+            }
+          _ => ()
+        }
+      }
+      current = -1
+      in_ospf = false
       continue
     }
     if head == "vlan" && tokens.length() >= 2 {
@@ -591,7 +663,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
       iface.shutdown_line = 0
     }
   }
-  { vlans, interfaces, ospf_networks, ospf_interface_areas, }
+  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, }
 }
 
 // ---------- 五类检查 ----------
@@ -959,6 +1031,56 @@ fn check_ospf(
 }
 
 ///|
+/// 检查 g：静态路由。
+/// - 下一跳不在任何直连网段里（包发不出去，多半下一跳或接口 IP 写错）
+/// - 目标网段和直连网段重叠（直连路由优先级更高，这条静态路由不会生效）
+fn check_static_routes(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for route in config.static_routes {
+    let mut nexthop_connected = false
+    for iface in config.interfaces {
+      if iface.ip_value >= 0 && iface.prefix >= 0 && iface.mask_valid {
+        let net = network_of(iface.ip_value, iface.prefix)
+        if route.nexthop_value >= net &&
+          route.nexthop_value < net + subnet_size(iface.prefix) {
+          nexthop_connected = true
+        }
+      }
+    }
+    if !nexthop_connected {
+      diagnostics.push(
+        error_diag(
+          route.line,
+          "静态路由到 \{route.dest_text}/\{route.prefix} 的下一跳 \{route.nexthop_text} 不在本机任何直连网段里。下一跳必须是直连网段里的对端地址，不然包发不出去。",
+          "把下一跳改成对端接口的 IP，并确认本机接口和它在同一网段",
+        ),
+      )
+    }
+    if route.prefix > 0 {
+      let dest_net = network_of(route.dest_value, route.prefix)
+      let dest_end = dest_net + subnet_size(route.prefix) - 1
+      for iface in config.interfaces {
+        if iface.ip_value >= 0 && iface.prefix >= 0 && iface.mask_valid {
+          let net = network_of(iface.ip_value, iface.prefix)
+          let end = net + subnet_size(iface.prefix) - 1
+          if dest_net <= end && net <= dest_end {
+            diagnostics.push(
+              warning_diag(
+                route.line,
+                "静态路由的目标网段 \{route.dest_text}/\{route.prefix} 和接口 \{iface.name} 的直连网段重叠。直连路由优先级更高，这条静态路由大概率不会生效，目标网段是不是写错了？",
+                "确认目标是不是远端网段，如 192.168.30.0/24 这种本机没有直连的网段",
+              ),
+            )
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
 /// 对整段配置做全部检查，结果按行号排序（同行错误排在提醒前面）。
 pub fn check_config(text : String) -> Array[Diagnostic] {
   let config = parse_config(text)
@@ -969,6 +1091,7 @@ pub fn check_config(text : String) -> Array[Diagnostic] {
   check_subnets(config, diagnostics)
   check_trunk_allow_pass(config, diagnostics)
   check_ospf(config, diagnostics)
+  check_static_routes(config, diagnostics)
   sort_diagnostics(diagnostics)
   diagnostics
 }
