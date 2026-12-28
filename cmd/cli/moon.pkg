@@ -1,0 +1,6 @@
+import {
+  "pharaoh20071001/vrp-lab-doctor" @doctor,
+  "moonbitlang/core/env" @env,
+}
+
+pkgtype(kind: "executable")

@@ -983,3 +983,29 @@ test "intent: trunk allow and access assignment mismatch" {
   )
   assert_eq(diags.length(), 2)
 }
+
+///|
+test "cli helpers: exit code, colored report, version, usage" {
+  assert_eq(@vrp-lab-doctor.exit_code_of("vlan batch 10\n"), 0)
+  assert_eq(
+    @vrp-lab-doctor.exit_code_of(@vrp-lab-doctor.example_config()),
+    1,
+  )
+  // 只有提醒时退出码为 0
+  assert_eq(
+    @vrp-lab-doctor.exit_code_of(
+      "interface GigabitEthernet0/0/24\n port link-type trunk\n",
+    ),
+    0,
+  )
+  let colored = @vrp-lab-doctor.report_colored(
+    @vrp-lab-doctor.example_config(),
+  )
+  assert_true(colored.contains("\u{1b}[31m"))
+  assert_true(colored.contains("【错误】"))
+  assert_true(
+    @vrp-lab-doctor.report_colored("vlan batch 10\n").contains("体检通过"),
+  )
+  assert_eq(@vrp-lab-doctor.version(), "0.3.0")
+  assert_true(@vrp-lab-doctor.cli_usage().contains("--demo"))
+}

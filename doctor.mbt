@@ -2659,3 +2659,77 @@ pub fn report_json(text : String) -> String {
   out.write_string("]}")
   out.to_string()
 }
+
+///|
+/// 工具版本号。
+pub fn version() -> String {
+  "0.3.0"
+}
+
+///|
+/// 退出码约定：0 = 没错误（提醒不算失败），1 = 有错误。脚本/CI 用。
+pub fn exit_code_of(text : String) -> Int32 {
+  for diag in check_config(text) {
+    if diag.severity == Error {
+      return 1
+    }
+  }
+  0
+}
+
+///|
+/// 终端彩色报告：错误红色、提醒黄色、通过绿色（ANSI 转义）。
+/// 管道/重定向时请用普通 report，避免颜色码污染文件。
+pub fn report_colored(text : String) -> String {
+  let diagnostics = check_config(text)
+  let mut errors = 0
+  let mut warnings = 0
+  for diag in diagnostics {
+    match diag.severity {
+      Error => errors += 1
+      Warning => warnings += 1
+    }
+  }
+  let out = StringBuilder()
+  out.write_string("\u{1b}[1m华为实验配置体检报告\u{1b}[0m\n")
+  if diagnostics.length() == 0 {
+    out.write_string("\u{1b}[32m✅ 体检通过，没发现问题。\u{1b}[0m\n")
+    return out.to_string()
+  }
+  out.write_string("发现 \{errors} 个错误、\{warnings} 个提醒：\n")
+  for diag in diagnostics {
+    match diag.severity {
+      Error =>
+        out.write_string(
+          "\u{1b}[31m- 第 \{diag.line} 行【错误】\{diag.message}\u{1b}[0m\n",
+        )
+      Warning =>
+        out.write_string(
+          "\u{1b}[33m- 第 \{diag.line} 行【提醒】\{diag.message}\u{1b}[0m\n",
+        )
+    }
+    out.write_string("  改法：`\{diag.fix}`\n")
+  }
+  out.to_string()
+}
+
+///|
+/// CLI 帮助文本。
+pub fn cli_usage() -> String {
+  let text =
+    #|vrp-lab-doctor 华为实验配置体检
+    #|
+    #|用法：
+    #|  moon run cmd/cli -- --demo            跑内置示例配置
+    #|  moon run cmd/cli -- "配置文本"        体检一段配置（多行用引号包住）
+    #|  moon run cmd/cli -- --json "配置"     输出 JSON 诊断
+    #|  moon run cmd/cli -- --color "配置"    彩色报告
+    #|  moon run cmd/cli -- --help            本帮助
+    #|  moon run cmd/cli -- --version         版本号
+    #|
+    #|退出码：0 没错误，1 有错误，2 参数不对。
+    #|说明：MoonBit 同步标准库没有文件/stdin 读取 API，配置文本走参数传入；
+    #|      作为库使用时直接把文件内容读成 String 调 report/check_config。
+    #|
+  text
+}
