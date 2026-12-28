@@ -407,3 +407,37 @@ test "static route: destination overlapping connected subnet warns" {
   )
   assert_eq(warnings.length(), 1)
 }
+
+///|
+test "examples: correct config shape passes, typical errors are caught" {
+  let correct =
+    #|vlan batch 10 20
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10 20
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 255.255.255.0
+    #|interface Vlanif20
+    #| ip address 192.168.20.1 24
+    #|ospf 1
+    #| area 0.0.0.0
+    #|  network 192.168.10.0 0.0.0.255
+    #|ip route-static 192.168.30.0 255.255.255.0 192.168.10.2
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(correct).length(), 0)
+  let errors = errors_of(
+    (
+      #|vlan batch 10 20
+      #|interface GigabitEthernet0/0/2
+      #| port link-type access
+      #| port default vlan 30
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #| shutdown
+      #|interface Vlanif20
+      #| ip address 192.168.10.2 24
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 3)
+}
