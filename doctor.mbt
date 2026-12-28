@@ -79,6 +79,8 @@ pub(all) struct ParsedConfig {
   ospf_networks : Array[OspfNetwork]
   ospf_interface_areas : Array[(String, String, Int32)]
   static_routes : Array[StaticRoute]
+  acls_defined : Array[String]
+  acl_refs : Array[(String, String, Int32)]
 }
 
 // ---------- 基础字符串工具 ----------
@@ -463,6 +465,8 @@ pub fn parse_config(text : String) -> ParsedConfig {
   let ospf_networks : Array[OspfNetwork] = []
   let ospf_interface_areas : Array[(String, String, Int32)] = []
   let static_routes : Array[StaticRoute] = []
+  let acls_defined : Array[String] = []
+  let acl_refs : Array[(String, String, Int32)] = []
   let lines = split_lines(text)
   let mut current = -1
   let mut in_ospf = false
@@ -561,6 +565,22 @@ pub fn parse_config(text : String) -> ParsedConfig {
       in_ospf = false
       continue
     }
+    if head == "acl" && tokens.length() >= 2 {
+      // acl number 2000 / acl 2000 / acl name XXX
+      let second = lower_ascii(tokens[1])
+      if (second == "number" || second == "name") && tokens.length() >= 3 {
+        if !contains_str(acls_defined, tokens[2]) {
+          acls_defined.push(tokens[2])
+        }
+      } else if second != "number" && second != "name" {
+        if !contains_str(acls_defined, tokens[1]) {
+          acls_defined.push(tokens[1])
+        }
+      }
+      current = -1
+      in_ospf = false
+      continue
+    }
     if head == "vlan" && tokens.length() >= 2 {
       if lower_ascii(tokens[1]) == "batch" {
         for vlan in parse_vlan_list(tokens, 2) {
@@ -653,6 +673,18 @@ pub fn parse_config(text : String) -> ParsedConfig {
           ospf_interface_areas.push((iface.name, tokens[i + 1], line_number))
         }
       }
+    } else if head == "traffic-filter" {
+      // traffic-filter inbound acl 2000 / traffic-filter inbound acl name XXX
+      for i in 0..<(tokens.length() - 1) {
+        if lower_ascii(tokens[i]) == "acl" {
+          let mut ref_index = i + 1
+          if lower_ascii(tokens[ref_index]) == "name" &&
+            ref_index + 1 < tokens.length() {
+            ref_index += 1
+          }
+          acl_refs.push((iface.name, tokens[ref_index], line_number))
+        }
+      }
     } else if head == "shutdown" {
       iface.shutdown = true
       iface.shutdown_line = line_number
@@ -663,7 +695,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
       iface.shutdown_line = 0
     }
   }
-  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, }
+  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, }
 }
 
 // ---------- 五类检查 ----------
@@ -1081,6 +1113,26 @@ fn check_static_routes(
 }
 
 ///|
+/// 检查 h：ACL 引用未定义。traffic-filter 引了一个没建过的 ACL，
+/// 过滤规则等于没生效，实验里查半天查不到。
+fn check_acl_refs(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for (iface_name, acl_id, line) in config.acl_refs {
+    if !contains_str(config.acls_defined, acl_id) {
+      diagnostics.push(
+        error_diag(
+          line,
+          "接口 \{iface_name} 的 traffic-filter 引用了 ACL \{acl_id}，但整段配置里没定义这个 ACL。ACL 没建，过滤规则不会生效。",
+          "先在 system-view 敲 acl number \{acl_id} 并写 rule，再回来配 traffic-filter",
+        ),
+      )
+    }
+  }
+}
+
+///|
 /// 对整段配置做全部检查，结果按行号排序（同行错误排在提醒前面）。
 pub fn check_config(text : String) -> Array[Diagnostic] {
   let config = parse_config(text)
@@ -1092,6 +1144,7 @@ pub fn check_config(text : String) -> Array[Diagnostic] {
   check_trunk_allow_pass(config, diagnostics)
   check_ospf(config, diagnostics)
   check_static_routes(config, diagnostics)
+  check_acl_refs(config, diagnostics)
   sort_diagnostics(diagnostics)
   diagnostics
 }

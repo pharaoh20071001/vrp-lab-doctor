@@ -461,3 +461,28 @@ test "report_json: counts, fields and escaping" {
   let clean = @vrp-lab-doctor.report_json("vlan batch 10\n")
   assert_eq(clean, "{\"errors\":0,\"warnings\":0,\"diagnostics\":[]}")
 }
+
+///|
+test "acl: defined acl referenced by traffic-filter passes" {
+  let text =
+    #|acl number 2000
+    #| rule 5 deny source 192.168.10.5 0
+    #|#
+    #|interface GigabitEthernet0/0/1
+    #| traffic-filter inbound acl 2000
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "acl: traffic-filter referencing undefined acl is an error" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/1
+      #| traffic-filter inbound acl 3000
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("ACL 3000"))
+}
