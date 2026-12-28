@@ -2963,7 +2963,7 @@ pub fn report_json(text : String) -> String {
 ///|
 /// 工具版本号。
 pub fn version() -> String {
-  "0.3.0"
+  "0.4.0"
 }
 
 ///|

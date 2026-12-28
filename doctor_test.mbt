@@ -1006,7 +1006,7 @@ test "cli helpers: exit code, colored report, version, usage" {
   assert_true(
     @vrp-lab-doctor.report_colored("vlan batch 10\n").contains("体检通过"),
   )
-  assert_eq(@vrp-lab-doctor.version(), "0.3.0")
+  assert_eq(@vrp-lab-doctor.version(), "0.4.0")
   assert_true(@vrp-lab-doctor.cli_usage().contains("--demo"))
 }
 
