@@ -1,5 +1,3 @@
-// vrp-lab-doctor 网页版检查核心：由 MoonBit 源码 cmd/web + doctor.mbt 编译生成，请勿手改。
-// 重新生成：moon build --target js --release cmd/web && cp _build/js/release/build/cmd/web/web.js web/doctor.js
 function _M0TPC16string10StringView(param0, param1, param2) {
   this.str = param0;
   this.start = param1;
@@ -44,7 +42,7 @@ function _M0TPB5ArrayGiE(param0, param1) {
   this.buf = param0;
   this.len = param1;
 }
-function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor15InterfaceConfig(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16, param17, param18, param19, param20, param21, param22, param23, param24, param25, param26, param27, param28) {
+function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor15InterfaceConfig(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16, param17, param18, param19, param20, param21, param22, param23, param24, param25, param26, param27, param28, param29, param30, param31) {
   this.name = param0;
   this.line = param1;
   this.link_type = param2;
@@ -74,6 +72,13 @@ function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor15InterfaceConfig(param0, pa
   this.mtu_line = param26;
   this.tcp_mss = param27;
   this.tcp_mss_line = param28;
+  this.dhcp_select_relay = param29;
+  this.dhcp_select_relay_line = param30;
+  this.dhcp_relay_servers = param31;
+}
+function _M0TPB5ArrayGUsiEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
 }
 function _M0TPB5ArrayGRP215pharaoh2007100118vrp_2dlab_2ddoctor15InterfaceConfigE(param0, param1) {
   this.buf = param0;
@@ -92,10 +97,6 @@ function _M0TPB5ArrayGRP215pharaoh2007100118vrp_2dlab_2ddoctor11StaticRouteE(par
   this.len = param1;
 }
 function _M0TPB5ArrayGRP215pharaoh2007100118vrp_2dlab_2ddoctor8DhcpPoolE(param0, param1) {
-  this.buf = param0;
-  this.len = param1;
-}
-function _M0TPB5ArrayGUsiEE(param0, param1) {
   this.buf = param0;
   this.len = param1;
 }
@@ -179,7 +180,7 @@ function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor9VrrpEntry(param0, param1, p
   this.priority = param6;
   this.priority_line = param7;
 }
-function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor12ParsedConfig(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16, param17, param18, param19, param20, param21) {
+function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor12ParsedConfig(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16, param17, param18, param19, param20, param21, param22, param23, param24, param25, param26) {
   this.vlans = param0;
   this.interfaces = param1;
   this.ospf_networks = param2;
@@ -202,6 +203,11 @@ function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor12ParsedConfig(param0, param
   this.telnet_line = param19;
   this.vty_auth_modes = param20;
   this.local_user_count = param21;
+  this.route_policies_defined = param22;
+  this.route_policies_with_node = param23;
+  this.ip_prefixes_defined = param24;
+  this.route_policy_refs = param25;
+  this.ip_prefix_refs = param26;
 }
 function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor10Diagnostic(param0, param1, param2, param3) {
   this.line = param0;
@@ -217,39 +223,60 @@ function _M0TPB5ArrayGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(para
   this.buf = param0;
   this.len = param1;
 }
-var _M0FP415pharaoh2007100118vrp_2dlab_2ddoctor3cmd3web13register__api = (checkJson, reportText, example, version) => {
+function _M0TPB5ArrayGUisiEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB5ArrayGUsliEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor9LabIntent(param0, param1, param2, param3, param4) {
+  this.vlans = param0;
+  this.gateways = param1;
+  this.subnets = param2;
+  this.trunk_allow = param3;
+  this.access_assignments = param4;
+}
+var _M0FP415pharaoh2007100118vrp_2dlab_2ddoctor3cmd3web13register__api = (checkJson, reportText, example, version, topologyReport, intentReport, topologyJson, intentJson) => {
    globalThis.vrpLabDoctor = {
      checkJson: checkJson,
      report: reportText,
      exampleConfig: example,
      version: version,
+     topologyReport: topologyReport,
+     intentReport: intentReport,
+     topologyJson: topologyJson,
+     intentJson: intentJson,
    };
  };
 var _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger = { method_0: _M0IPB13StringBuilderPB6Logger13write__string, method_1: _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE, method_2: _M0IPB13StringBuilderPB6Logger11write__view, method_3: _M0IPB13StringBuilderPB6Logger11write__char, method_4: _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13StringBuilderE, method_5: _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE };
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1010 = 0;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1011 = 1;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1012 = 2;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1013 = 3;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1014 = 4;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1015 = 5;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1016 = 6;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1017 = 7;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1018 = 8;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1019 = 9;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS963 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5lowerS964 = "abcdefghijklmnopqrstuvwxyz";
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1095 = "vlanif";
-var _M0MPC16string10StringView4findN6constrS664 = 0;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18parse__ip__addressN6recordS1112 = new _M0TPC16string10StringView(".", 0, 1);
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1150 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1151 = new _M0TPC16string10StringView(".", 0, 1);
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1152 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1153 = new _M0TPC16string10StringView(".", 0, 1);
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1154 = new _M0TPC16string10StringView(".", 0, 1);
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1639 = "eth-trunk";
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS1830 = { _0: "", _1: -1 };
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS1831 = { _0: "", _1: -1 };
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10check__stpN6recordS1768 = new _M0TPC16string10StringView("端口", 0, 2);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1096 = 0;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1097 = 1;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1098 = 2;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1099 = 3;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1100 = 4;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1101 = 5;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1102 = 6;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1103 = 7;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1104 = 8;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1105 = 9;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS1049 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5lowerS1050 = "abcdefghijklmnopqrstuvwxyz";
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1181 = "vlanif";
+var _M0MPC16string10StringView4findN6constrS722 = 0;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18parse__ip__addressN6recordS1198 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1236 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1237 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1238 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1239 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1240 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1765 = "eth-trunk";
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS1956 = { _0: "", _1: -1 };
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS1957 = { _0: "", _1: -1 };
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10check__stpN6recordS1894 = new _M0TPC16string10StringView("端口", 0, 2);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intentN6recordS2225 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intentN6recordS2226 = new _M0TPC16string10StringView("/", 0, 1);
 function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGUsssiEEE(dst, dst_offset, src, src_offset, len) {
   if (dst === src && dst_offset < src_offset) {
     let _tmp = 0;
@@ -807,7 +834,7 @@ function _M0MPC16string10StringView4find(self, str) {
   const pattern_len = str.end - str.start | 0;
   switch (pattern_len) {
     case 0: {
-      return _M0MPC16string10StringView4findN6constrS664;
+      return _M0MPC16string10StringView4findN6constrS722;
     }
     case 1: {
       return _M0MPC16string10StringView16find__code__unit(self, str.str.charCodeAt(str.start));
@@ -955,15 +982,15 @@ function _M0IPC13int3IntPB4Show10to__string(self) {
 function _M0IPC15int645Int64PB4Show10to__string(self) {
   return _M0MPC15int645Int6418to__string_2einner(self, 10);
 }
-function _M0IP215pharaoh2007100118vrp_2dlab_2ddoctor8SeverityPB2Eq5equal(_x_545, _x_546) {
-  if (_x_545 === 0) {
-    if (_x_546 === 0) {
+function _M0IP215pharaoh2007100118vrp_2dlab_2ddoctor8SeverityPB2Eq5equal(_x_594, _x_595) {
+  if (_x_594 === 0) {
+    if (_x_595 === 0) {
       return true;
     } else {
       return false;
     }
   } else {
-    if (_x_546 === 1) {
+    if (_x_595 === 1) {
       return true;
     } else {
       return false;
@@ -1148,7 +1175,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(text) {
       }
       let replaced = _decoded_char;
       let i = 0;
-      const _bind$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS963.length;
+      const _bind$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS1049.length;
       let _tmp$2 = 0;
       while (true) {
         const _string_index$2 = _tmp$2;
@@ -1156,9 +1183,9 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(text) {
           let _decoded_next_string_index$2;
           let _decoded_char$2;
           _L$2: {
-            const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS963.charCodeAt(_string_index$2);
+            const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS1049.charCodeAt(_string_index$2);
             if (_bind$3 >= 55296 && _bind$3 <= 56319 && (_string_index$2 + 1 | 0) < _bind$2) {
-              const _bind$4 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS963.charCodeAt(_string_index$2 + 1 | 0);
+              const _bind$4 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS1049.charCodeAt(_string_index$2 + 1 | 0);
               if (_bind$4 >= 56320 && _bind$4 <= 57343) {
                 const _tmp$3 = _string_index$2 + 2 | 0;
                 const _p = (((Math.imul(_bind$3 - 55296 | 0, 1024) | 0) + _bind$4 | 0) - 56320 | 0) + 65536 | 0;
@@ -1181,7 +1208,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(text) {
             }
           }
           if (_decoded_char === _decoded_char$2) {
-            const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5lowerS964);
+            const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5lowerS1050);
             const _bind$4 = i;
             if (_bind$4 < 0 || _bind$4 >= _bind$3.len) {
               $panic();
@@ -1318,34 +1345,34 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13split__tokens(line) {
 function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__value(c) {
   switch (c) {
     case 48: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1010;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1096;
     }
     case 49: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1011;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1097;
     }
     case 50: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1012;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1098;
     }
     case 51: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1013;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1099;
     }
     case 52: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1014;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1100;
     }
     case 53: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1015;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1101;
     }
     case 54: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1016;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1102;
     }
     case 55: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1017;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1103;
     }
     case 56: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1018;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1104;
     }
     case 57: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1019;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1105;
     }
     default: {
       return undefined;
@@ -1607,12 +1634,12 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11network__of(ip, prefix) {
 }
 function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__of(name) {
   const lower = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(name);
-  if (lower.length <= _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1095.length) {
+  if (lower.length <= _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1181.length) {
     return -1;
   }
   const chars = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(lower);
-  const prefix_chars = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1095);
-  const _bind = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1095.length;
+  const prefix_chars = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1181);
+  const _bind = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1181.length;
   let _tmp = 0;
   while (true) {
     const i = _tmp;
@@ -1634,7 +1661,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__of(name) {
     }
   }
   const rest = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-  const _bind$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1095.length;
+  const _bind$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1181.length;
   const _bind$3 = chars.len;
   let _tmp$2 = _bind$2;
   while (true) {
@@ -1659,7 +1686,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__of(name) {
   }
 }
 function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14new__interface(name, line) {
-  return new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor15InterfaceConfig(name, line, "", -1, 0, -1, 0, new _M0TPB5ArrayGiE([], 0), 0, false, "", 18446744073709551615n, -1, true, 0, false, 0, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__of(name), "", 0, -1, new _M0TPB5ArrayGsE([], 0), -1, 0, false, -1, 0, -1, 0);
+  return new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor15InterfaceConfig(name, line, "", -1, 0, -1, 0, new _M0TPB5ArrayGiE([], 0), 0, false, "", 18446744073709551615n, -1, true, 0, false, 0, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__of(name), "", 0, -1, new _M0TPB5ArrayGsE([], 0), -1, 0, false, -1, 0, -1, 0, false, 0, new _M0TPB5ArrayGUsiEE([], 0));
 }
 function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18parse__ip__address(iface, tokens, line_number) {
   if (tokens.len < 3) {
@@ -1750,7 +1777,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18parse__ip__address(iface, 
         $panic();
       }
       const mask_token = tokens.buf[3];
-      if (_M0MPC16string6String8contains(mask_token, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18parse__ip__addressN6recordS1112)) {
+      if (_M0MPC16string6String8contains(mask_token, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18parse__ip__addressN6recordS1198)) {
         const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor16mask__to__prefix(mask_token);
         if (_bind$3 === undefined) {
           mask_valid = false;
@@ -1840,6 +1867,11 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
   let telnet_line = 0;
   const vty_auth_modes = new _M0TPB5ArrayGUsiEE([], 0);
   let local_user_count = 0;
+  const route_policies_defined = new _M0TPB5ArrayGUsiEE([], 0);
+  const route_policies_with_node = new _M0TPB5ArrayGsE([], 0);
+  const ip_prefixes_defined = new _M0TPB5ArrayGUsiEE([], 0);
+  const route_policy_refs = new _M0TPB5ArrayGUsiEE([], 0);
+  const ip_prefix_refs = new _M0TPB5ArrayGUsiEE([], 0);
   let in_vty = false;
   const lines = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12split__lines(text);
   let current = -1;
@@ -1907,6 +1939,195 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           in_bgp = false;
           break _L;
         }
+        if (head === "route-policy" && tokens.len >= 2) {
+          if (1 >= tokens.len) {
+            $panic();
+          }
+          const name = tokens.buf[1];
+          let known = false;
+          const _bind$2 = route_policies_defined.len;
+          const _bind$3 = route_policies_defined.buf;
+          let _tmp$2 = 0;
+          while (true) {
+            const _ = _tmp$2;
+            if (_ < _bind$2) {
+              const _foreach_element = _bind$3[_];
+              const _defined_name = _foreach_element._0;
+              if (_defined_name === name) {
+                known = true;
+              }
+              _tmp$2 = _ + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          if (!known) {
+            _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(route_policies_defined, { _0: name, _1: line_number });
+          }
+          const _bind$4 = tokens.len - 1 | 0;
+          let _tmp$3 = 0;
+          while (true) {
+            const i = _tmp$3;
+            if (i < _bind$4) {
+              let _tmp$4;
+              if (i < 0 || i >= tokens.len) {
+                $panic();
+              }
+              if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[i]) === "node") {
+                _tmp$4 = !_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__str(route_policies_with_node, name);
+              } else {
+                _tmp$4 = false;
+              }
+              if (_tmp$4) {
+                _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(route_policies_with_node, name);
+              }
+              _tmp$3 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          current = -1;
+          current_pool = -1;
+          in_vty = false;
+          in_bgp = false;
+          in_ospf = false;
+          current_area = "";
+          break _L;
+        }
+        let _tmp$2;
+        if (head === "ip") {
+          let _tmp$3;
+          if (tokens.len >= 3) {
+            if (1 >= tokens.len) {
+              $panic();
+            }
+            _tmp$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "ip-prefix";
+          } else {
+            _tmp$3 = false;
+          }
+          _tmp$2 = _tmp$3;
+        } else {
+          _tmp$2 = false;
+        }
+        if (_tmp$2) {
+          if (2 >= tokens.len) {
+            $panic();
+          }
+          const name = tokens.buf[2];
+          let known = false;
+          const _bind$2 = ip_prefixes_defined.len;
+          const _bind$3 = ip_prefixes_defined.buf;
+          let _tmp$3 = 0;
+          while (true) {
+            const _ = _tmp$3;
+            if (_ < _bind$2) {
+              const _foreach_element = _bind$3[_];
+              const _defined_name = _foreach_element._0;
+              if (_defined_name === name) {
+                known = true;
+              }
+              _tmp$3 = _ + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          if (!known) {
+            _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(ip_prefixes_defined, { _0: name, _1: line_number });
+          }
+          current = -1;
+          current_pool = -1;
+          in_vty = false;
+          in_bgp = false;
+          in_ospf = false;
+          current_area = "";
+          break _L;
+        }
+        let _tmp$3;
+        const _p = "description";
+        if (!(head === _p)) {
+          let _tmp$4;
+          const _p$2 = "undo";
+          if (!(head === _p$2)) {
+            let _tmp$5;
+            const _p$3 = "display";
+            if (!(head === _p$3)) {
+              const _p$4 = "sysname";
+              _tmp$5 = !(head === _p$4);
+            } else {
+              _tmp$5 = false;
+            }
+            _tmp$4 = _tmp$5;
+          } else {
+            _tmp$4 = false;
+          }
+          _tmp$3 = _tmp$4;
+        } else {
+          _tmp$3 = false;
+        }
+        if (_tmp$3) {
+          const _bind$2 = tokens.len - 1 | 0;
+          let _tmp$4 = 0;
+          while (true) {
+            const i = _tmp$4;
+            if (i < _bind$2) {
+              if (i < 0 || i >= tokens.len) {
+                $panic();
+              }
+              const key = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[i]);
+              if (key === "route-policy" || key === "ip-prefix") {
+                const _bind$3 = i + 1 | 0;
+                if (_bind$3 < 0 || _bind$3 >= tokens.len) {
+                  $panic();
+                }
+                const ref_name = tokens.buf[_bind$3];
+                const ref_lower = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(ref_name);
+                let _tmp$5;
+                const _p$2 = "import";
+                if (!(ref_lower === _p$2)) {
+                  let _tmp$6;
+                  const _p$3 = "export";
+                  if (!(ref_lower === _p$3)) {
+                    let _tmp$7;
+                    const _p$4 = "permit";
+                    if (!(ref_lower === _p$4)) {
+                      let _tmp$8;
+                      const _p$5 = "deny";
+                      if (!(ref_lower === _p$5)) {
+                        const _p$6 = "node";
+                        _tmp$8 = !(ref_lower === _p$6);
+                      } else {
+                        _tmp$8 = false;
+                      }
+                      _tmp$7 = _tmp$8;
+                    } else {
+                      _tmp$7 = false;
+                    }
+                    _tmp$6 = _tmp$7;
+                  } else {
+                    _tmp$6 = false;
+                  }
+                  _tmp$5 = _tmp$6;
+                } else {
+                  _tmp$5 = false;
+                }
+                if (_tmp$5) {
+                  if (key === "route-policy") {
+                    _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(route_policy_refs, { _0: ref_name, _1: line_number });
+                  } else {
+                    _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(ip_prefix_refs, { _0: ref_name, _1: line_number });
+                  }
+                }
+              }
+              _tmp$4 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+        }
         if (head === "bgp" && current < 0) {
           in_bgp = true;
           bgp_line = line_number;
@@ -1935,9 +2156,9 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             const _peer_value = _Some;
             let found = -1;
             const _bind$3 = bgp_peers.len;
-            let _tmp$2 = 0;
+            let _tmp$4 = 0;
             while (true) {
-              const i = _tmp$2;
+              const i = _tmp$4;
               if (i < _bind$3) {
                 if (i < 0 || i >= bgp_peers.len) {
                   $panic();
@@ -1945,7 +2166,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                 if (BigInt.asUintN(64, bgp_peers.buf[i].peer_value) === BigInt.asUintN(64, _peer_value)) {
                   found = i;
                 }
-                _tmp$2 = i + 1 | 0;
+                _tmp$4 = i + 1 | 0;
                 continue;
               } else {
                 break;
@@ -1964,9 +2185,9 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             }
             const peer = bgp_peers.buf[_bind$4];
             const _bind$5 = tokens.len - 1 | 0;
-            let _tmp$3 = 0;
+            let _tmp$5 = 0;
             while (true) {
-              const i = _tmp$3;
+              const i = _tmp$5;
               if (i < _bind$5) {
                 if (i < 0 || i >= tokens.len) {
                   $panic();
@@ -1990,7 +2211,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                     peer.multihop = true;
                   }
                 }
-                _tmp$3 = i + 1 | 0;
+                _tmp$5 = i + 1 | 0;
                 continue;
               } else {
                 break;
@@ -2008,7 +2229,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           if (1 >= tokens.len) {
             $panic();
           }
-          if (_M0MPC16string6String8contains(tokens.buf[1], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1150)) {
+          if (_M0MPC16string6String8contains(tokens.buf[1], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1236)) {
             const parts = new _M0TPB5ArrayGsE([], 0);
             let cur = _M0MPB13StringBuilder21StringBuilder_2einner(8);
             if (1 >= tokens.len) {
@@ -2016,9 +2237,9 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             }
             const _bind$2 = tokens.buf[1];
             const _bind$3 = _bind$2.length;
-            let _tmp$2 = 0;
+            let _tmp$4 = 0;
             while (true) {
-              const _string_index = _tmp$2;
+              const _string_index = _tmp$4;
               if (_string_index < _bind$3) {
                 let _decoded_next_string_index;
                 let _decoded_char;
@@ -2027,41 +2248,41 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                   if (_bind$4 >= 55296 && _bind$4 <= 56319 && (_string_index + 1 | 0) < _bind$3) {
                     const _bind$5 = _bind$2.charCodeAt(_string_index + 1 | 0);
                     if (_bind$5 >= 56320 && _bind$5 <= 57343) {
-                      const _tmp$3 = _string_index + 2 | 0;
-                      const _p = (((Math.imul(_bind$4 - 55296 | 0, 1024) | 0) + _bind$5 | 0) - 56320 | 0) + 65536 | 0;
-                      _decoded_next_string_index = _tmp$3;
-                      _decoded_char = _p;
+                      const _tmp$5 = _string_index + 2 | 0;
+                      const _p$2 = (((Math.imul(_bind$4 - 55296 | 0, 1024) | 0) + _bind$5 | 0) - 56320 | 0) + 65536 | 0;
+                      _decoded_next_string_index = _tmp$5;
+                      _decoded_char = _p$2;
                       break _L$2;
                     } else {
-                      const _tmp$3 = _string_index + 1 | 0;
-                      const _p = _bind$4;
-                      _decoded_next_string_index = _tmp$3;
-                      _decoded_char = _p;
+                      const _tmp$5 = _string_index + 1 | 0;
+                      const _p$2 = _bind$4;
+                      _decoded_next_string_index = _tmp$5;
+                      _decoded_char = _p$2;
                       break _L$2;
                     }
                   } else {
-                    const _tmp$3 = _string_index + 1 | 0;
-                    const _p = _bind$4;
-                    _decoded_next_string_index = _tmp$3;
-                    _decoded_char = _p;
+                    const _tmp$5 = _string_index + 1 | 0;
+                    const _p$2 = _bind$4;
+                    _decoded_next_string_index = _tmp$5;
+                    _decoded_char = _p$2;
                     break _L$2;
                   }
                 }
                 if (_decoded_char === 47) {
-                  const _p = cur;
-                  _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(parts, _p.val);
+                  const _p$2 = cur;
+                  _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(parts, _p$2.val);
                   cur = _M0MPB13StringBuilder21StringBuilder_2einner(8);
                 } else {
                   _M0IPB13StringBuilderPB6Logger11write__char(cur, _decoded_char);
                 }
-                _tmp$2 = _decoded_next_string_index;
+                _tmp$4 = _decoded_next_string_index;
                 continue;
               } else {
                 break;
               }
             }
-            const _p = cur;
-            _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(parts, _p.val);
+            const _p$2 = cur;
+            _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(parts, _p$2.val);
             if (parts.len === 2) {
               if (0 >= parts.len) {
                 $panic();
@@ -2083,7 +2304,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
               if (2 >= tokens.len) {
                 $panic();
               }
-              if (_M0MPC16string6String8contains(tokens.buf[2], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1151)) {
+              if (_M0MPC16string6String8contains(tokens.buf[2], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1237)) {
                 if (2 >= tokens.len) {
                   $panic();
                 }
@@ -2156,22 +2377,22 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           }
           break _L;
         }
-        let _tmp$2;
+        let _tmp$4;
         if (head === "ip") {
-          let _tmp$3;
+          let _tmp$5;
           if (tokens.len >= 4) {
             if (1 >= tokens.len) {
               $panic();
             }
-            _tmp$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "route-static";
+            _tmp$5 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "route-static";
           } else {
-            _tmp$3 = false;
+            _tmp$5 = false;
           }
-          _tmp$2 = _tmp$3;
+          _tmp$4 = _tmp$5;
         } else {
-          _tmp$2 = false;
+          _tmp$4 = false;
         }
-        if (_tmp$2) {
+        if (_tmp$4) {
           if (2 >= tokens.len) {
             $panic();
           }
@@ -2181,7 +2402,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           if (2 >= tokens.len) {
             $panic();
           }
-          if (_M0MPC16string6String8contains(tokens.buf[2], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1152)) {
+          if (_M0MPC16string6String8contains(tokens.buf[2], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1238)) {
             const parts = new _M0TPB5ArrayGsE([], 0);
             let cur = _M0MPB13StringBuilder21StringBuilder_2einner(8);
             if (2 >= tokens.len) {
@@ -2189,9 +2410,9 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             }
             const _bind$2 = tokens.buf[2];
             const _bind$3 = _bind$2.length;
-            let _tmp$3 = 0;
+            let _tmp$5 = 0;
             while (true) {
-              const _string_index = _tmp$3;
+              const _string_index = _tmp$5;
               if (_string_index < _bind$3) {
                 let _decoded_next_string_index;
                 let _decoded_char;
@@ -2200,41 +2421,41 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                   if (_bind$4 >= 55296 && _bind$4 <= 56319 && (_string_index + 1 | 0) < _bind$3) {
                     const _bind$5 = _bind$2.charCodeAt(_string_index + 1 | 0);
                     if (_bind$5 >= 56320 && _bind$5 <= 57343) {
-                      const _tmp$4 = _string_index + 2 | 0;
-                      const _p = (((Math.imul(_bind$4 - 55296 | 0, 1024) | 0) + _bind$5 | 0) - 56320 | 0) + 65536 | 0;
-                      _decoded_next_string_index = _tmp$4;
-                      _decoded_char = _p;
+                      const _tmp$6 = _string_index + 2 | 0;
+                      const _p$2 = (((Math.imul(_bind$4 - 55296 | 0, 1024) | 0) + _bind$5 | 0) - 56320 | 0) + 65536 | 0;
+                      _decoded_next_string_index = _tmp$6;
+                      _decoded_char = _p$2;
                       break _L$2;
                     } else {
-                      const _tmp$4 = _string_index + 1 | 0;
-                      const _p = _bind$4;
-                      _decoded_next_string_index = _tmp$4;
-                      _decoded_char = _p;
+                      const _tmp$6 = _string_index + 1 | 0;
+                      const _p$2 = _bind$4;
+                      _decoded_next_string_index = _tmp$6;
+                      _decoded_char = _p$2;
                       break _L$2;
                     }
                   } else {
-                    const _tmp$4 = _string_index + 1 | 0;
-                    const _p = _bind$4;
-                    _decoded_next_string_index = _tmp$4;
-                    _decoded_char = _p;
+                    const _tmp$6 = _string_index + 1 | 0;
+                    const _p$2 = _bind$4;
+                    _decoded_next_string_index = _tmp$6;
+                    _decoded_char = _p$2;
                     break _L$2;
                   }
                 }
                 if (_decoded_char === 47) {
-                  const _p = cur;
-                  _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(parts, _p.val);
+                  const _p$2 = cur;
+                  _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(parts, _p$2.val);
                   cur = _M0MPB13StringBuilder21StringBuilder_2einner(8);
                 } else {
                   _M0IPB13StringBuilderPB6Logger11write__char(cur, _decoded_char);
                 }
-                _tmp$3 = _decoded_next_string_index;
+                _tmp$5 = _decoded_next_string_index;
                 continue;
               } else {
                 break;
               }
             }
-            const _p = cur;
-            _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(parts, _p.val);
+            const _p$2 = cur;
+            _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(parts, _p$2.val);
             if (parts.len === 2) {
               if (0 >= parts.len) {
                 $panic();
@@ -2256,7 +2477,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             if (3 >= tokens.len) {
               $panic();
             }
-            if (_M0MPC16string6String8contains(tokens.buf[3], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1153)) {
+            if (_M0MPC16string6String8contains(tokens.buf[3], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1239)) {
               if (3 >= tokens.len) {
                 $panic();
               }
@@ -2296,13 +2517,13 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                 const _Some$2 = _bind$4;
                 const _nexthop = _Some$2;
                 if (prefix >= 0 && prefix <= 32) {
-                  const _tmp$3 = dest_text;
-                  const _tmp$4 = prefix;
+                  const _tmp$5 = dest_text;
+                  const _tmp$6 = prefix;
                   const _bind$5 = nexthop_index;
                   if (_bind$5 < 0 || _bind$5 >= tokens.len) {
                     $panic();
                   }
-                  _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(static_routes, new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor11StaticRoute(_tmp$3, _dest, _tmp$4, tokens.buf[_bind$5], _nexthop, line_number));
+                  _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(static_routes, new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor11StaticRoute(_tmp$5, _dest, _tmp$6, tokens.buf[_bind$5], _nexthop, line_number));
                 }
               }
             }
@@ -2311,41 +2532,41 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           in_ospf = false;
           break _L;
         }
-        let _tmp$3;
+        let _tmp$5;
         if (head === "dhcp") {
-          let _tmp$4;
+          let _tmp$6;
           if (tokens.len >= 2) {
             if (1 >= tokens.len) {
               $panic();
             }
-            _tmp$4 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "enable";
+            _tmp$6 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "enable";
           } else {
-            _tmp$4 = false;
+            _tmp$6 = false;
           }
-          _tmp$3 = _tmp$4;
+          _tmp$5 = _tmp$6;
         } else {
-          _tmp$3 = false;
+          _tmp$5 = false;
         }
-        if (_tmp$3) {
+        if (_tmp$5) {
           dhcp_enabled = true;
           break _L;
         }
-        let _tmp$4;
+        let _tmp$6;
         if (head === "ip") {
-          let _tmp$5;
+          let _tmp$7;
           if (tokens.len >= 3) {
             if (1 >= tokens.len) {
               $panic();
             }
-            _tmp$5 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "pool";
+            _tmp$7 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "pool";
           } else {
-            _tmp$5 = false;
+            _tmp$7 = false;
           }
-          _tmp$4 = _tmp$5;
+          _tmp$6 = _tmp$7;
         } else {
-          _tmp$4 = false;
+          _tmp$6 = false;
         }
-        if (_tmp$4) {
+        if (_tmp$6) {
           if (2 >= tokens.len) {
             $panic();
           }
@@ -2372,16 +2593,16 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             pool.network_value = _v;
           }
           let mask_index;
-          let _tmp$5;
+          let _tmp$7;
           if (tokens.len >= 4) {
             if (2 >= tokens.len) {
               $panic();
             }
-            _tmp$5 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "mask";
+            _tmp$7 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "mask";
           } else {
-            _tmp$5 = false;
+            _tmp$7 = false;
           }
-          if (_tmp$5) {
+          if (_tmp$7) {
             mask_index = 3;
           } else {
             mask_index = 2;
@@ -2390,7 +2611,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             if (mask_index < 0 || mask_index >= tokens.len) {
               $panic();
             }
-            if (_M0MPC16string6String8contains(tokens.buf[mask_index], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1154)) {
+            if (_M0MPC16string6String8contains(tokens.buf[mask_index], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1240)) {
               if (mask_index < 0 || mask_index >= tokens.len) {
                 $panic();
               }
@@ -2455,15 +2676,15 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
               _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(acls_defined, tokens.buf[2]);
             }
           } else {
-            let _tmp$5;
-            const _p = "number";
-            if (!(second === _p)) {
-              const _p$2 = "name";
-              _tmp$5 = !(second === _p$2);
+            let _tmp$7;
+            const _p$2 = "number";
+            if (!(second === _p$2)) {
+              const _p$3 = "name";
+              _tmp$7 = !(second === _p$3);
             } else {
-              _tmp$5 = false;
+              _tmp$7 = false;
             }
-            if (_tmp$5) {
+            if (_tmp$7) {
               if (1 >= tokens.len) {
                 $panic();
               }
@@ -2487,15 +2708,15 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             const _bind$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor17parse__vlan__list(tokens, 2);
             const _bind$3 = _bind$2.len;
             const _bind$4 = _bind$2.buf;
-            let _tmp$5 = 0;
+            let _tmp$7 = 0;
             while (true) {
-              const _ = _tmp$5;
+              const _ = _tmp$7;
               if (_ < _bind$3) {
                 const vlan = _bind$4[_];
                 if (!_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__int(vlans, vlan)) {
                   _M0MPC15array5Array4pushGiE(vlans, vlan);
                 }
-                _tmp$5 = _ + 1 | 0;
+                _tmp$7 = _ + 1 | 0;
                 continue;
               } else {
                 break;
@@ -2535,25 +2756,25 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
               _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(stp_priorities, { _0: "根桥", _1: _v, _2: line_number });
             }
           } else {
-            let _tmp$5;
+            let _tmp$7;
             if (1 >= tokens.len) {
               $panic();
             }
             if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "instance") {
-              let _tmp$6;
+              let _tmp$8;
               if (tokens.len >= 5) {
                 if (3 >= tokens.len) {
                   $panic();
                 }
-                _tmp$6 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "priority";
+                _tmp$8 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "priority";
               } else {
-                _tmp$6 = false;
+                _tmp$8 = false;
               }
-              _tmp$5 = _tmp$6;
+              _tmp$7 = _tmp$8;
             } else {
-              _tmp$5 = false;
+              _tmp$7 = false;
             }
-            if (_tmp$5) {
+            if (_tmp$7) {
               if (4 >= tokens.len) {
                 $panic();
               }
@@ -2563,8 +2784,8 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                 const _Some = _bind$2;
                 const _v = _Some;
                 const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-                const _p = "实例 ";
-                _string_builder.val = `${_string_builder.val}${_p}`;
+                const _p$2 = "实例 ";
+                _string_builder.val = `${_string_builder.val}${_p$2}`;
                 if (2 >= tokens.len) {
                   $panic();
                 }
@@ -2575,28 +2796,28 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           }
           break _L;
         }
-        let _tmp$5;
+        let _tmp$7;
         if (head === "nat") {
-          let _tmp$6;
+          let _tmp$8;
           if (current < 0) {
-            let _tmp$7;
+            let _tmp$9;
             if (tokens.len >= 5) {
               if (1 >= tokens.len) {
                 $panic();
               }
-              _tmp$7 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "address-group";
+              _tmp$9 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "address-group";
             } else {
-              _tmp$7 = false;
+              _tmp$9 = false;
             }
-            _tmp$6 = _tmp$7;
+            _tmp$8 = _tmp$9;
           } else {
-            _tmp$6 = false;
+            _tmp$8 = false;
           }
-          _tmp$5 = _tmp$6;
+          _tmp$7 = _tmp$8;
         } else {
-          _tmp$5 = false;
+          _tmp$7 = false;
         }
-        if (_tmp$5) {
+        if (_tmp$7) {
           if (3 >= tokens.len) {
             $panic();
           }
@@ -2616,24 +2837,24 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
               if (2 >= tokens.len) {
                 $panic();
               }
-              const _tmp$6 = tokens.buf[2];
+              const _tmp$8 = tokens.buf[2];
               if (3 >= tokens.len) {
                 $panic();
               }
-              const _tmp$7 = tokens.buf[3];
+              const _tmp$9 = tokens.buf[3];
               if (4 >= tokens.len) {
                 $panic();
               }
-              _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(nat_groups, new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor8NatGroup(_tmp$6, _tmp$7, _start_v, tokens.buf[4], _end_v, line_number));
+              _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(nat_groups, new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor8NatGroup(_tmp$8, _tmp$9, _start_v, tokens.buf[4], _end_v, line_number));
             }
           }
           break _L;
         }
         if (!indented && head === "snmp-agent") {
           const _bind$2 = tokens.len - 2 | 0;
-          let _tmp$6 = 0;
+          let _tmp$8 = 0;
           while (true) {
-            const i = _tmp$6;
+            const i = _tmp$8;
             if (i < _bind$2) {
               if (i < 0 || i >= tokens.len) {
                 $panic();
@@ -2653,7 +2874,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                   _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(snmp_default_communities, { _0: kind, _1: line_number });
                 }
               }
-              _tmp$6 = i + 1 | 0;
+              _tmp$8 = i + 1 | 0;
               continue;
             } else {
               break;
@@ -2663,13 +2884,13 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           in_vty = false;
           break _L;
         }
-        let _tmp$6;
+        let _tmp$8;
         if (!indented) {
-          let _tmp$7;
+          let _tmp$9;
           if (head === "telnet") {
-            let _tmp$8;
+            let _tmp$10;
             if (tokens.len >= 3) {
-              let _tmp$9;
+              let _tmp$11;
               if (1 >= tokens.len) {
                 $panic();
               }
@@ -2677,40 +2898,40 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                 if (2 >= tokens.len) {
                   $panic();
                 }
-                _tmp$9 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "enable";
+                _tmp$11 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "enable";
               } else {
-                _tmp$9 = false;
+                _tmp$11 = false;
               }
-              _tmp$8 = _tmp$9;
+              _tmp$10 = _tmp$11;
             } else {
-              _tmp$8 = false;
+              _tmp$10 = false;
             }
-            _tmp$7 = _tmp$8;
+            _tmp$9 = _tmp$10;
           } else {
-            _tmp$7 = false;
+            _tmp$9 = false;
           }
-          _tmp$6 = _tmp$7;
+          _tmp$8 = _tmp$9;
         } else {
-          _tmp$6 = false;
+          _tmp$8 = false;
         }
-        if (_tmp$6) {
+        if (_tmp$8) {
           telnet_line = line_number;
           current = -1;
           in_vty = false;
           break _L;
         }
-        let _tmp$7;
+        let _tmp$9;
         if (!indented) {
-          let _tmp$8;
+          let _tmp$10;
           if (head === "undo") {
-            let _tmp$9;
+            let _tmp$11;
             if (tokens.len >= 4) {
-              let _tmp$10;
+              let _tmp$12;
               if (1 >= tokens.len) {
                 $panic();
               }
               if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "telnet") {
-                let _tmp$11;
+                let _tmp$13;
                 if (2 >= tokens.len) {
                   $panic();
                 }
@@ -2718,27 +2939,27 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                   if (3 >= tokens.len) {
                     $panic();
                   }
-                  _tmp$11 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "enable";
+                  _tmp$13 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "enable";
                 } else {
-                  _tmp$11 = false;
+                  _tmp$13 = false;
                 }
-                _tmp$10 = _tmp$11;
+                _tmp$12 = _tmp$13;
               } else {
-                _tmp$10 = false;
+                _tmp$12 = false;
               }
-              _tmp$9 = _tmp$10;
+              _tmp$11 = _tmp$12;
             } else {
-              _tmp$9 = false;
+              _tmp$11 = false;
             }
-            _tmp$8 = _tmp$9;
+            _tmp$10 = _tmp$11;
           } else {
-            _tmp$8 = false;
+            _tmp$10 = false;
           }
-          _tmp$7 = _tmp$8;
+          _tmp$9 = _tmp$10;
         } else {
-          _tmp$7 = false;
+          _tmp$9 = false;
         }
-        if (_tmp$7) {
+        if (_tmp$9) {
           telnet_line = 0;
           break _L;
         }
@@ -2771,9 +2992,9 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           const name = tokens.buf[1];
           let found = -1;
           const _bind$2 = interfaces.len;
-          let _tmp$8 = 0;
+          let _tmp$10 = 0;
           while (true) {
-            const i = _tmp$8;
+            const i = _tmp$10;
             if (i < _bind$2) {
               if (i < 0 || i >= interfaces.len) {
                 $panic();
@@ -2781,7 +3002,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
               if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(interfaces.buf[i].name) === _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(name)) {
                 found = i;
               }
-              _tmp$8 = i + 1 | 0;
+              _tmp$10 = i + 1 | 0;
               continue;
             } else {
               break;
@@ -2814,22 +3035,22 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             }
             iface.link_type = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]);
           } else {
-            let _tmp$8;
+            let _tmp$10;
             if (second === "default") {
-              let _tmp$9;
+              let _tmp$11;
               if (2 >= tokens.len) {
                 $panic();
               }
               if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "vlan") {
-                _tmp$9 = tokens.len >= 4;
+                _tmp$11 = tokens.len >= 4;
               } else {
-                _tmp$9 = false;
+                _tmp$11 = false;
               }
-              _tmp$8 = _tmp$9;
+              _tmp$10 = _tmp$11;
             } else {
-              _tmp$8 = false;
+              _tmp$10 = false;
             }
-            if (_tmp$8) {
+            if (_tmp$10) {
               if (3 >= tokens.len) {
                 $panic();
               }
@@ -2847,40 +3068,40 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                   $panic();
                 }
                 const third = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]);
-                let _tmp$9;
+                let _tmp$11;
                 if (third === "allow-pass") {
                   if (3 >= tokens.len) {
                     $panic();
                   }
-                  _tmp$9 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "vlan";
+                  _tmp$11 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "vlan";
                 } else {
-                  _tmp$9 = false;
+                  _tmp$11 = false;
                 }
-                if (_tmp$9) {
-                  let _tmp$10;
+                if (_tmp$11) {
+                  let _tmp$12;
                   if (tokens.len >= 5) {
                     if (4 >= tokens.len) {
                       $panic();
                     }
-                    _tmp$10 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[4]) === "all";
+                    _tmp$12 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[4]) === "all";
                   } else {
-                    _tmp$10 = false;
+                    _tmp$12 = false;
                   }
-                  if (_tmp$10) {
+                  if (_tmp$12) {
                     iface.allow_all = true;
                   } else {
                     const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor17parse__vlan__list(tokens, 4);
                     const _bind$4 = _bind$3.len;
                     const _bind$5 = _bind$3.buf;
-                    let _tmp$11 = 0;
+                    let _tmp$13 = 0;
                     while (true) {
-                      const _ = _tmp$11;
+                      const _ = _tmp$13;
                       if (_ < _bind$4) {
                         const vlan = _bind$5[_];
                         if (!_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__int(iface.allow_pass, vlan)) {
                           _M0MPC15array5Array4pushGiE(iface.allow_pass, vlan);
                         }
-                        _tmp$11 = _ + 1 | 0;
+                        _tmp$13 = _ + 1 | 0;
                         continue;
                       } else {
                         break;
@@ -2889,22 +3110,22 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                   }
                   iface.allow_pass_line = line_number;
                 } else {
-                  let _tmp$10;
+                  let _tmp$12;
                   if (third === "pvid") {
-                    let _tmp$11;
+                    let _tmp$13;
                     if (3 >= tokens.len) {
                       $panic();
                     }
                     if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "vlan") {
-                      _tmp$11 = tokens.len >= 5;
+                      _tmp$13 = tokens.len >= 5;
                     } else {
-                      _tmp$11 = false;
+                      _tmp$13 = false;
                     }
-                    _tmp$10 = _tmp$11;
+                    _tmp$12 = _tmp$13;
                   } else {
-                    _tmp$10 = false;
+                    _tmp$12 = false;
                   }
-                  if (_tmp$10) {
+                  if (_tmp$12) {
                     if (4 >= tokens.len) {
                       $panic();
                     }
@@ -2922,57 +3143,57 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             }
           }
         } else {
-          let _tmp$8;
+          let _tmp$10;
           if (head === "ip") {
-            let _tmp$9;
+            let _tmp$11;
             if (tokens.len >= 3) {
               if (1 >= tokens.len) {
                 $panic();
               }
-              _tmp$9 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "address";
+              _tmp$11 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "address";
             } else {
-              _tmp$9 = false;
+              _tmp$11 = false;
             }
-            _tmp$8 = _tmp$9;
+            _tmp$10 = _tmp$11;
           } else {
-            _tmp$8 = false;
+            _tmp$10 = false;
           }
-          if (_tmp$8) {
+          if (_tmp$10) {
             _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18parse__ip__address(iface, tokens, line_number);
           } else {
-            let _tmp$9;
+            let _tmp$11;
             if (head === "ospf") {
-              let _tmp$10;
+              let _tmp$12;
               if (tokens.len >= 2) {
                 if (1 >= tokens.len) {
                   $panic();
                 }
-                _tmp$10 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "enable";
+                _tmp$12 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "enable";
               } else {
-                _tmp$10 = false;
+                _tmp$12 = false;
               }
-              _tmp$9 = _tmp$10;
+              _tmp$11 = _tmp$12;
             } else {
-              _tmp$9 = false;
+              _tmp$11 = false;
             }
-            if (_tmp$9) {
+            if (_tmp$11) {
               const _bind$3 = tokens.len - 1 | 0;
-              let _tmp$10 = 0;
+              let _tmp$12 = 0;
               while (true) {
-                const i = _tmp$10;
+                const i = _tmp$12;
                 if (i < _bind$3) {
                   if (i < 0 || i >= tokens.len) {
                     $panic();
                   }
                   if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[i]) === "area") {
-                    const _tmp$11 = iface.name;
+                    const _tmp$13 = iface.name;
                     const _bind$4 = i + 1 | 0;
                     if (_bind$4 < 0 || _bind$4 >= tokens.len) {
                       $panic();
                     }
-                    _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(ospf_interface_areas, { _0: _tmp$11, _1: tokens.buf[_bind$4], _2: line_number });
+                    _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(ospf_interface_areas, { _0: _tmp$13, _1: tokens.buf[_bind$4], _2: line_number });
                   }
-                  _tmp$10 = i + 1 | 0;
+                  _tmp$12 = i + 1 | 0;
                   continue;
                 } else {
                   break;
@@ -2981,47 +3202,47 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             } else {
               if (head === "traffic-filter") {
                 const _bind$3 = tokens.len - 1 | 0;
-                let _tmp$10 = 0;
+                let _tmp$12 = 0;
                 while (true) {
-                  const i = _tmp$10;
+                  const i = _tmp$12;
                   if (i < _bind$3) {
                     if (i < 0 || i >= tokens.len) {
                       $panic();
                     }
                     if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[i]) === "acl") {
                       let ref_index = i + 1 | 0;
-                      let _tmp$11;
+                      let _tmp$13;
                       const _bind$4 = ref_index;
                       if (_bind$4 < 0 || _bind$4 >= tokens.len) {
                         $panic();
                       }
                       if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[_bind$4]) === "name") {
-                        _tmp$11 = (ref_index + 1 | 0) < tokens.len;
+                        _tmp$13 = (ref_index + 1 | 0) < tokens.len;
                       } else {
-                        _tmp$11 = false;
+                        _tmp$13 = false;
                       }
-                      if (_tmp$11) {
+                      if (_tmp$13) {
                         ref_index = ref_index + 1 | 0;
                       }
-                      const _tmp$12 = iface.name;
+                      const _tmp$14 = iface.name;
                       const _bind$5 = ref_index;
                       if (_bind$5 < 0 || _bind$5 >= tokens.len) {
                         $panic();
                       }
-                      _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(acl_refs, { _0: _tmp$12, _1: tokens.buf[_bind$5], _2: line_number });
+                      _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(acl_refs, { _0: _tmp$14, _1: tokens.buf[_bind$5], _2: line_number });
                     }
-                    _tmp$10 = i + 1 | 0;
+                    _tmp$12 = i + 1 | 0;
                     continue;
                   } else {
                     break;
                   }
                 }
               } else {
-                let _tmp$10;
+                let _tmp$12;
                 if (head === "dhcp") {
-                  let _tmp$11;
+                  let _tmp$13;
                   if (tokens.len >= 3) {
-                    let _tmp$12;
+                    let _tmp$14;
                     if (1 >= tokens.len) {
                       $panic();
                     }
@@ -3029,289 +3250,253 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                       if (2 >= tokens.len) {
                         $panic();
                       }
-                      _tmp$12 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "global";
+                      _tmp$14 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "global";
                     } else {
-                      _tmp$12 = false;
+                      _tmp$14 = false;
                     }
-                    _tmp$11 = _tmp$12;
+                    _tmp$13 = _tmp$14;
                   } else {
-                    _tmp$11 = false;
+                    _tmp$13 = false;
                   }
-                  _tmp$10 = _tmp$11;
+                  _tmp$12 = _tmp$13;
                 } else {
-                  _tmp$10 = false;
+                  _tmp$12 = false;
                 }
-                if (_tmp$10) {
+                if (_tmp$12) {
                   _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(dhcp_global_ifaces, { _0: iface.name, _1: line_number });
                 } else {
-                  if (head === "description" && tokens.len >= 2) {
-                    const parts = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-                    const _bind$3 = tokens.len;
-                    let _tmp$11 = 1;
-                    while (true) {
-                      const i = _tmp$11;
-                      if (i < _bind$3) {
-                        if (i > 1) {
-                          const _p = " ";
-                          parts.val = `${parts.val}${_p}`;
-                        }
-                        if (i < 0 || i >= tokens.len) {
-                          $panic();
-                        }
-                        const _p = tokens.buf[i];
-                        parts.val = `${parts.val}${_p}`;
-                        _tmp$11 = i + 1 | 0;
-                        continue;
-                      } else {
-                        break;
-                      }
-                    }
-                    iface.description = parts.val;
-                    iface.description_line = line_number;
-                  } else {
-                    if (head === "eth-trunk" && tokens.len >= 2) {
+                  let _tmp$13;
+                  if (head === "dhcp") {
+                    let _tmp$14;
+                    if (tokens.len >= 3) {
+                      let _tmp$15;
                       if (1 >= tokens.len) {
                         $panic();
                       }
-                      const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(tokens.buf[1]);
-                      if (_bind$3 === undefined) {
+                      if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "select") {
+                        if (2 >= tokens.len) {
+                          $panic();
+                        }
+                        _tmp$15 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "relay";
                       } else {
-                        const _Some = _bind$3;
-                        const _id = _Some;
-                        iface.eth_trunk_id = _id;
+                        _tmp$15 = false;
                       }
+                      _tmp$14 = _tmp$15;
                     } else {
-                      if (head === "trunkport" && tokens.len >= 2) {
-                        const _tmp$11 = iface.trunk_members;
+                      _tmp$14 = false;
+                    }
+                    _tmp$13 = _tmp$14;
+                  } else {
+                    _tmp$13 = false;
+                  }
+                  if (_tmp$13) {
+                    iface.dhcp_select_relay = true;
+                    iface.dhcp_select_relay_line = line_number;
+                  } else {
+                    let _tmp$14;
+                    if (head === "dhcp") {
+                      let _tmp$15;
+                      if (tokens.len >= 4) {
+                        let _tmp$16;
                         if (1 >= tokens.len) {
                           $panic();
                         }
-                        if (!_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__str(_tmp$11, tokens.buf[1])) {
-                          const _tmp$12 = iface.trunk_members;
-                          if (1 >= tokens.len) {
-                            $panic();
-                          }
-                          _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(_tmp$12, tokens.buf[1]);
-                        }
-                      } else {
-                        let _tmp$11;
-                        if (head === "vrrp") {
-                          let _tmp$12;
-                          if (tokens.len >= 4) {
-                            if (1 >= tokens.len) {
-                              $panic();
-                            }
-                            _tmp$12 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "vrid";
-                          } else {
-                            _tmp$12 = false;
-                          }
-                          _tmp$11 = _tmp$12;
-                        } else {
-                          _tmp$11 = false;
-                        }
-                        if (_tmp$11) {
+                        if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "relay") {
                           if (2 >= tokens.len) {
                             $panic();
                           }
-                          const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(tokens.buf[2]);
+                          _tmp$16 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "server-ip";
+                        } else {
+                          _tmp$16 = false;
+                        }
+                        _tmp$15 = _tmp$16;
+                      } else {
+                        _tmp$15 = false;
+                      }
+                      _tmp$14 = _tmp$15;
+                    } else {
+                      _tmp$14 = false;
+                    }
+                    if (_tmp$14) {
+                      const _tmp$15 = iface.dhcp_relay_servers;
+                      if (3 >= tokens.len) {
+                        $panic();
+                      }
+                      _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(_tmp$15, { _0: tokens.buf[3], _1: line_number });
+                    } else {
+                      if (head === "description" && tokens.len >= 2) {
+                        const parts = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                        const _bind$3 = tokens.len;
+                        let _tmp$15 = 1;
+                        while (true) {
+                          const i = _tmp$15;
+                          if (i < _bind$3) {
+                            if (i > 1) {
+                              const _p$2 = " ";
+                              parts.val = `${parts.val}${_p$2}`;
+                            }
+                            if (i < 0 || i >= tokens.len) {
+                              $panic();
+                            }
+                            const _p$2 = tokens.buf[i];
+                            parts.val = `${parts.val}${_p$2}`;
+                            _tmp$15 = i + 1 | 0;
+                            continue;
+                          } else {
+                            break;
+                          }
+                        }
+                        iface.description = parts.val;
+                        iface.description_line = line_number;
+                      } else {
+                        if (head === "eth-trunk" && tokens.len >= 2) {
+                          if (1 >= tokens.len) {
+                            $panic();
+                          }
+                          const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(tokens.buf[1]);
                           if (_bind$3 === undefined) {
                           } else {
                             const _Some = _bind$3;
-                            const _vrid = _Some;
-                            let found = -1;
-                            const _bind$4 = vrrp_entries.len;
-                            let _tmp$12 = 0;
-                            while (true) {
-                              const i = _tmp$12;
-                              if (i < _bind$4) {
-                                let _tmp$13;
-                                if (i < 0 || i >= vrrp_entries.len) {
-                                  $panic();
-                                }
-                                if (vrrp_entries.buf[i].iface_name === iface.name) {
-                                  if (i < 0 || i >= vrrp_entries.len) {
-                                    $panic();
-                                  }
-                                  _tmp$13 = vrrp_entries.buf[i].vrid === _vrid;
-                                } else {
-                                  _tmp$13 = false;
-                                }
-                                if (_tmp$13) {
-                                  found = i;
-                                }
-                                _tmp$12 = i + 1 | 0;
-                                continue;
-                              } else {
-                                break;
-                              }
-                            }
-                            if (found < 0) {
-                              _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(vrrp_entries, new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor9VrrpEntry(iface.name, _vrid, line_number, "", 18446744073709551615n, 0, -1, 0));
-                              found = vrrp_entries.len - 1 | 0;
-                            }
-                            const _bind$5 = found;
-                            if (_bind$5 < 0 || _bind$5 >= vrrp_entries.len) {
-                              $panic();
-                            }
-                            const entry = vrrp_entries.buf[_bind$5];
-                            if (3 >= tokens.len) {
-                              $panic();
-                            }
-                            const key = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]);
-                            if (key === "virtual-ip" && tokens.len >= 5) {
-                              if (4 >= tokens.len) {
-                                $panic();
-                              }
-                              entry.virtual_ip_text = tokens.buf[4];
-                              entry.virtual_ip_line = line_number;
-                              if (4 >= tokens.len) {
-                                $panic();
-                              }
-                              const _bind$6 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11parse__ipv4(tokens.buf[4]);
-                              if (_bind$6 === undefined) {
-                                entry.virtual_ip_value = 18446744073709551615n;
-                              } else {
-                                const _Some$2 = _bind$6;
-                                const _v = _Some$2;
-                                entry.virtual_ip_value = _v;
-                              }
-                            } else {
-                              if (key === "priority" && tokens.len >= 5) {
-                                if (4 >= tokens.len) {
-                                  $panic();
-                                }
-                                const _bind$6 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(tokens.buf[4]);
-                                if (_bind$6 === undefined) {
-                                } else {
-                                  const _Some$2 = _bind$6;
-                                  const _v = _Some$2;
-                                  entry.priority = _v;
-                                  entry.priority_line = line_number;
-                                }
-                              }
-                            }
+                            const _id = _Some;
+                            iface.eth_trunk_id = _id;
                           }
                         } else {
-                          let _tmp$12;
-                          if (head === "stp") {
-                            let _tmp$13;
-                            if (tokens.len >= 4) {
-                              let _tmp$14;
+                          if (head === "trunkport" && tokens.len >= 2) {
+                            const _tmp$15 = iface.trunk_members;
+                            if (1 >= tokens.len) {
+                              $panic();
+                            }
+                            if (!_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__str(_tmp$15, tokens.buf[1])) {
+                              const _tmp$16 = iface.trunk_members;
                               if (1 >= tokens.len) {
                                 $panic();
                               }
-                              if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "port") {
-                                if (2 >= tokens.len) {
-                                  $panic();
-                                }
-                                _tmp$14 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "priority";
-                              } else {
-                                _tmp$14 = false;
-                              }
-                              _tmp$13 = _tmp$14;
-                            } else {
-                              _tmp$13 = false;
-                            }
-                            _tmp$12 = _tmp$13;
-                          } else {
-                            _tmp$12 = false;
-                          }
-                          if (_tmp$12) {
-                            if (3 >= tokens.len) {
-                              $panic();
-                            }
-                            const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(tokens.buf[3]);
-                            if (_bind$3 === undefined) {
-                            } else {
-                              const _Some = _bind$3;
-                              const _v = _Some;
-                              const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-                              const _p = "接口 ";
-                              _string_builder.val = `${_string_builder.val}${_p}`;
-                              _M0MPB13StringBuilder13write__objectGsE(_string_builder, iface.name);
-                              const _p$2 = " 端口";
-                              _string_builder.val = `${_string_builder.val}${_p$2}`;
-                              _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(stp_priorities, { _0: _string_builder.val, _1: _v, _2: line_number });
+                              _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(_tmp$16, tokens.buf[1]);
                             }
                           } else {
-                            let _tmp$13;
-                            if (head === "nat") {
-                              let _tmp$14;
-                              if (tokens.len >= 3) {
+                            let _tmp$15;
+                            if (head === "vrrp") {
+                              let _tmp$16;
+                              if (tokens.len >= 4) {
                                 if (1 >= tokens.len) {
                                   $panic();
                                 }
-                                _tmp$14 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "outbound";
+                                _tmp$16 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "vrid";
                               } else {
-                                _tmp$14 = false;
+                                _tmp$16 = false;
                               }
-                              _tmp$13 = _tmp$14;
+                              _tmp$15 = _tmp$16;
                             } else {
-                              _tmp$13 = false;
+                              _tmp$15 = false;
                             }
-                            if (_tmp$13) {
-                              let group_id = "";
-                              const _bind$3 = tokens.len - 1 | 0;
-                              let _tmp$14 = 0;
-                              while (true) {
-                                const i = _tmp$14;
-                                if (i < _bind$3) {
-                                  if (i < 0 || i >= tokens.len) {
-                                    $panic();
-                                  }
-                                  if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[i]) === "address-group") {
-                                    const _bind$4 = i + 1 | 0;
-                                    if (_bind$4 < 0 || _bind$4 >= tokens.len) {
-                                      $panic();
-                                    }
-                                    group_id = tokens.buf[_bind$4];
-                                  }
-                                  _tmp$14 = i + 1 | 0;
-                                  continue;
-                                } else {
-                                  break;
-                                }
-                              }
-                              const _tmp$15 = iface.name;
+                            if (_tmp$15) {
                               if (2 >= tokens.len) {
                                 $panic();
                               }
-                              _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(nat_outbounds, { _0: _tmp$15, _1: tokens.buf[2], _2: group_id, _3: line_number });
+                              const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(tokens.buf[2]);
+                              if (_bind$3 === undefined) {
+                              } else {
+                                const _Some = _bind$3;
+                                const _vrid = _Some;
+                                let found = -1;
+                                const _bind$4 = vrrp_entries.len;
+                                let _tmp$16 = 0;
+                                while (true) {
+                                  const i = _tmp$16;
+                                  if (i < _bind$4) {
+                                    let _tmp$17;
+                                    if (i < 0 || i >= vrrp_entries.len) {
+                                      $panic();
+                                    }
+                                    if (vrrp_entries.buf[i].iface_name === iface.name) {
+                                      if (i < 0 || i >= vrrp_entries.len) {
+                                        $panic();
+                                      }
+                                      _tmp$17 = vrrp_entries.buf[i].vrid === _vrid;
+                                    } else {
+                                      _tmp$17 = false;
+                                    }
+                                    if (_tmp$17) {
+                                      found = i;
+                                    }
+                                    _tmp$16 = i + 1 | 0;
+                                    continue;
+                                  } else {
+                                    break;
+                                  }
+                                }
+                                if (found < 0) {
+                                  _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(vrrp_entries, new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor9VrrpEntry(iface.name, _vrid, line_number, "", 18446744073709551615n, 0, -1, 0));
+                                  found = vrrp_entries.len - 1 | 0;
+                                }
+                                const _bind$5 = found;
+                                if (_bind$5 < 0 || _bind$5 >= vrrp_entries.len) {
+                                  $panic();
+                                }
+                                const entry = vrrp_entries.buf[_bind$5];
+                                if (3 >= tokens.len) {
+                                  $panic();
+                                }
+                                const key = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]);
+                                if (key === "virtual-ip" && tokens.len >= 5) {
+                                  if (4 >= tokens.len) {
+                                    $panic();
+                                  }
+                                  entry.virtual_ip_text = tokens.buf[4];
+                                  entry.virtual_ip_line = line_number;
+                                  if (4 >= tokens.len) {
+                                    $panic();
+                                  }
+                                  const _bind$6 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11parse__ipv4(tokens.buf[4]);
+                                  if (_bind$6 === undefined) {
+                                    entry.virtual_ip_value = 18446744073709551615n;
+                                  } else {
+                                    const _Some$2 = _bind$6;
+                                    const _v = _Some$2;
+                                    entry.virtual_ip_value = _v;
+                                  }
+                                } else {
+                                  if (key === "priority" && tokens.len >= 5) {
+                                    if (4 >= tokens.len) {
+                                      $panic();
+                                    }
+                                    const _bind$6 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(tokens.buf[4]);
+                                    if (_bind$6 === undefined) {
+                                    } else {
+                                      const _Some$2 = _bind$6;
+                                      const _v = _Some$2;
+                                      entry.priority = _v;
+                                      entry.priority_line = line_number;
+                                    }
+                                  }
+                                }
+                              }
                             } else {
-                              let _tmp$14;
-                              if (head === "dot1q") {
-                                let _tmp$15;
+                              let _tmp$16;
+                              if (head === "stp") {
+                                let _tmp$17;
                                 if (tokens.len >= 4) {
-                                  let _tmp$16;
+                                  let _tmp$18;
                                   if (1 >= tokens.len) {
                                     $panic();
                                   }
-                                  if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "termination") {
-                                    let _tmp$17;
+                                  if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "port") {
                                     if (2 >= tokens.len) {
                                       $panic();
                                     }
-                                    if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "vid") {
-                                      _tmp$17 = true;
-                                    } else {
-                                      if (2 >= tokens.len) {
-                                        $panic();
-                                      }
-                                      _tmp$17 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "vlan";
-                                    }
-                                    _tmp$16 = _tmp$17;
+                                    _tmp$18 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "priority";
                                   } else {
-                                    _tmp$16 = false;
+                                    _tmp$18 = false;
                                   }
-                                  _tmp$15 = _tmp$16;
+                                  _tmp$17 = _tmp$18;
                                 } else {
-                                  _tmp$15 = false;
+                                  _tmp$17 = false;
                                 }
-                                _tmp$14 = _tmp$15;
+                                _tmp$16 = _tmp$17;
                               } else {
-                                _tmp$14 = false;
+                                _tmp$16 = false;
                               }
-                              if (_tmp$14) {
+                              if (_tmp$16) {
                                 if (3 >= tokens.len) {
                                   $panic();
                                 }
@@ -3319,101 +3504,297 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                 if (_bind$3 === undefined) {
                                 } else {
                                   const _Some = _bind$3;
-                                  const _vid = _Some;
-                                  iface.dot1q_vid = _vid;
-                                  iface.dot1q_line = line_number;
+                                  const _v = _Some;
+                                  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                                  const _p$2 = "接口 ";
+                                  _string_builder.val = `${_string_builder.val}${_p$2}`;
+                                  _M0MPB13StringBuilder13write__objectGsE(_string_builder, iface.name);
+                                  const _p$3 = " 端口";
+                                  _string_builder.val = `${_string_builder.val}${_p$3}`;
+                                  _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(stp_priorities, { _0: _string_builder.val, _1: _v, _2: line_number });
                                 }
                               } else {
-                                let _tmp$15;
-                                if (head === "arp") {
-                                  let _tmp$16;
+                                let _tmp$17;
+                                if (head === "nat") {
+                                  let _tmp$18;
                                   if (tokens.len >= 3) {
-                                    let _tmp$17;
                                     if (1 >= tokens.len) {
                                       $panic();
                                     }
-                                    if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "broadcast") {
-                                      if (2 >= tokens.len) {
+                                    _tmp$18 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "outbound";
+                                  } else {
+                                    _tmp$18 = false;
+                                  }
+                                  _tmp$17 = _tmp$18;
+                                } else {
+                                  _tmp$17 = false;
+                                }
+                                if (_tmp$17) {
+                                  let group_id = "";
+                                  const _bind$3 = tokens.len - 1 | 0;
+                                  let _tmp$18 = 0;
+                                  while (true) {
+                                    const i = _tmp$18;
+                                    if (i < _bind$3) {
+                                      if (i < 0 || i >= tokens.len) {
                                         $panic();
                                       }
-                                      _tmp$17 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "enable";
+                                      if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[i]) === "address-group") {
+                                        const _bind$4 = i + 1 | 0;
+                                        if (_bind$4 < 0 || _bind$4 >= tokens.len) {
+                                          $panic();
+                                        }
+                                        group_id = tokens.buf[_bind$4];
+                                      }
+                                      _tmp$18 = i + 1 | 0;
+                                      continue;
                                     } else {
-                                      _tmp$17 = false;
+                                      break;
                                     }
-                                    _tmp$16 = _tmp$17;
-                                  } else {
-                                    _tmp$16 = false;
                                   }
-                                  _tmp$15 = _tmp$16;
+                                  const _tmp$19 = iface.name;
+                                  if (2 >= tokens.len) {
+                                    $panic();
+                                  }
+                                  _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(nat_outbounds, { _0: _tmp$19, _1: tokens.buf[2], _2: group_id, _3: line_number });
                                 } else {
-                                  _tmp$15 = false;
-                                }
-                                if (_tmp$15) {
-                                  iface.arp_broadcast = true;
-                                } else {
-                                  if (head === "mtu" && tokens.len >= 2) {
-                                    if (1 >= tokens.len) {
+                                  let _tmp$18;
+                                  if (head === "dot1q") {
+                                    let _tmp$19;
+                                    if (tokens.len >= 4) {
+                                      let _tmp$20;
+                                      if (1 >= tokens.len) {
+                                        $panic();
+                                      }
+                                      if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "termination") {
+                                        let _tmp$21;
+                                        if (2 >= tokens.len) {
+                                          $panic();
+                                        }
+                                        if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "vid") {
+                                          _tmp$21 = true;
+                                        } else {
+                                          if (2 >= tokens.len) {
+                                            $panic();
+                                          }
+                                          _tmp$21 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "vlan";
+                                        }
+                                        _tmp$20 = _tmp$21;
+                                      } else {
+                                        _tmp$20 = false;
+                                      }
+                                      _tmp$19 = _tmp$20;
+                                    } else {
+                                      _tmp$19 = false;
+                                    }
+                                    _tmp$18 = _tmp$19;
+                                  } else {
+                                    _tmp$18 = false;
+                                  }
+                                  if (_tmp$18) {
+                                    if (3 >= tokens.len) {
                                       $panic();
                                     }
-                                    const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(tokens.buf[1]);
+                                    const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(tokens.buf[3]);
                                     if (_bind$3 === undefined) {
                                     } else {
                                       const _Some = _bind$3;
-                                      const _v = _Some;
-                                      iface.mtu = _v;
-                                      iface.mtu_line = line_number;
+                                      const _vid = _Some;
+                                      iface.dot1q_vid = _vid;
+                                      iface.dot1q_line = line_number;
                                     }
                                   } else {
-                                    let _tmp$16;
-                                    if (head === "tcp") {
-                                      let _tmp$17;
+                                    let _tmp$19;
+                                    if (head === "arp") {
+                                      let _tmp$20;
                                       if (tokens.len >= 3) {
+                                        let _tmp$21;
                                         if (1 >= tokens.len) {
                                           $panic();
                                         }
-                                        _tmp$17 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "adjust-mss";
+                                        if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "broadcast") {
+                                          if (2 >= tokens.len) {
+                                            $panic();
+                                          }
+                                          _tmp$21 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "enable";
+                                        } else {
+                                          _tmp$21 = false;
+                                        }
+                                        _tmp$20 = _tmp$21;
                                       } else {
-                                        _tmp$17 = false;
+                                        _tmp$20 = false;
                                       }
-                                      _tmp$16 = _tmp$17;
+                                      _tmp$19 = _tmp$20;
                                     } else {
-                                      _tmp$16 = false;
+                                      _tmp$19 = false;
                                     }
-                                    if (_tmp$16) {
-                                      if (2 >= tokens.len) {
-                                        $panic();
-                                      }
-                                      const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(tokens.buf[2]);
-                                      if (_bind$3 === undefined) {
-                                      } else {
-                                        const _Some = _bind$3;
-                                        const _v = _Some;
-                                        iface.tcp_mss = _v;
-                                        iface.tcp_mss_line = line_number;
-                                      }
+                                    if (_tmp$19) {
+                                      iface.arp_broadcast = true;
                                     } else {
-                                      if (head === "shutdown") {
-                                        iface.shutdown = true;
-                                        iface.shutdown_line = line_number;
+                                      if (head === "mtu" && tokens.len >= 2) {
+                                        if (1 >= tokens.len) {
+                                          $panic();
+                                        }
+                                        const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(tokens.buf[1]);
+                                        if (_bind$3 === undefined) {
+                                        } else {
+                                          const _Some = _bind$3;
+                                          const _v = _Some;
+                                          iface.mtu = _v;
+                                          iface.mtu_line = line_number;
+                                        }
                                       } else {
-                                        let _tmp$17;
-                                        if (head === "undo") {
-                                          let _tmp$18;
-                                          if (tokens.len >= 2) {
+                                        let _tmp$20;
+                                        if (head === "tcp") {
+                                          let _tmp$21;
+                                          if (tokens.len >= 3) {
                                             if (1 >= tokens.len) {
                                               $panic();
                                             }
-                                            _tmp$18 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "shutdown";
+                                            _tmp$21 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "adjust-mss";
                                           } else {
-                                            _tmp$18 = false;
+                                            _tmp$21 = false;
                                           }
-                                          _tmp$17 = _tmp$18;
+                                          _tmp$20 = _tmp$21;
                                         } else {
-                                          _tmp$17 = false;
+                                          _tmp$20 = false;
                                         }
-                                        if (_tmp$17) {
-                                          iface.shutdown = false;
-                                          iface.shutdown_line = 0;
+                                        if (_tmp$20) {
+                                          if (2 >= tokens.len) {
+                                            $panic();
+                                          }
+                                          const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(tokens.buf[2]);
+                                          if (_bind$3 === undefined) {
+                                          } else {
+                                            const _Some = _bind$3;
+                                            const _v = _Some;
+                                            iface.tcp_mss = _v;
+                                            iface.tcp_mss_line = line_number;
+                                          }
+                                        } else {
+                                          if (head === "shutdown") {
+                                            iface.shutdown = true;
+                                            iface.shutdown_line = line_number;
+                                          } else {
+                                            let _tmp$21;
+                                            if (head === "undo") {
+                                              let _tmp$22;
+                                              if (tokens.len >= 2) {
+                                                if (1 >= tokens.len) {
+                                                  $panic();
+                                                }
+                                                _tmp$22 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "shutdown";
+                                              } else {
+                                                _tmp$22 = false;
+                                              }
+                                              _tmp$21 = _tmp$22;
+                                            } else {
+                                              _tmp$21 = false;
+                                            }
+                                            if (_tmp$21) {
+                                              iface.shutdown = false;
+                                              iface.shutdown_line = 0;
+                                            } else {
+                                              let _tmp$22;
+                                              if (head === "undo") {
+                                                let _tmp$23;
+                                                if (tokens.len >= 4) {
+                                                  let _tmp$24;
+                                                  if (1 >= tokens.len) {
+                                                    $panic();
+                                                  }
+                                                  if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "dhcp") {
+                                                    let _tmp$25;
+                                                    if (2 >= tokens.len) {
+                                                      $panic();
+                                                    }
+                                                    if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "select") {
+                                                      if (3 >= tokens.len) {
+                                                        $panic();
+                                                      }
+                                                      _tmp$25 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "relay";
+                                                    } else {
+                                                      _tmp$25 = false;
+                                                    }
+                                                    _tmp$24 = _tmp$25;
+                                                  } else {
+                                                    _tmp$24 = false;
+                                                  }
+                                                  _tmp$23 = _tmp$24;
+                                                } else {
+                                                  _tmp$23 = false;
+                                                }
+                                                _tmp$22 = _tmp$23;
+                                              } else {
+                                                _tmp$22 = false;
+                                              }
+                                              if (_tmp$22) {
+                                                iface.dhcp_select_relay = false;
+                                                iface.dhcp_select_relay_line = 0;
+                                              } else {
+                                                let _tmp$23;
+                                                if (head === "undo") {
+                                                  let _tmp$24;
+                                                  if (tokens.len >= 5) {
+                                                    let _tmp$25;
+                                                    if (1 >= tokens.len) {
+                                                      $panic();
+                                                    }
+                                                    if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "dhcp") {
+                                                      let _tmp$26;
+                                                      if (2 >= tokens.len) {
+                                                        $panic();
+                                                      }
+                                                      if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "relay") {
+                                                        if (3 >= tokens.len) {
+                                                          $panic();
+                                                        }
+                                                        _tmp$26 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "server-ip";
+                                                      } else {
+                                                        _tmp$26 = false;
+                                                      }
+                                                      _tmp$25 = _tmp$26;
+                                                    } else {
+                                                      _tmp$25 = false;
+                                                    }
+                                                    _tmp$24 = _tmp$25;
+                                                  } else {
+                                                    _tmp$24 = false;
+                                                  }
+                                                  _tmp$23 = _tmp$24;
+                                                } else {
+                                                  _tmp$23 = false;
+                                                }
+                                                if (_tmp$23) {
+                                                  const kept = new _M0TPB5ArrayGUsiEE([], 0);
+                                                  const _bind$3 = iface.dhcp_relay_servers;
+                                                  const _bind$4 = _bind$3.len;
+                                                  const _bind$5 = _bind$3.buf;
+                                                  let _tmp$24 = 0;
+                                                  while (true) {
+                                                    const _ = _tmp$24;
+                                                    if (_ < _bind$4) {
+                                                      const _foreach_element = _bind$5[_];
+                                                      const _server_text = _foreach_element._0;
+                                                      const _server_line = _foreach_element._1;
+                                                      if (4 >= tokens.len) {
+                                                        $panic();
+                                                      }
+                                                      const _p$2 = tokens.buf[4];
+                                                      if (!(_server_text === _p$2)) {
+                                                        _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(kept, { _0: _server_text, _1: _server_line });
+                                                      }
+                                                      _tmp$24 = _ + 1 | 0;
+                                                      continue;
+                                                    } else {
+                                                      break;
+                                                    }
+                                                  }
+                                                  iface.dhcp_relay_servers = kept;
+                                                }
+                                              }
+                                            }
+                                          }
                                         }
                                       }
                                     }
@@ -3439,7 +3820,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
       break;
     }
   }
-  return new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor12ParsedConfig(vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, vrrp_entries, stp_priorities, nat_groups, nat_outbounds, snmp_default_communities, telnet_line, vty_auth_modes, local_user_count);
+  return new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor12ParsedConfig(vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, vrrp_entries, stp_priorities, nat_groups, nat_outbounds, snmp_default_communities, telnet_line, vty_auth_modes, local_user_count, route_policies_defined, route_policies_with_node, ip_prefixes_defined, route_policy_refs, ip_prefix_refs);
 }
 function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(line, message, fix) {
   return new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor10Diagnostic(line, 0, message, fix);
@@ -4410,12 +4791,12 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11check__dhcp(config, diagno
 }
 function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__of(name) {
   const lower = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(name);
-  if (lower.length <= _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1639.length) {
+  if (lower.length <= _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1765.length) {
     return -1;
   }
   const chars = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(lower);
-  const prefix_chars = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1639);
-  const _bind = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1639.length;
+  const prefix_chars = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1765);
+  const _bind = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1765.length;
   let _tmp = 0;
   while (true) {
     const i = _tmp;
@@ -4437,7 +4818,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__of(name) {
     }
   }
   const rest = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-  const _bind$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1639.length;
+  const _bind$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1765.length;
   const _bind$3 = chars.len;
   let _tmp$2 = _bind$2;
   while (true) {
@@ -4956,7 +5337,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10check__stp(config, diagnos
       const _where_used = _foreach_element._0;
       const _value = _foreach_element._1;
       const _line = _foreach_element._2;
-      const is_port = _M0MPC16string6String8contains(_where_used, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10check__stpN6recordS1768);
+      const is_port = _M0MPC16string6String8contains(_where_used, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10check__stpN6recordS1894);
       const step = is_port ? 16 : 4096;
       const max_value = is_port ? 240 : 61440;
       if (_value < 0 || (_value > max_value || (_value % step | 0) !== 0)) {
@@ -5188,7 +5569,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__parts(name) 
     }
   }
   if (dot <= 0 || dot >= (chars.len - 1 | 0)) {
-    return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS1830;
+    return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS1956;
   }
   const parent = _M0MPB13StringBuilder21StringBuilder_2einner(8);
   const _bind$2 = dot;
@@ -5225,7 +5606,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__parts(name) 
   }
   const _bind$5 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(suffix.val);
   if (_bind$5 === undefined) {
-    return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS1831;
+    return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS1957;
   } else {
     const _Some = _bind$5;
     const _id = _Some;
@@ -5556,6 +5937,351 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10check__mtu(config, diagnos
     }
   }
 }
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18check__dhcp__relay(config, diagnostics) {
+  const _bind = config.interfaces;
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const iface = _bind$3[_];
+      _L: {
+        const servers = iface.dhcp_relay_servers;
+        if (!iface.dhcp_select_relay && servers.len === 0) {
+          break _L;
+        }
+        if (iface.dhcp_select_relay && servers.len === 0) {
+          const _tmp$2 = iface.dhcp_select_relay_line;
+          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p = "接口 ";
+          _string_builder.val = `${_string_builder.val}${_p}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder, iface.name);
+          const _p$2 = " 配了 dhcp select relay（DHCP 中继），但一条 dhcp relay server-ip 都没配。中继不知道把终端的请求转给哪台 DHCP 服务器，终端拿不到 IP。";
+          _string_builder.val = `${_string_builder.val}${_p$2}`;
+          _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_tmp$2, _string_builder.val, "在接口视图敲 dhcp relay server-ip 192.168.100.10（换成 DHCP 服务器的真实 IP）"));
+        }
+        if (!iface.dhcp_select_relay && servers.len > 0) {
+          if (0 >= servers.len) {
+            $panic();
+          }
+          const _tmp$2 = servers.buf[0]._1;
+          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p = "接口 ";
+          _string_builder.val = `${_string_builder.val}${_p}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder, iface.name);
+          const _p$2 = " 配了 dhcp relay server-ip ";
+          _string_builder.val = `${_string_builder.val}${_p$2}`;
+          if (0 >= servers.len) {
+            $panic();
+          }
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder, servers.buf[0]._0);
+          const _p$3 = "，但没配 dhcp select relay，中继没启用，这条 server-ip 不生效，终端的请求不会被转发。";
+          _string_builder.val = `${_string_builder.val}${_p$3}`;
+          _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13warning__diag(_tmp$2, _string_builder.val, "在接口视图补敲 dhcp select relay，或删掉不用的 dhcp relay server-ip"));
+        }
+        if (!config.dhcp_enabled) {
+          let reported_by_global = false;
+          const _bind$4 = config.dhcp_global_ifaces;
+          const _bind$5 = _bind$4.len;
+          const _bind$6 = _bind$4.buf;
+          let _tmp$2 = 0;
+          while (true) {
+            const _$2 = _tmp$2;
+            if (_$2 < _bind$5) {
+              const _foreach_element = _bind$6[_$2];
+              const _global_name = _foreach_element._0;
+              if (_global_name === iface.name) {
+                reported_by_global = true;
+              }
+              _tmp$2 = _$2 + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          if (!reported_by_global) {
+            let _tmp$3;
+            if (iface.dhcp_select_relay) {
+              _tmp$3 = iface.dhcp_select_relay_line;
+            } else {
+              if (0 >= servers.len) {
+                $panic();
+              }
+              _tmp$3 = servers.buf[0]._1;
+            }
+            const _tmp$4 = _tmp$3;
+            const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p = "接口 ";
+            _string_builder.val = `${_string_builder.val}${_p}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder, iface.name);
+            const _p$2 = " 配了 DHCP 中继，但配置里没看到 dhcp enable，DHCP 服务没开的话中继不会转发请求。";
+            _string_builder.val = `${_string_builder.val}${_p$2}`;
+            _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13warning__diag(_tmp$4, _string_builder.val, "在 system-view 敲 dhcp enable"));
+          }
+        }
+        const _bind$4 = servers.len;
+        const _bind$5 = servers.buf;
+        let _tmp$2 = 0;
+        while (true) {
+          const _$2 = _tmp$2;
+          if (_$2 < _bind$4) {
+            const _foreach_element = _bind$5[_$2];
+            const _server_text = _foreach_element._0;
+            const _server_line = _foreach_element._1;
+            const _bind$6 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11parse__ipv4(_server_text);
+            if (_bind$6 === undefined) {
+              const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+              const _p = "接口 ";
+              _string_builder.val = `${_string_builder.val}${_p}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder, iface.name);
+              const _p$2 = " 的 dhcp relay server-ip ";
+              _string_builder.val = `${_string_builder.val}${_p$2}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder, _server_text);
+              const _p$3 = " 不是合法的 IPv4 地址，中继请求发不出去，终端拿不到 IP。";
+              _string_builder.val = `${_string_builder.val}${_p$3}`;
+              _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_server_line, _string_builder.val, "把 server-ip 改成 DHCP 服务器的真实 IP，如 dhcp relay server-ip 192.168.100.10"));
+            } else {
+              const _Some = _bind$6;
+              const _server = _Some;
+              if (16777216n === 0n) {
+                $panic();
+              }
+              const first_octet = BigInt.asUintN(64, BigInt.asIntN(64, _server) / BigInt.asIntN(64, 16777216n));
+              if (BigInt.asUintN(64, _server) === BigInt.asUintN(64, 0n) || (BigInt.asUintN(64, _server) === BigInt.asUintN(64, 4294967295n) || BigInt.asIntN(64, first_octet) >= BigInt.asIntN(64, 224n) && BigInt.asIntN(64, first_octet) <= BigInt.asIntN(64, 239n))) {
+                const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                const _p = "接口 ";
+                _string_builder.val = `${_string_builder.val}${_p}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder, iface.name);
+                const _p$2 = " 的 dhcp relay server-ip ";
+                _string_builder.val = `${_string_builder.val}${_p$2}`;
+                _M0MPB13StringBuilder13write__objectGsE(_string_builder, _server_text);
+                const _p$3 = " 是广播、组播或 0.0.0.0 这类地址，不能当 DHCP 服务器，中继请求转过去也没人应答。";
+                _string_builder.val = `${_string_builder.val}${_p$3}`;
+                _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_server_line, _string_builder.val, "把 server-ip 改成 DHCP 服务器的真实单播 IP，如 dhcp relay server-ip 192.168.100.10"));
+              } else {
+                if (BigInt.asIntN(64, iface.ip_value) >= BigInt.asIntN(64, 0n) && (iface.prefix > 0 && (iface.prefix <= 32 && (iface.mask_valid && BigInt.asUintN(64, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11network__of(_server, iface.prefix)) === BigInt.asUintN(64, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11network__of(iface.ip_value, iface.prefix)))))) {
+                  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                  const _p = "接口 ";
+                  _string_builder.val = `${_string_builder.val}${_p}`;
+                  _M0MPB13StringBuilder13write__objectGsE(_string_builder, iface.name);
+                  const _p$2 = " 的中继服务器 ";
+                  _string_builder.val = `${_string_builder.val}${_p$2}`;
+                  _M0MPB13StringBuilder13write__objectGsE(_string_builder, _server_text);
+                  const _p$3 = " 就在本接口网段（";
+                  _string_builder.val = `${_string_builder.val}${_p$3}`;
+                  _M0MPB13StringBuilder13write__objectGsE(_string_builder, iface.ip_text);
+                  const _p$4 = "/";
+                  _string_builder.val = `${_string_builder.val}${_p$4}`;
+                  _M0MPB13StringBuilder13write__objectGiE(_string_builder, iface.prefix);
+                  const _p$5 = "）里。中继一般是把请求转给另一网段的服务器，写在本网段多半是 IP 写错了；服务器真在本网段的话终端广播就能找到它，根本不用中继。";
+                  _string_builder.val = `${_string_builder.val}${_p$5}`;
+                  _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13warning__diag(_server_line, _string_builder.val, "确认 DHCP 服务器 IP，改成另一网段服务器的地址；服务器就在本网段就删掉 dhcp select relay 和 dhcp relay server-ip"));
+                }
+              }
+            }
+            _tmp$2 = _$2 + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        break _L;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor20check__route__policy(config, diagnostics) {
+  const _bind = config.route_policy_refs;
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const _foreach_element = _bind$3[_];
+      const _name = _foreach_element._0;
+      const _line = _foreach_element._1;
+      let found = false;
+      const _bind$4 = config.route_policies_defined;
+      const _bind$5 = _bind$4.len;
+      const _bind$6 = _bind$4.buf;
+      let _tmp$2 = 0;
+      while (true) {
+        const _$2 = _tmp$2;
+        if (_$2 < _bind$5) {
+          const _foreach_element$2 = _bind$6[_$2];
+          const _defined_name = _foreach_element$2._0;
+          if (_defined_name === _name) {
+            found = true;
+          }
+          _tmp$2 = _$2 + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (!found) {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "这里引用了 route-policy ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _name);
+        const _p$2 = "，但整段配置里没定义这个路由策略。策略不存在，这条引用不会生效，路由引入/过滤达不到预期。";
+        _string_builder.val = `${_string_builder.val}${_p$2}`;
+        const _tmp$3 = _string_builder.val;
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$3 = "先在 system-view 敲 route-policy ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _name);
+        const _p$4 = " permit node 10 建好策略，或把引用改成已定义的策略名";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+        _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_line, _tmp$3, _string_builder$2.val));
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$4 = config.ip_prefix_refs;
+  const _bind$5 = _bind$4.len;
+  const _bind$6 = _bind$4.buf;
+  let _tmp$2 = 0;
+  while (true) {
+    const _ = _tmp$2;
+    if (_ < _bind$5) {
+      const _foreach_element = _bind$6[_];
+      const _name = _foreach_element._0;
+      const _line = _foreach_element._1;
+      let found = false;
+      const _bind$7 = config.ip_prefixes_defined;
+      const _bind$8 = _bind$7.len;
+      const _bind$9 = _bind$7.buf;
+      let _tmp$3 = 0;
+      while (true) {
+        const _$2 = _tmp$3;
+        if (_$2 < _bind$8) {
+          const _foreach_element$2 = _bind$9[_$2];
+          const _defined_name = _foreach_element$2._0;
+          if (_defined_name === _name) {
+            found = true;
+          }
+          _tmp$3 = _$2 + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (!found) {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "这里引用了 ip-prefix ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _name);
+        const _p$2 = "，但整段配置里没定义这个前缀列表。列表不存在，过滤规则不会生效，该拦的路由拦不住、该放的也放不了。";
+        _string_builder.val = `${_string_builder.val}${_p$2}`;
+        const _tmp$4 = _string_builder.val;
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$3 = "先在 system-view 敲 ip ip-prefix ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _name);
+        const _p$4 = " index 10 permit 目标网段 前缀长度 建好，或把引用改成已定义的前缀列表名";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+        _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_line, _tmp$4, _string_builder$2.val));
+      }
+      _tmp$2 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$7 = config.route_policies_defined;
+  const _bind$8 = _bind$7.len;
+  const _bind$9 = _bind$7.buf;
+  let _tmp$3 = 0;
+  while (true) {
+    const _ = _tmp$3;
+    if (_ < _bind$8) {
+      const _foreach_element = _bind$9[_];
+      const _name = _foreach_element._0;
+      const _line = _foreach_element._1;
+      if (!_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__str(config.route_policies_with_node, _name)) {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "route-policy ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _name);
+        const _p$2 = " 定义了但一个 node 节点都没有，空策略匹配不到任何路由，引用它的地方等于没做过滤。";
+        _string_builder.val = `${_string_builder.val}${_p$2}`;
+        const _tmp$4 = _string_builder.val;
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$3 = "敲 route-policy ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _name);
+        const _p$4 = " permit node 10 补一个节点并写 if-match/apply，或删掉这个空策略";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+        _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13warning__diag(_line, _tmp$4, _string_builder$2.val));
+      }
+      _tmp$3 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$10 = config.ip_prefixes_defined;
+  const _bind$11 = _bind$10.len;
+  const _bind$12 = _bind$10.buf;
+  let _tmp$4 = 0;
+  while (true) {
+    const _ = _tmp$4;
+    if (_ < _bind$11) {
+      const _foreach_element = _bind$12[_];
+      const _name = _foreach_element._0;
+      const _line = _foreach_element._1;
+      let referenced = false;
+      const _bind$13 = config.ip_prefix_refs;
+      const _bind$14 = _bind$13.len;
+      const _bind$15 = _bind$13.buf;
+      let _tmp$5 = 0;
+      while (true) {
+        const _$2 = _tmp$5;
+        if (_$2 < _bind$14) {
+          const _foreach_element$2 = _bind$15[_$2];
+          const _ref_name = _foreach_element$2._0;
+          if (_ref_name === _name) {
+            referenced = true;
+          }
+          _tmp$5 = _$2 + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (!referenced) {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "ip ip-prefix ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _name);
+        const _p$2 = " 定义了但整段配置里从没被引用（filter-policy、if-match 都没用到它），多半是引用处名字写错了，或者这条定义是抄剩下的。";
+        _string_builder.val = `${_string_builder.val}${_p$2}`;
+        const _tmp$6 = _string_builder.val;
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$3 = "检查引用处的名字拼写，或删掉没用的 ip ip-prefix ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _name);
+        const _p$4 = " 定义";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+        _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13warning__diag(_line, _tmp$6, _string_builder$2.val));
+      }
+      _tmp$4 = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
 function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13comes__before(a, b) {
   return a.line !== b.line ? a.line < b.line : _M0IP215pharaoh2007100118vrp_2dlab_2ddoctor8SeverityPB2Eq5equal(a.severity, 0) && _M0IP215pharaoh2007100118vrp_2dlab_2ddoctor8SeverityPB2Eq5equal(b.severity, 1);
 }
@@ -5636,8 +6362,944 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13check__config(text) {
   _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor20check__subinterfaces(config, diagnostics);
   _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor27check__management__security(config, diagnostics);
   _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10check__mtu(config, diagnostics);
+  _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18check__dhcp__relay(config, diagnostics);
+  _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor20check__route__policy(config, diagnostics);
   _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor17sort__diagnostics(diagnostics);
   return diagnostics;
+}
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor15find__interface(config, name) {
+  const _bind = config.interfaces;
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const iface = _bind$3[_];
+      if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(iface.name) === _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(name)) {
+        return iface;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor15vlan__set__text(vlans) {
+  if (vlans.len === 0) {
+    return "（无）";
+  }
+  const parts = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _bind = vlans.len;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      if (i > 0) {
+        const _p = " ";
+        parts.val = `${parts.val}${_p}`;
+      }
+      const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      if (i < 0 || i >= vlans.len) {
+        $panic();
+      }
+      _M0MPB13StringBuilder13write__objectGiE(_string_builder, vlans.buf[i]);
+      const _p = _string_builder.val;
+      parts.val = `${parts.val}${_p}`;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return parts.val;
+}
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor15check__topology(a_text, b_text) {
+  const diagnostics = new _M0TPB5ArrayGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE([], 0);
+  const a_config = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(a_text);
+  const b_config = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(b_text);
+  const _bind = a_config.vlans;
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const vlan = _bind$3[_];
+      if (!_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__int(b_config.vlans, vlan)) {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "VLAN ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder, vlan);
+        const _p$2 = " 只在设备A 建了，设备B 没建。如果这个 VLAN 的终端要跨设备通信，设备B 上也要建。";
+        _string_builder.val = `${_string_builder.val}${_p$2}`;
+        const _tmp$2 = _string_builder.val;
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$3 = "在设备B 敲 vlan batch ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, vlan);
+        _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13warning__diag(1, _tmp$2, _string_builder$2.val));
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$4 = b_config.vlans;
+  const _bind$5 = _bind$4.len;
+  const _bind$6 = _bind$4.buf;
+  let _tmp$2 = 0;
+  while (true) {
+    const _ = _tmp$2;
+    if (_ < _bind$5) {
+      const vlan = _bind$6[_];
+      if (!_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__int(a_config.vlans, vlan)) {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "VLAN ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder, vlan);
+        const _p$2 = " 只在设备B 建了，设备A 没建。如果这个 VLAN 的终端要跨设备通信，设备A 上也要建。";
+        _string_builder.val = `${_string_builder.val}${_p$2}`;
+        const _tmp$3 = _string_builder.val;
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$3 = "在设备A 敲 vlan batch ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, vlan);
+        _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13warning__diag(1, _tmp$3, _string_builder$2.val));
+      }
+      _tmp$2 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$7 = a_config.interfaces;
+  const _bind$8 = _bind$7.len;
+  const _bind$9 = _bind$7.buf;
+  let _tmp$3 = 0;
+  while (true) {
+    const _ = _tmp$3;
+    if (_ < _bind$8) {
+      const a = _bind$9[_];
+      const _bind$10 = b_config.interfaces;
+      const _bind$11 = _bind$10.len;
+      const _bind$12 = _bind$10.buf;
+      let _tmp$4 = 0;
+      while (true) {
+        const _$2 = _tmp$4;
+        if (_$2 < _bind$11) {
+          const b = _bind$12[_$2];
+          if (BigInt.asIntN(64, a.ip_value) >= BigInt.asIntN(64, 0n) && BigInt.asUintN(64, a.ip_value) === BigInt.asUintN(64, b.ip_value)) {
+            const _tmp$5 = b.ip_line;
+            const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p = "设备A 接口 ";
+            _string_builder.val = `${_string_builder.val}${_p}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder, a.name);
+            const _p$2 = " 和设备B 接口 ";
+            _string_builder.val = `${_string_builder.val}${_p$2}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder, b.name);
+            const _p$3 = " 用了同一个 IP ";
+            _string_builder.val = `${_string_builder.val}${_p$3}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder, a.ip_text);
+            const _p$4 = "。跨设备 IP 冲突，ARP 会乱、时通时不通。";
+            _string_builder.val = `${_string_builder.val}${_p$4}`;
+            _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_tmp$5, _string_builder.val, "把其中一台的 IP 改成网段里空闲的地址"));
+          }
+          if (a.vlanif_id > 0 && (a.vlanif_id === b.vlanif_id && (BigInt.asIntN(64, a.ip_value) >= BigInt.asIntN(64, 0n) && (BigInt.asIntN(64, b.ip_value) >= BigInt.asIntN(64, 0n) && (a.prefix >= 0 && (b.prefix >= 0 && (a.mask_valid && (b.mask_valid && (BigInt.asUintN(64, a.ip_value) !== BigInt.asUintN(64, b.ip_value) && BigInt.asUintN(64, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11network__of(a.ip_value, a.prefix)) !== BigInt.asUintN(64, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11network__of(b.ip_value, b.prefix))))))))))) {
+            const _tmp$5 = b.ip_line;
+            const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p = "两台设备的 Vlanif";
+            _string_builder.val = `${_string_builder.val}${_p}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder, a.vlanif_id);
+            const _p$2 = " 网关不在同一网段：设备A 是 ";
+            _string_builder.val = `${_string_builder.val}${_p$2}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder, a.ip_text);
+            const _p$3 = "/";
+            _string_builder.val = `${_string_builder.val}${_p$3}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder, a.prefix);
+            const _p$4 = "，设备B 是 ";
+            _string_builder.val = `${_string_builder.val}${_p$4}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder, b.ip_text);
+            const _p$5 = "/";
+            _string_builder.val = `${_string_builder.val}${_p$5}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder, b.prefix);
+            const _p$6 = "。同一个 VLAN 的网关网段必须一致，终端不知道该听谁的。";
+            _string_builder.val = `${_string_builder.val}${_p$6}`;
+            const _tmp$6 = _string_builder.val;
+            const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$7 = "对照实验拓扑，把两台 Vlanif";
+            _string_builder$2.val = `${_string_builder$2.val}${_p$7}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, a.vlanif_id);
+            const _p$8 = " 改到同一网段（做 VRRP 时真实 IP 不同、虚拟 IP 相同）";
+            _string_builder$2.val = `${_string_builder$2.val}${_p$8}`;
+            _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_tmp$5, _tmp$6, _string_builder$2.val));
+          }
+          _tmp$4 = _$2 + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$3 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor17sort__diagnostics(diagnostics);
+  return diagnostics;
+}
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor16topology__report(a_text, b_text) {
+  const diagnostics = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor15check__topology(a_text, b_text);
+  const out = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p = "# 两台设备拓扑对比报告\n\n";
+  out.val = `${out.val}${_p}`;
+  if (diagnostics.len === 0) {
+    const _p$2 = "✅ 对比通过：两台设备 VLAN 集合一致、网关网段一致、没有跨设备 IP 冲突。互联口再用 check_link_pair 逐条链路对一遍。\n";
+    out.val = `${out.val}${_p$2}`;
+    return out.val;
+  }
+  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p$2 = "发现 ";
+  _string_builder.val = `${_string_builder.val}${_p$2}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, diagnostics.len);
+  const _p$3 = " 个对不上的地方：\n\n";
+  _string_builder.val = `${_string_builder.val}${_p$3}`;
+  const _p$4 = _string_builder.val;
+  out.val = `${out.val}${_p$4}`;
+  const _bind = diagnostics.len;
+  const _bind$2 = diagnostics.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const diag = _bind$2[_];
+      const _bind$3 = diag.severity;
+      let label;
+      if (_bind$3 === 0) {
+        label = "错误";
+      } else {
+        label = "提醒";
+      }
+      const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$5 = "- 【";
+      _string_builder$2.val = `${_string_builder$2.val}${_p$5}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, label);
+      const _p$6 = "】";
+      _string_builder$2.val = `${_string_builder$2.val}${_p$6}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, diag.message);
+      const _p$7 = "\n";
+      _string_builder$2.val = `${_string_builder$2.val}${_p$7}`;
+      const _p$8 = _string_builder$2.val;
+      out.val = `${out.val}${_p$8}`;
+      const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$9 = "  改法：`";
+      _string_builder$3.val = `${_string_builder$3.val}${_p$9}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, diag.fix);
+      const _p$10 = "`\n";
+      _string_builder$3.val = `${_string_builder$3.val}${_p$10}`;
+      const _p$11 = _string_builder$3.val;
+      out.val = `${out.val}${_p$11}`;
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out.val;
+}
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intent(text) {
+  const vlans = new _M0TPB5ArrayGiE([], 0);
+  const gateways = new _M0TPB5ArrayGUisiEE([], 0);
+  const subnets = new _M0TPB5ArrayGUsliEE([], 0);
+  const trunk_allow = new _M0TPB5ArrayGiE([], 0);
+  const access_assignments = new _M0TPB5ArrayGUsiEE([], 0);
+  const _bind = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12split__lines(text);
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const line = _bind$3[_];
+      _L: {
+        const tokens = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13split__tokens(line);
+        if (tokens.len === 0) {
+          break _L;
+        }
+        if (0 >= tokens.len) {
+          $panic();
+        }
+        const head = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[0]);
+        if (head === "vlan" && tokens.len >= 2) {
+          const _bind$4 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor17parse__vlan__list(tokens, 1);
+          const _bind$5 = _bind$4.len;
+          const _bind$6 = _bind$4.buf;
+          let _tmp$2 = 0;
+          while (true) {
+            const _$2 = _tmp$2;
+            if (_$2 < _bind$5) {
+              const vlan = _bind$6[_$2];
+              if (!_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__int(vlans, vlan)) {
+                _M0MPC15array5Array4pushGiE(vlans, vlan);
+              }
+              _tmp$2 = _$2 + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+        } else {
+          if (head === "gateway" && tokens.len >= 3) {
+            if (1 >= tokens.len) {
+              $panic();
+            }
+            const _bind$4 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(tokens.buf[1]);
+            if (_bind$4 === undefined) {
+            } else {
+              const _Some = _bind$4;
+              const _vlan = _Some;
+              if (2 >= tokens.len) {
+                $panic();
+              }
+              let ip_text = tokens.buf[2];
+              let prefix = -1;
+              if (2 >= tokens.len) {
+                $panic();
+              }
+              if (_M0MPC16string6String8contains(tokens.buf[2], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intentN6recordS2225)) {
+                const parts = new _M0TPB5ArrayGsE([], 0);
+                let cur = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                if (2 >= tokens.len) {
+                  $panic();
+                }
+                const _bind$5 = tokens.buf[2];
+                const _bind$6 = _bind$5.length;
+                let _tmp$2 = 0;
+                while (true) {
+                  const _string_index = _tmp$2;
+                  if (_string_index < _bind$6) {
+                    let _decoded_next_string_index;
+                    let _decoded_char;
+                    _L$2: {
+                      const _bind$7 = _bind$5.charCodeAt(_string_index);
+                      if (_bind$7 >= 55296 && _bind$7 <= 56319 && (_string_index + 1 | 0) < _bind$6) {
+                        const _bind$8 = _bind$5.charCodeAt(_string_index + 1 | 0);
+                        if (_bind$8 >= 56320 && _bind$8 <= 57343) {
+                          const _tmp$3 = _string_index + 2 | 0;
+                          const _p = (((Math.imul(_bind$7 - 55296 | 0, 1024) | 0) + _bind$8 | 0) - 56320 | 0) + 65536 | 0;
+                          _decoded_next_string_index = _tmp$3;
+                          _decoded_char = _p;
+                          break _L$2;
+                        } else {
+                          const _tmp$3 = _string_index + 1 | 0;
+                          const _p = _bind$7;
+                          _decoded_next_string_index = _tmp$3;
+                          _decoded_char = _p;
+                          break _L$2;
+                        }
+                      } else {
+                        const _tmp$3 = _string_index + 1 | 0;
+                        const _p = _bind$7;
+                        _decoded_next_string_index = _tmp$3;
+                        _decoded_char = _p;
+                        break _L$2;
+                      }
+                    }
+                    if (_decoded_char === 47) {
+                      const _p = cur;
+                      _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(parts, _p.val);
+                      cur = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                    } else {
+                      _M0IPB13StringBuilderPB6Logger11write__char(cur, _decoded_char);
+                    }
+                    _tmp$2 = _decoded_next_string_index;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+                const _p = cur;
+                _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(parts, _p.val);
+                if (parts.len === 2) {
+                  if (0 >= parts.len) {
+                    $panic();
+                  }
+                  ip_text = parts.buf[0];
+                  if (1 >= parts.len) {
+                    $panic();
+                  }
+                  const _bind$7 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(parts.buf[1]);
+                  if (_bind$7 === undefined) {
+                  } else {
+                    const _Some$2 = _bind$7;
+                    const _v = _Some$2;
+                    prefix = _v;
+                  }
+                }
+              }
+              _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(gateways, { _0: _vlan, _1: ip_text, _2: prefix });
+            }
+          } else {
+            if (head === "subnet" && tokens.len >= 2) {
+              if (1 >= tokens.len) {
+                $panic();
+              }
+              if (_M0MPC16string6String8contains(tokens.buf[1], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intentN6recordS2226)) {
+                const parts = new _M0TPB5ArrayGsE([], 0);
+                let cur = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                if (1 >= tokens.len) {
+                  $panic();
+                }
+                const _bind$4 = tokens.buf[1];
+                const _bind$5 = _bind$4.length;
+                let _tmp$2 = 0;
+                while (true) {
+                  const _string_index = _tmp$2;
+                  if (_string_index < _bind$5) {
+                    let _decoded_next_string_index;
+                    let _decoded_char;
+                    _L$2: {
+                      const _bind$6 = _bind$4.charCodeAt(_string_index);
+                      if (_bind$6 >= 55296 && _bind$6 <= 56319 && (_string_index + 1 | 0) < _bind$5) {
+                        const _bind$7 = _bind$4.charCodeAt(_string_index + 1 | 0);
+                        if (_bind$7 >= 56320 && _bind$7 <= 57343) {
+                          const _tmp$3 = _string_index + 2 | 0;
+                          const _p = (((Math.imul(_bind$6 - 55296 | 0, 1024) | 0) + _bind$7 | 0) - 56320 | 0) + 65536 | 0;
+                          _decoded_next_string_index = _tmp$3;
+                          _decoded_char = _p;
+                          break _L$2;
+                        } else {
+                          const _tmp$3 = _string_index + 1 | 0;
+                          const _p = _bind$6;
+                          _decoded_next_string_index = _tmp$3;
+                          _decoded_char = _p;
+                          break _L$2;
+                        }
+                      } else {
+                        const _tmp$3 = _string_index + 1 | 0;
+                        const _p = _bind$6;
+                        _decoded_next_string_index = _tmp$3;
+                        _decoded_char = _p;
+                        break _L$2;
+                      }
+                    }
+                    if (_decoded_char === 47) {
+                      const _p = cur;
+                      _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(parts, _p.val);
+                      cur = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                    } else {
+                      _M0IPB13StringBuilderPB6Logger11write__char(cur, _decoded_char);
+                    }
+                    _tmp$2 = _decoded_next_string_index;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+                const _p = cur;
+                _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(parts, _p.val);
+                if (parts.len === 2) {
+                  if (0 >= parts.len) {
+                    $panic();
+                  }
+                  const _bind$6 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11parse__ipv4(parts.buf[0]);
+                  if (1 >= parts.len) {
+                    $panic();
+                  }
+                  const _bind$7 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(parts.buf[1]);
+                  if (_bind$6 === undefined) {
+                  } else {
+                    const _Some = _bind$6;
+                    const _v = _Some;
+                    if (_bind$7 === undefined) {
+                    } else {
+                      const _Some$2 = _bind$7;
+                      const _prefix = _Some$2;
+                      if (1 >= tokens.len) {
+                        $panic();
+                      }
+                      _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(subnets, { _0: tokens.buf[1], _1: _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11network__of(_v, _prefix), _2: _prefix });
+                    }
+                  }
+                }
+              }
+            } else {
+              if (head === "trunk-allow") {
+                const _bind$4 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor17parse__vlan__list(tokens, 1);
+                const _bind$5 = _bind$4.len;
+                const _bind$6 = _bind$4.buf;
+                let _tmp$2 = 0;
+                while (true) {
+                  const _$2 = _tmp$2;
+                  if (_$2 < _bind$5) {
+                    const vlan = _bind$6[_$2];
+                    if (!_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__int(trunk_allow, vlan)) {
+                      _M0MPC15array5Array4pushGiE(trunk_allow, vlan);
+                    }
+                    _tmp$2 = _$2 + 1 | 0;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+              } else {
+                let _tmp$2;
+                if (head === "access") {
+                  let _tmp$3;
+                  if (tokens.len >= 4) {
+                    if (2 >= tokens.len) {
+                      $panic();
+                    }
+                    _tmp$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "vlan";
+                  } else {
+                    _tmp$3 = false;
+                  }
+                  _tmp$2 = _tmp$3;
+                } else {
+                  _tmp$2 = false;
+                }
+                if (_tmp$2) {
+                  if (3 >= tokens.len) {
+                    $panic();
+                  }
+                  const _bind$4 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(tokens.buf[3]);
+                  if (_bind$4 === undefined) {
+                  } else {
+                    const _Some = _bind$4;
+                    const _vlan = _Some;
+                    if (1 >= tokens.len) {
+                      $panic();
+                    }
+                    _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(access_assignments, { _0: tokens.buf[1], _1: _vlan });
+                  }
+                }
+              }
+            }
+          }
+        }
+        break _L;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor9LabIntent(vlans, gateways, subnets, trunk_allow, access_assignments);
+}
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13check__intent(config_text, intent) {
+  const diagnostics = new _M0TPB5ArrayGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE([], 0);
+  const config = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(config_text);
+  const _bind = intent.vlans;
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const vlan = _bind$3[_];
+      if (vlan !== 1 && !_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__int(config.vlans, vlan)) {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "实验要求建 VLAN ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder, vlan);
+        const _p$2 = "，但配置里没建。";
+        _string_builder.val = `${_string_builder.val}${_p$2}`;
+        const _tmp$2 = _string_builder.val;
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$3 = "敲 vlan batch ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, vlan);
+        _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(1, _tmp$2, _string_builder$2.val));
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$4 = intent.gateways;
+  const _bind$5 = _bind$4.len;
+  const _bind$6 = _bind$4.buf;
+  let _tmp$2 = 0;
+  while (true) {
+    const _ = _tmp$2;
+    if (_ < _bind$5) {
+      const _foreach_element = _bind$6[_];
+      const _vlan = _foreach_element._0;
+      const _ip_text = _foreach_element._1;
+      const _prefix = _foreach_element._2;
+      let found = undefined;
+      const _bind$7 = config.interfaces;
+      const _bind$8 = _bind$7.len;
+      const _bind$9 = _bind$7.buf;
+      let _tmp$3 = 0;
+      while (true) {
+        const _$2 = _tmp$3;
+        if (_$2 < _bind$8) {
+          const iface = _bind$9[_$2];
+          if (iface.vlanif_id === _vlan) {
+            found = iface;
+          }
+          _tmp$3 = _$2 + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      const _bind$10 = found;
+      if (_bind$10 === undefined) {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "实验要求 VLAN ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder, _vlan);
+        const _p$2 = " 的网关是 ";
+        _string_builder.val = `${_string_builder.val}${_p$2}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _ip_text);
+        const _p$3 = "，但配置里没有 Vlanif";
+        _string_builder.val = `${_string_builder.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder, _vlan);
+        const _p$4 = " 接口。";
+        _string_builder.val = `${_string_builder.val}${_p$4}`;
+        const _tmp$4 = _string_builder.val;
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$5 = "敲 interface Vlanif";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$5}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, _vlan);
+        const _p$6 = "，进去配 ip address ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$6}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _ip_text);
+        const _p$7 = " ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$7}`;
+        let _tmp$5;
+        if (_prefix >= 0) {
+          const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          _M0MPB13StringBuilder13write__objectGiE(_string_builder$3, _prefix);
+          _tmp$5 = _string_builder$3.val;
+        } else {
+          _tmp$5 = "255.255.255.0";
+        }
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _tmp$5);
+        _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(1, _tmp$4, _string_builder$2.val));
+      } else {
+        const _Some = _bind$10;
+        const _iface = _Some;
+        const _p = _iface.ip_text;
+        if (!(_p === _ip_text)) {
+          const _tmp$4 = _iface.ip_line;
+          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$2 = "VLAN ";
+          _string_builder.val = `${_string_builder.val}${_p$2}`;
+          _M0MPB13StringBuilder13write__objectGiE(_string_builder, _vlan);
+          const _p$3 = " 网关配错了：实验要求 ";
+          _string_builder.val = `${_string_builder.val}${_p$3}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder, _ip_text);
+          const _p$4 = "，实际 Vlanif";
+          _string_builder.val = `${_string_builder.val}${_p$4}`;
+          _M0MPB13StringBuilder13write__objectGiE(_string_builder, _vlan);
+          const _p$5 = " 配的是 ";
+          _string_builder.val = `${_string_builder.val}${_p$5}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder, _iface.ip_text === "" ? "（没配 IP）" : _iface.ip_text);
+          const _p$6 = "。终端网关指 ";
+          _string_builder.val = `${_string_builder.val}${_p$6}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder, _ip_text);
+          const _p$7 = " 会找不到出口。";
+          _string_builder.val = `${_string_builder.val}${_p$7}`;
+          const _tmp$5 = _string_builder.val;
+          const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$8 = "进 interface Vlanif";
+          _string_builder$2.val = `${_string_builder$2.val}${_p$8}`;
+          _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, _vlan);
+          const _p$9 = " 把 ip address 改成 ";
+          _string_builder$2.val = `${_string_builder$2.val}${_p$9}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _ip_text);
+          _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_tmp$4, _tmp$5, _string_builder$2.val));
+        } else {
+          if (_prefix >= 0 && (_iface.prefix >= 0 && _iface.prefix !== _prefix)) {
+            const _tmp$4 = _iface.ip_line;
+            const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$2 = "VLAN ";
+            _string_builder.val = `${_string_builder.val}${_p$2}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder, _vlan);
+            const _p$3 = " 网关 IP 对了，但掩码和实验要求不一致：要求 /";
+            _string_builder.val = `${_string_builder.val}${_p$3}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder, _prefix);
+            const _p$4 = "，实际 /";
+            _string_builder.val = `${_string_builder.val}${_p$4}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder, _iface.prefix);
+            const _p$5 = "。";
+            _string_builder.val = `${_string_builder.val}${_p$5}`;
+            const _tmp$5 = _string_builder.val;
+            const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$6 = "把 Vlanif";
+            _string_builder$2.val = `${_string_builder$2.val}${_p$6}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, _vlan);
+            const _p$7 = " 的掩码改成 /";
+            _string_builder$2.val = `${_string_builder$2.val}${_p$7}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, _prefix);
+            _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13warning__diag(_tmp$4, _tmp$5, _string_builder$2.val));
+          }
+        }
+      }
+      _tmp$2 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$7 = intent.subnets;
+  const _bind$8 = _bind$7.len;
+  const _bind$9 = _bind$7.buf;
+  let _tmp$3 = 0;
+  while (true) {
+    const _ = _tmp$3;
+    if (_ < _bind$8) {
+      const _foreach_element = _bind$9[_];
+      const _subnet_text = _foreach_element._0;
+      const _subnet_net = _foreach_element._1;
+      const _prefix = _foreach_element._2;
+      let exists = false;
+      const _bind$10 = config.interfaces;
+      const _bind$11 = _bind$10.len;
+      const _bind$12 = _bind$10.buf;
+      let _tmp$4 = 0;
+      while (true) {
+        const _$2 = _tmp$4;
+        if (_$2 < _bind$11) {
+          const iface = _bind$12[_$2];
+          if (BigInt.asIntN(64, iface.ip_value) >= BigInt.asIntN(64, 0n) && (iface.prefix === _prefix && (iface.mask_valid && BigInt.asUintN(64, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11network__of(iface.ip_value, _prefix)) === BigInt.asUintN(64, _subnet_net)))) {
+            exists = true;
+          }
+          _tmp$4 = _$2 + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (!exists) {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "实验要求有网段 ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _subnet_text);
+        const _p$2 = "，但配置里没有任何接口落在这个网段。";
+        _string_builder.val = `${_string_builder.val}${_p$2}`;
+        _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(1, _string_builder.val, "对照拓扑给对应接口/Vlanif 配上这个网段的 IP"));
+      }
+      _tmp$3 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (intent.trunk_allow.len > 0) {
+    let any_trunk = false;
+    let satisfied = false;
+    const _bind$10 = config.interfaces;
+    const _bind$11 = _bind$10.len;
+    const _bind$12 = _bind$10.buf;
+    let _tmp$4 = 0;
+    while (true) {
+      const _ = _tmp$4;
+      if (_ < _bind$11) {
+        const iface = _bind$12[_];
+        if (iface.link_type === "trunk") {
+          any_trunk = true;
+          if (iface.allow_all) {
+            satisfied = true;
+          } else {
+            let all_allowed = true;
+            const _bind$13 = intent.trunk_allow;
+            const _bind$14 = _bind$13.len;
+            const _bind$15 = _bind$13.buf;
+            let _tmp$5 = 0;
+            while (true) {
+              const _$2 = _tmp$5;
+              if (_$2 < _bind$14) {
+                const vlan = _bind$15[_$2];
+                if (!_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__int(iface.allow_pass, vlan)) {
+                  all_allowed = false;
+                }
+                _tmp$5 = _$2 + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            if (all_allowed) {
+              satisfied = true;
+            }
+          }
+        }
+        _tmp$4 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (!any_trunk) {
+      const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p = "实验要求 trunk 放行 VLAN ";
+      _string_builder.val = `${_string_builder.val}${_p}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor15vlan__set__text(intent.trunk_allow));
+      const _p$2 = "，但配置里一个 trunk 接口都没有。";
+      _string_builder.val = `${_string_builder.val}${_p$2}`;
+      _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(1, _string_builder.val, "把互联口配成 port link-type trunk 并放行这些 VLAN"));
+    } else {
+      if (!satisfied) {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "实验要求 trunk 放行 VLAN ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor15vlan__set__text(intent.trunk_allow));
+        const _p$2 = "，但没有一个 trunk 接口把这些 VLAN 全放行。";
+        _string_builder.val = `${_string_builder.val}${_p$2}`;
+        const _tmp$5 = _string_builder.val;
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$3 = "在 trunk 口敲 port trunk allow-pass vlan ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor15vlan__set__text(intent.trunk_allow));
+        _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(1, _tmp$5, _string_builder$2.val));
+      }
+    }
+  }
+  const _bind$10 = intent.access_assignments;
+  const _bind$11 = _bind$10.len;
+  const _bind$12 = _bind$10.buf;
+  let _tmp$4 = 0;
+  while (true) {
+    const _ = _tmp$4;
+    if (_ < _bind$11) {
+      const _foreach_element = _bind$12[_];
+      const _iface_name = _foreach_element._0;
+      const _vlan = _foreach_element._1;
+      const _bind$13 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor15find__interface(config, _iface_name);
+      if (_bind$13 === undefined) {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "实验要求接口 ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _iface_name);
+        const _p$2 = " 划入 VLAN ";
+        _string_builder.val = `${_string_builder.val}${_p$2}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder, _vlan);
+        const _p$3 = "，但配置里找不到这个接口。";
+        _string_builder.val = `${_string_builder.val}${_p$3}`;
+        const _tmp$5 = _string_builder.val;
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$4 = "确认接口名，或进 interface ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _iface_name);
+        const _p$5 = " 配 port link-type access 和 port default vlan ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$5}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, _vlan);
+        _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(1, _tmp$5, _string_builder$2.val));
+      } else {
+        const _Some = _bind$13;
+        const _iface = _Some;
+        if (_iface.default_vlan !== _vlan) {
+          const _tmp$5 = _iface.default_vlan_line > 0 ? _iface.default_vlan_line : _iface.line;
+          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p = "接口 ";
+          _string_builder.val = `${_string_builder.val}${_p}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder, _iface_name);
+          const _p$2 = " 应该划入 VLAN ";
+          _string_builder.val = `${_string_builder.val}${_p$2}`;
+          _M0MPB13StringBuilder13write__objectGiE(_string_builder, _vlan);
+          const _p$3 = "，实际";
+          _string_builder.val = `${_string_builder.val}${_p$3}`;
+          let _tmp$6;
+          if (_iface.default_vlan > 0) {
+            const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p$4 = "在 VLAN ";
+            _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+            _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, _iface.default_vlan);
+            _tmp$6 = _string_builder$2.val;
+          } else {
+            _tmp$6 = "没配 port default vlan";
+          }
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder, _tmp$6);
+          const _p$4 = "。接这个口的终端会进错 VLAN。";
+          _string_builder.val = `${_string_builder.val}${_p$4}`;
+          const _tmp$7 = _string_builder.val;
+          const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$5 = "进 interface ";
+          _string_builder$2.val = `${_string_builder$2.val}${_p$5}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _iface_name);
+          const _p$6 = " 敲 port link-type access 和 port default vlan ";
+          _string_builder$2.val = `${_string_builder$2.val}${_p$6}`;
+          _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, _vlan);
+          _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_tmp$5, _tmp$7, _string_builder$2.val));
+        }
+      }
+      _tmp$4 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor17sort__diagnostics(diagnostics);
+  return diagnostics;
+}
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14intent__report(config_text, intent_text) {
+  const diagnostics = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13check__intent(config_text, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intent(intent_text));
+  const out = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p = "# 实验意图对照报告\n\n";
+  out.val = `${out.val}${_p}`;
+  if (diagnostics.len === 0) {
+    const _p$2 = "✅ 全部对上：实验要求的 VLAN、网关、网段、trunk 放行和接口划分都配对了。\n";
+    out.val = `${out.val}${_p$2}`;
+    return out.val;
+  }
+  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _p$2 = "和实验要求差了 ";
+  _string_builder.val = `${_string_builder.val}${_p$2}`;
+  _M0MPB13StringBuilder13write__objectGiE(_string_builder, diagnostics.len);
+  const _p$3 = " 处：\n\n";
+  _string_builder.val = `${_string_builder.val}${_p$3}`;
+  const _p$4 = _string_builder.val;
+  out.val = `${out.val}${_p$4}`;
+  const _bind = diagnostics.len;
+  const _bind$2 = diagnostics.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const diag = _bind$2[_];
+      const _bind$3 = diag.severity;
+      let label;
+      if (_bind$3 === 0) {
+        label = "错误";
+      } else {
+        label = "提醒";
+      }
+      const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$5 = "- 【";
+      _string_builder$2.val = `${_string_builder$2.val}${_p$5}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, label);
+      const _p$6 = "】";
+      _string_builder$2.val = `${_string_builder$2.val}${_p$6}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, diag.message);
+      const _p$7 = "\n";
+      _string_builder$2.val = `${_string_builder$2.val}${_p$7}`;
+      const _p$8 = _string_builder$2.val;
+      out.val = `${out.val}${_p$8}`;
+      const _string_builder$3 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      const _p$9 = "  改法：`";
+      _string_builder$3.val = `${_string_builder$3.val}${_p$9}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder$3, diag.fix);
+      const _p$10 = "`\n";
+      _string_builder$3.val = `${_string_builder$3.val}${_p$10}`;
+      const _p$11 = _string_builder$3.val;
+      out.val = `${out.val}${_p$11}`;
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out.val;
 }
 function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor6report(text) {
   const config = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text);
@@ -5813,8 +7475,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12json__escape(text) {
   }
   return out.val;
 }
-function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12report__json(text) {
-  const diagnostics = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13check__config(text);
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor17diagnostics__json(diagnostics) {
   let errors = 0;
   let warnings = 0;
   const _bind = diagnostics.len;
@@ -5897,6 +7558,15 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12report__json(text) {
   out.val = `${out.val}${_p$6}`;
   return out.val;
 }
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12report__json(text) {
+  return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor17diagnostics__json(_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13check__config(text));
+}
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14topology__json(a_text, b_text) {
+  return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor17diagnostics__json(_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor15check__topology(a_text, b_text));
+}
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12intent__json(config_text, intent_text) {
+  return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor17diagnostics__json(_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13check__intent(config_text, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intent(intent_text)));
+}
 (() => {
-  _M0FP415pharaoh2007100118vrp_2dlab_2ddoctor3cmd3web13register__api((text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12report__json(text), (text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor6report(text), () => "#\nsysname SW1\n#\nvlan batch 10 20\n#\ninterface GigabitEthernet0/0/1\n port link-type access\n port default vlan 10\n#\ninterface GigabitEthernet0/0/2\n port link-type access\n port default vlan 30\n#\ninterface GigabitEthernet0/0/24\n port link-type trunk\n#\ninterface Vlanif10\n ip address 192.168.10.1 255.255.255.0\n shutdown\n#\ninterface Vlanif20\n ip address 192.168.10.2 24\n#\nreturn\n", () => "0.4.0");
+  _M0FP415pharaoh2007100118vrp_2dlab_2ddoctor3cmd3web13register__api((text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12report__json(text), (text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor6report(text), () => "#\nsysname SW1\n#\nvlan batch 10 20\n#\ninterface GigabitEthernet0/0/1\n port link-type access\n port default vlan 10\n#\ninterface GigabitEthernet0/0/2\n port link-type access\n port default vlan 30\n#\ninterface GigabitEthernet0/0/24\n port link-type trunk\n#\ninterface Vlanif10\n ip address 192.168.10.1 255.255.255.0\n shutdown\n#\ninterface Vlanif20\n ip address 192.168.10.2 24\n#\nreturn\n", () => "0.5.0", (a_text, b_text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor16topology__report(a_text, b_text), (config_text, intent_text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14intent__report(config_text, intent_text), (a_text, b_text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14topology__json(a_text, b_text), (config_text, intent_text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12intent__json(config_text, intent_text));
 })();

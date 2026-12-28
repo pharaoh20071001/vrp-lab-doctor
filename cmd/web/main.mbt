@@ -12,13 +12,21 @@ extern "js" fn register_api(
   report_text : (String) -> String,
   example : () -> String,
   version : () -> String,
+  topology_report : (String, String) -> String,
+  intent_report : (String, String) -> String,
+  topology_json : (String, String) -> String,
+  intent_json : (String, String) -> String,
 ) -> Unit =
-  #| (checkJson, reportText, example, version) => {
+  #| (checkJson, reportText, example, version, topologyReport, intentReport, topologyJson, intentJson) => {
   #|   globalThis.vrpLabDoctor = {
   #|     checkJson: checkJson,
   #|     report: reportText,
   #|     exampleConfig: example,
   #|     version: version,
+  #|     topologyReport: topologyReport,
+  #|     intentReport: intentReport,
+  #|     topologyJson: topologyJson,
+  #|     intentJson: intentJson,
   #|   };
   #| }
 
@@ -29,6 +37,10 @@ fn register_api(
   _report_text : (String) -> String,
   _example : () -> String,
   _version : () -> String,
+  _topology_report : (String, String) -> String,
+  _intent_report : (String, String) -> String,
+  _topology_json : (String, String) -> String,
+  _intent_json : (String, String) -> String,
 ) -> Unit {
   ()
 }
@@ -40,5 +52,13 @@ fn main {
     fn(text) { @doctor.report(text) },
     fn() { @doctor.example_config() },
     fn() { @doctor.version() },
+    fn(a_text, b_text) { @doctor.topology_report(a_text, b_text) },
+    fn(config_text, intent_text) {
+      @doctor.intent_report(config_text, intent_text)
+    },
+    fn(a_text, b_text) { @doctor.topology_json(a_text, b_text) },
+    fn(config_text, intent_text) {
+      @doctor.intent_json(config_text, intent_text)
+    },
   )
 }

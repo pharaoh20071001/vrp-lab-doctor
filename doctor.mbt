@@ -56,6 +56,9 @@ pub(all) struct InterfaceConfig {
   mut mtu_line : Int32
   mut tcp_mss : Int32
   mut tcp_mss_line : Int32
+  mut dhcp_select_relay : Bool
+  mut dhcp_select_relay_line : Int32
+  mut dhcp_relay_servers : Array[(String, Int32)]
 }
 
 ///|
@@ -168,6 +171,11 @@ pub(all) struct ParsedConfig {
   telnet_line : Int32
   vty_auth_modes : Array[(String, Int32)]
   local_user_count : Int32
+  route_policies_defined : Array[(String, Int32)]
+  route_policies_with_node : Array[String]
+  ip_prefixes_defined : Array[(String, Int32)]
+  route_policy_refs : Array[(String, Int32)]
+  ip_prefix_refs : Array[(String, Int32)]
 }
 
 // ---------- 基础字符串工具 ----------
@@ -479,6 +487,9 @@ fn new_interface(name : String, line : Int32) -> InterfaceConfig {
     mtu_line: 0,
     tcp_mss: -1,
     tcp_mss_line: 0,
+    dhcp_select_relay: false,
+    dhcp_select_relay_line: 0,
+    dhcp_relay_servers: [],
   }
 }
 
@@ -582,6 +593,11 @@ pub fn parse_config(text : String) -> ParsedConfig {
   let mut telnet_line = 0
   let vty_auth_modes : Array[(String, Int32)] = []
   let mut local_user_count = 0
+  let route_policies_defined : Array[(String, Int32)] = []
+  let route_policies_with_node : Array[String] = []
+  let ip_prefixes_defined : Array[(String, Int32)] = []
+  let route_policy_refs : Array[(String, Int32)] = []
+  let ip_prefix_refs : Array[(String, Int32)] = []
   let mut in_vty = false
   let lines = split_lines(text)
   let mut current = -1
@@ -621,6 +637,79 @@ pub fn parse_config(text : String) -> ParsedConfig {
       current_pool = -1
       in_bgp = false
       continue
+    }
+    // 路由策略定义行本身不是引用，先认定义再扫引用，
+    // 免得把 route-policy 名字 permit node 10 误当成引用了自己。
+    // 定义是新视图，顶格出现时不能被上一个接口块吞掉。
+    if head == "route-policy" && tokens.length() >= 2 {
+      let name = tokens[1]
+      let mut known = false
+      for (defined_name, _) in route_policies_defined {
+        if defined_name == name {
+          known = true
+        }
+      }
+      if !known {
+        route_policies_defined.push((name, line_number))
+      }
+      for i in 0..<(tokens.length() - 1) {
+        if lower_ascii(tokens[i]) == "node" &&
+          !contains_str(route_policies_with_node, name) {
+          route_policies_with_node.push(name)
+        }
+      }
+      current = -1
+      current_pool = -1
+      in_vty = false
+      in_bgp = false
+      in_ospf = false
+      current_area = ""
+      continue
+    }
+    if head == "ip" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "ip-prefix" {
+      let name = tokens[2]
+      let mut known = false
+      for (defined_name, _) in ip_prefixes_defined {
+        if defined_name == name {
+          known = true
+        }
+      }
+      if !known {
+        ip_prefixes_defined.push((name, line_number))
+      }
+      current = -1
+      current_pool = -1
+      in_vty = false
+      in_bgp = false
+      in_ospf = false
+      current_area = ""
+      continue
+    }
+    // 路由策略引用：import-route ... route-policy 名字、
+    // peer X route-policy 名字 import/export、
+    // filter-policy ip-prefix 名字 import/export、
+    // route-policy 节点内 if-match ip-prefix 名字，形式都是
+    // 「关键字 + 名字」，宽容扫一遍即可；描述、undo、display 行不算引用。
+    // 只记录不 continue，后面的 peer 等解析还要继续处理这一行。
+    if head != "description" && head != "undo" && head != "display" &&
+      head != "sysname" {
+      for i in 0..<(tokens.length() - 1) {
+        let key = lower_ascii(tokens[i])
+        if key == "route-policy" || key == "ip-prefix" {
+          let ref_name = tokens[i + 1]
+          let ref_lower = lower_ascii(ref_name)
+          if ref_lower != "import" && ref_lower != "export" &&
+            ref_lower != "permit" && ref_lower != "deny" &&
+            ref_lower != "node" {
+            if key == "route-policy" {
+              route_policy_refs.push((ref_name, line_number))
+            } else {
+              ip_prefix_refs.push((ref_name, line_number))
+            }
+          }
+        }
+      }
     }
     if head == "bgp" && current < 0 {
       in_bgp = true
@@ -1076,6 +1165,18 @@ pub fn parse_config(text : String) -> ParsedConfig {
       lower_ascii(tokens[1]) == "select" &&
       lower_ascii(tokens[2]) == "global" {
       dhcp_global_ifaces.push((iface.name, line_number))
+    } else if head == "dhcp" &&
+      tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "select" &&
+      lower_ascii(tokens[2]) == "relay" {
+      iface.dhcp_select_relay = true
+      iface.dhcp_select_relay_line = line_number
+    } else if head == "dhcp" &&
+      tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "relay" &&
+      lower_ascii(tokens[2]) == "server-ip" {
+      // 服务器 IP 原样记下，写错的也要留给检查时报出来
+      iface.dhcp_relay_servers.push((tokens[3], line_number))
     } else if head == "description" && tokens.length() >= 2 {
       let parts = StringBuilder()
       for i in 1..<tokens.length() {
@@ -1198,9 +1299,28 @@ pub fn parse_config(text : String) -> ParsedConfig {
       lower_ascii(tokens[1]) == "shutdown" {
       iface.shutdown = false
       iface.shutdown_line = 0
+    } else if head == "undo" &&
+      tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "dhcp" &&
+      lower_ascii(tokens[2]) == "select" &&
+      lower_ascii(tokens[3]) == "relay" {
+      iface.dhcp_select_relay = false
+      iface.dhcp_select_relay_line = 0
+    } else if head == "undo" &&
+      tokens.length() >= 5 &&
+      lower_ascii(tokens[1]) == "dhcp" &&
+      lower_ascii(tokens[2]) == "relay" &&
+      lower_ascii(tokens[3]) == "server-ip" {
+      let kept : Array[(String, Int32)] = []
+      for (server_text, server_line) in iface.dhcp_relay_servers {
+        if server_text != tokens[4] {
+          kept.push((server_text, server_line))
+        }
+      }
+      iface.dhcp_relay_servers = kept
     }
   }
-  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, vrrp_entries, stp_priorities, nat_groups, nat_outbounds, snmp_default_communities, telnet_line, vty_auth_modes, local_user_count, }
+  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, vrrp_entries, stp_priorities, nat_groups, nat_outbounds, snmp_default_communities, telnet_line, vty_auth_modes, local_user_count, route_policies_defined, route_policies_with_node, ip_prefixes_defined, route_policy_refs, ip_prefix_refs, }
 }
 
 // ---------- 五类检查 ----------
@@ -2249,6 +2369,176 @@ fn check_mtu(
 }
 
 ///|
+/// 检查 r：DHCP 中继（relay）。
+/// - dhcp select relay 了却一条 server-ip 都没配（不知道转给谁）
+/// - server-ip 不是合法 IPv4，或是广播/组播/0.0.0.0（当不了服务器）
+/// - server-ip 落在本接口自己网段（中继一般指向另一网段，只提醒）
+/// - 配了 server-ip 却没 dhcp select relay（中继没启用，不生效）
+/// - 没敲 dhcp enable 就配中继（与检查 i 同风格；同一接口也配了
+///   select global 时检查 i 已报过，这里不重复报）
+fn check_dhcp_relay(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for iface in config.interfaces {
+    let servers = iface.dhcp_relay_servers
+    if !iface.dhcp_select_relay && servers.length() == 0 {
+      continue
+    }
+    if iface.dhcp_select_relay && servers.length() == 0 {
+      diagnostics.push(
+        error_diag(
+          iface.dhcp_select_relay_line,
+          "接口 \{iface.name} 配了 dhcp select relay（DHCP 中继），但一条 dhcp relay server-ip 都没配。中继不知道把终端的请求转给哪台 DHCP 服务器，终端拿不到 IP。",
+          "在接口视图敲 dhcp relay server-ip 192.168.100.10（换成 DHCP 服务器的真实 IP）",
+        ),
+      )
+    }
+    if !iface.dhcp_select_relay && servers.length() > 0 {
+      diagnostics.push(
+        warning_diag(
+          servers[0].1,
+          "接口 \{iface.name} 配了 dhcp relay server-ip \{servers[0].0}，但没配 dhcp select relay，中继没启用，这条 server-ip 不生效，终端的请求不会被转发。",
+          "在接口视图补敲 dhcp select relay，或删掉不用的 dhcp relay server-ip",
+        ),
+      )
+    }
+    if !config.dhcp_enabled {
+      let mut reported_by_global = false
+      for (global_name, _) in config.dhcp_global_ifaces {
+        if global_name == iface.name {
+          reported_by_global = true
+        }
+      }
+      if !reported_by_global {
+        diagnostics.push(
+          warning_diag(
+            if iface.dhcp_select_relay {
+              iface.dhcp_select_relay_line
+            } else {
+              servers[0].1
+            },
+            "接口 \{iface.name} 配了 DHCP 中继，但配置里没看到 dhcp enable，DHCP 服务没开的话中继不会转发请求。",
+            "在 system-view 敲 dhcp enable",
+          ),
+        )
+      }
+    }
+    for (server_text, server_line) in servers {
+      match parse_ipv4(server_text) {
+        None =>
+          diagnostics.push(
+            error_diag(
+              server_line,
+              "接口 \{iface.name} 的 dhcp relay server-ip \{server_text} 不是合法的 IPv4 地址，中继请求发不出去，终端拿不到 IP。",
+              "把 server-ip 改成 DHCP 服务器的真实 IP，如 dhcp relay server-ip 192.168.100.10",
+            ),
+          )
+        Some(server) => {
+          let first_octet = server / 16777216
+          if server == 0 || server == 4294967295 ||
+            (first_octet >= 224 && first_octet <= 239) {
+            diagnostics.push(
+              error_diag(
+                server_line,
+                "接口 \{iface.name} 的 dhcp relay server-ip \{server_text} 是广播、组播或 0.0.0.0 这类地址，不能当 DHCP 服务器，中继请求转过去也没人应答。",
+                "把 server-ip 改成 DHCP 服务器的真实单播 IP，如 dhcp relay server-ip 192.168.100.10",
+              ),
+            )
+          } else if iface.ip_value >= 0 && iface.prefix > 0 &&
+            iface.prefix <= 32 && iface.mask_valid &&
+            network_of(server, iface.prefix) ==
+            network_of(iface.ip_value, iface.prefix) {
+            diagnostics.push(
+              warning_diag(
+                server_line,
+                "接口 \{iface.name} 的中继服务器 \{server_text} 就在本接口网段（\{iface.ip_text}/\{iface.prefix}）里。中继一般是把请求转给另一网段的服务器，写在本网段多半是 IP 写错了；服务器真在本网段的话终端广播就能找到它，根本不用中继。",
+                "确认 DHCP 服务器 IP，改成另一网段服务器的地址；服务器就在本网段就删掉 dhcp select relay 和 dhcp relay server-ip",
+              ),
+            )
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
+/// 检查 s：路由策略引用完整性。
+/// - import-route / peer ... route-policy 名字，引用了没定义的策略
+/// - filter-policy / if-match ip-prefix 名字，引用了没定义的前缀列表
+/// - route-policy 定义了却一个 node 都没有（空策略，只提醒）
+/// - ip ip-prefix 定义了却从没被引用（多半引用处名字写错，只提醒）
+/// 解析宽容：不认识的行跳过，定义和引用谁先谁后都不影响判定。
+fn check_route_policy(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for (name, line) in config.route_policy_refs {
+    let mut found = false
+    for (defined_name, _) in config.route_policies_defined {
+      if defined_name == name {
+        found = true
+      }
+    }
+    if !found {
+      diagnostics.push(
+        error_diag(
+          line,
+          "这里引用了 route-policy \{name}，但整段配置里没定义这个路由策略。策略不存在，这条引用不会生效，路由引入/过滤达不到预期。",
+          "先在 system-view 敲 route-policy \{name} permit node 10 建好策略，或把引用改成已定义的策略名",
+        ),
+      )
+    }
+  }
+  for (name, line) in config.ip_prefix_refs {
+    let mut found = false
+    for (defined_name, _) in config.ip_prefixes_defined {
+      if defined_name == name {
+        found = true
+      }
+    }
+    if !found {
+      diagnostics.push(
+        error_diag(
+          line,
+          "这里引用了 ip-prefix \{name}，但整段配置里没定义这个前缀列表。列表不存在，过滤规则不会生效，该拦的路由拦不住、该放的也放不了。",
+          "先在 system-view 敲 ip ip-prefix \{name} index 10 permit 目标网段 前缀长度 建好，或把引用改成已定义的前缀列表名",
+        ),
+      )
+    }
+  }
+  for (name, line) in config.route_policies_defined {
+    if !contains_str(config.route_policies_with_node, name) {
+      diagnostics.push(
+        warning_diag(
+          line,
+          "route-policy \{name} 定义了但一个 node 节点都没有，空策略匹配不到任何路由，引用它的地方等于没做过滤。",
+          "敲 route-policy \{name} permit node 10 补一个节点并写 if-match/apply，或删掉这个空策略",
+        ),
+      )
+    }
+  }
+  for (name, line) in config.ip_prefixes_defined {
+    let mut referenced = false
+    for (ref_name, _) in config.ip_prefix_refs {
+      if ref_name == name {
+        referenced = true
+      }
+    }
+    if !referenced {
+      diagnostics.push(
+        warning_diag(
+          line,
+          "ip ip-prefix \{name} 定义了但整段配置里从没被引用（filter-policy、if-match 都没用到它），多半是引用处名字写错了，或者这条定义是抄剩下的。",
+          "检查引用处的名字拼写，或删掉没用的 ip ip-prefix \{name} 定义",
+        ),
+      )
+    }
+  }
+}
+
+///|
 /// 对整段配置做全部检查，结果按行号排序（同行错误排在提醒前面）。
 pub fn check_config(text : String) -> Array[Diagnostic] {
   let config = parse_config(text)
@@ -2270,6 +2560,8 @@ pub fn check_config(text : String) -> Array[Diagnostic] {
   check_subinterfaces(config, diagnostics)
   check_management_security(config, diagnostics)
   check_mtu(config, diagnostics)
+  check_dhcp_relay(config, diagnostics)
+  check_route_policy(config, diagnostics)
   sort_diagnostics(diagnostics)
   diagnostics
 }
@@ -2930,8 +3222,8 @@ fn json_escape(text : String) -> String {
 /// 诊断列表的 JSON 输出，方便接编辑器、教学平台或脚本：
 /// {"errors":1,"warnings":0,"diagnostics":[{"line":4,"severity":"error",
 /// "message":"...","fix":"..."}]}
-pub fn report_json(text : String) -> String {
-  let diagnostics = check_config(text)
+/// 单机体检、拓扑对比、意图对照共用同一形状。
+fn diagnostics_json(diagnostics : Array[Diagnostic]) -> String {
   let mut errors = 0
   let mut warnings = 0
   for diag in diagnostics {
@@ -2961,9 +3253,27 @@ pub fn report_json(text : String) -> String {
 }
 
 ///|
+/// 单机体检的 JSON 输出，形状见 diagnostics_json。
+pub fn report_json(text : String) -> String {
+  diagnostics_json(check_config(text))
+}
+
+///|
+/// 两台设备拓扑对比的 JSON 输出，形状与 report_json 相同。
+pub fn topology_json(a_text : String, b_text : String) -> String {
+  diagnostics_json(check_topology(a_text, b_text))
+}
+
+///|
+/// 实验意图对照的 JSON 输出，形状与 report_json 相同。
+pub fn intent_json(config_text : String, intent_text : String) -> String {
+  diagnostics_json(check_intent(config_text, parse_intent(intent_text)))
+}
+
+///|
 /// 工具版本号。
 pub fn version() -> String {
-  "0.4.0"
+  "0.5.0"
 }
 
 ///|

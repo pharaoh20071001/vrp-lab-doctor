@@ -1006,7 +1006,7 @@ test "cli helpers: exit code, colored report, version, usage" {
   assert_true(
     @vrp-lab-doctor.report_colored("vlan batch 10\n").contains("体检通过"),
   )
-  assert_eq(@vrp-lab-doctor.version(), "0.4.0")
+  assert_eq(@vrp-lab-doctor.version(), "0.5.0")
   assert_true(@vrp-lab-doctor.cli_usage().contains("--demo"))
 }
 
@@ -1331,4 +1331,347 @@ test "check q: jumbo mtu 9000 with matching mss passes" {
     #| ip address 10.0.0.1 30
     #|
   assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "check r: correct dhcp relay passes" {
+  let text =
+    #|dhcp enable
+    #|#
+    #|vlan batch 10
+    #|#
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 255.255.255.0
+    #| dhcp select relay
+    #| dhcp relay server-ip 192.168.100.10
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "check r: select relay without any server-ip is an error" {
+  let errors = errors_of(
+    (
+      #|dhcp enable
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #| dhcp select relay
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 5)
+  assert_true(errors[0].fix.contains("dhcp relay server-ip"))
+}
+
+///|
+test "check r: server-ip that is not a valid ipv4 is an error" {
+  let errors = errors_of(
+    (
+      #|dhcp enable
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #| dhcp select relay
+      #| dhcp relay server-ip 192.168.100.300
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 6)
+  assert_true(errors[0].message.contains("不是合法的 IPv4"))
+}
+
+///|
+test "check r: broadcast, multicast and 0.0.0.0 server-ip are errors" {
+  let errors = errors_of(
+    (
+      #|dhcp enable
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #| dhcp select relay
+      #| dhcp relay server-ip 255.255.255.255
+      #| dhcp relay server-ip 224.0.0.1
+      #| dhcp relay server-ip 0.0.0.0
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 3)
+}
+
+///|
+test "check r: server-ip inside own subnet warns" {
+  let text =
+    #|dhcp enable
+    #|vlan batch 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #| dhcp select relay
+    #| dhcp relay server-ip 192.168.10.10
+    #|
+  assert_eq(errors_of(text).length(), 0)
+  let warnings = warnings_of(text)
+  assert_eq(warnings.length(), 1)
+  assert_eq(warnings[0].line, 6)
+  assert_true(warnings[0].message.contains("本接口网段"))
+}
+
+///|
+test "check r: server-ip without select relay warns" {
+  let text =
+    #|dhcp enable
+    #|vlan batch 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #| dhcp relay server-ip 192.168.100.10
+    #|
+  assert_eq(errors_of(text).length(), 0)
+  let warnings = warnings_of(text)
+  assert_eq(warnings.length(), 1)
+  assert_true(warnings[0].fix.contains("dhcp select relay"))
+}
+
+///|
+test "check r: relay without dhcp enable warns" {
+  let warnings = warnings_of(
+    (
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #| dhcp select relay
+      #| dhcp relay server-ip 192.168.100.10
+      #|
+    ),
+  )
+  assert_eq(warnings.length(), 1)
+  assert_true(warnings[0].fix.contains("dhcp enable"))
+}
+
+///|
+test "check r: dhcp enable warning is not duplicated with select global" {
+  // 同一接口又 global 又 relay 且没 dhcp enable：只报一次
+  let warnings = warnings_of(
+    (
+      #|vlan batch 10
+      #|ip pool POOL10
+      #| network 192.168.10.0 mask 255.255.255.0
+      #| gateway-list 192.168.10.1
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #| dhcp select global
+      #| dhcp select relay
+      #| dhcp relay server-ip 192.168.100.10
+      #|
+    ),
+  )
+  assert_eq(warnings.length(), 1)
+  assert_true(warnings[0].fix.contains("dhcp enable"))
+}
+
+///|
+test "check r: multiple servers, only the bad one is reported" {
+  let errors = errors_of(
+    (
+      #|dhcp enable
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #| dhcp select relay
+      #| dhcp relay server-ip 192.168.100.10
+      #| dhcp relay server-ip 192.168.100.11
+      #| dhcp relay server-ip not-an-ip
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 8)
+}
+
+///|
+test "check r: undo relay commands clear the relay config" {
+  let text =
+    #|dhcp enable
+    #|vlan batch 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #| dhcp select relay
+    #| dhcp relay server-ip 192.168.100.10
+    #| undo dhcp relay server-ip 192.168.100.10
+    #| undo dhcp select relay
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "check s: ospf import-route referencing undefined route-policy" {
+  let errors = errors_of(
+    (
+      #|ospf 1
+      #| area 0.0.0.0
+      #| import-route direct route-policy RP-IN
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 3)
+  assert_true(errors[0].message.contains("RP-IN"))
+  assert_true(errors[0].fix.contains("route-policy RP-IN permit node 10"))
+}
+
+///|
+test "check s: filter-policy referencing undefined ip-prefix" {
+  let errors = errors_of(
+    (
+      #|ospf 1
+      #| area 0.0.0.0
+      #| filter-policy ip-prefix PL-IN import
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 3)
+  assert_true(errors[0].fix.contains("ip ip-prefix PL-IN"))
+}
+
+///|
+test "check s: defined route-policy and ip-prefix pass" {
+  let text =
+    #|ip ip-prefix PL-IN index 10 permit 192.168.10.0 24
+    #|#
+    #|route-policy RP-IN permit node 10
+    #| if-match ip-prefix PL-IN
+    #|#
+    #|ospf 1
+    #| area 0.0.0.0
+    #| import-route direct route-policy RP-IN
+    #| filter-policy ip-prefix PL-IN import
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "check s: bgp peer referencing undefined route-policy" {
+  let errors = errors_of(
+    (
+      #|bgp 65001
+      #| peer 10.0.0.2 as-number 65001
+      #| peer 10.0.0.2 route-policy RP-OUT export
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 3)
+  assert_true(errors[0].message.contains("RP-OUT"))
+}
+
+///|
+test "check s: if-match referencing undefined ip-prefix" {
+  let errors = errors_of(
+    (
+      #|route-policy RP-IN permit node 10
+      #| if-match ip-prefix PL-MISSING
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 2)
+  assert_true(errors[0].message.contains("PL-MISSING"))
+}
+
+///|
+test "check s: route-policy without any node warns" {
+  let text =
+    #|route-policy RP-EMPTY
+    #|#
+    #|ospf 1
+    #| import-route direct route-policy RP-EMPTY
+    #|
+  assert_eq(errors_of(text).length(), 0)
+  let warnings = warnings_of(text)
+  assert_eq(warnings.length(), 1)
+  assert_true(warnings[0].message.contains("node"))
+}
+
+///|
+test "check s: ip-prefix defined but never referenced warns" {
+  let text =
+    #|ip ip-prefix PL-UNUSED index 10 permit 10.0.0.0 8
+    #|
+  assert_eq(errors_of(text).length(), 0)
+  let warnings = warnings_of(text)
+  assert_eq(warnings.length(), 1)
+  assert_true(warnings[0].message.contains("PL-UNUSED"))
+}
+
+///|
+test "check s: definition after interface block and forward reference pass" {
+  // 引用在前、定义在后；route-policy 顶格出现不被接口块吞掉
+  let text =
+    #|interface GigabitEthernet0/0/1
+    #| ip address 10.0.0.1 24
+    #|ospf 1
+    #| import-route direct route-policy RP-LATE
+    #|#
+    #|route-policy RP-LATE permit node 10
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "check s: description, display and undo lines are not references" {
+  let text =
+    #|interface GigabitEthernet0/0/1
+    #| description route-policy RP-X uplink
+    #| ip address 10.0.0.1 24
+    #|display route-policy RP-Y
+    #|undo route-policy RP-Z
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "topology_json: shape, counts and clean pair" {
+  let json = @vrp-lab-doctor.topology_json(
+    "vlan batch 10 20\n",
+    "vlan batch 10\n",
+  )
+  assert_true(json.contains("\"errors\":0"))
+  assert_true(json.contains("\"warnings\":1"))
+  assert_true(json.contains("\"diagnostics\":["))
+  assert_true(json.contains("\"severity\":\"warning\""))
+  assert_true(json.contains("VLAN 20"))
+  let clean = @vrp-lab-doctor.topology_json(
+    "vlan batch 10\n",
+    "vlan batch 10\n",
+  )
+  assert_eq(clean, "{\"errors\":0,\"warnings\":0,\"diagnostics\":[]}")
+}
+
+///|
+test "intent_json: shape, counts and clean match" {
+  let config =
+    #|vlan batch 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #|
+  let clean = @vrp-lab-doctor.intent_json(
+    config,
+    "vlan 10\ngateway 10 192.168.10.1/24",
+  )
+  assert_eq(clean, "{\"errors\":0,\"warnings\":0,\"diagnostics\":[]}")
+  let json = @vrp-lab-doctor.intent_json(
+    config,
+    "vlan 10\ngateway 10 192.168.10.254/24",
+  )
+  assert_true(json.contains("\"errors\":1"))
+  assert_true(json.contains("\"warnings\":0"))
+  assert_true(json.contains("\"severity\":\"error\""))
+  assert_true(json.contains("192.168.10.254"))
+}
+
+///|
+test "version is 0.5.0" {
+  assert_eq(@vrp-lab-doctor.version(), "0.5.0")
 }
