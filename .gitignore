@@ -1,1 +1,4 @@
 _build/
+
+# 本地单文件预览（doctor.js 内联版，不入库）
+web/preview-single.html
