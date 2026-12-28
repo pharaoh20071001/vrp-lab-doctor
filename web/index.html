@@ -537,6 +537,326 @@
   .toast.show{transform:translate(-50%,0) scale(1);opacity:1}
   .toast svg{width:15px;height:15px;color:#2dd4bf}
 
+  /* ---------- board navigation (sliding glass capsule) ---------- */
+  .board-nav{
+    position:sticky;top:12px;z-index:30;
+    display:flex;gap:2px;margin:4px 0 22px;padding:4px;border-radius:999px;
+    background:var(--glass);border:1px solid var(--glass-border);
+    box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.85);
+    backdrop-filter:blur(24px) saturate(170%);
+    -webkit-backdrop-filter:blur(24px) saturate(170%);
+    overflow-x:auto;scrollbar-width:none;
+  }
+  .board-nav::-webkit-scrollbar{display:none}
+  .board-nav .seg-thumb{
+    top:4px;bottom:4px;left:4px;
+    background:linear-gradient(160deg,#0d9488,#0a7c6c 60%,#075e52);
+    box-shadow:0 10px 22px -8px rgba(10,124,108,.65),inset 0 1px 0 rgba(255,255,255,.45);
+    transition:transform .5s cubic-bezier(.34,1.3,.4,1),width .5s cubic-bezier(.34,1.3,.4,1),opacity .3s;
+  }
+  .board-nav button{
+    position:relative;z-index:1;flex:1;white-space:nowrap;
+    appearance:none;border:0;background:transparent;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    padding:11px 18px;border-radius:999px;font-size:14px;font-weight:650;color:var(--ink-2);
+    transition:color .25s,transform .15s;font-family:inherit;
+  }
+  .board-nav button svg{width:16px;height:16px;flex:none}
+  .board-nav button:hover{color:var(--ink)}
+  .board-nav button:active{transform:scale(.97)}
+  .board-nav button[aria-pressed="true"]{color:#f2fffb}
+
+  /* ---------- boards ---------- */
+  .board{display:none}
+  .board.active{display:block;animation:boardIn .5s var(--ease) both}
+  @keyframes boardIn{
+    from{opacity:0;transform:translateY(16px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .section-head{margin:2px 4px 18px;max-width:760px}
+  .section-head h2{
+    margin:0;font-size:clamp(22px,3vw,28px);font-weight:740;letter-spacing:-.015em;line-height:1.25;
+  }
+  .section-head h2 .accent{
+    background:linear-gradient(92deg,#0a7c6c,#14b8a6);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .section-head p{margin:8px 0 0;font-size:14.5px;line-height:1.75;color:var(--ink-2)}
+  .section-head p b{color:var(--ink);font-weight:650}
+  .note-strip{
+    display:flex;gap:9px;align-items:flex-start;
+    margin:0 0 16px;padding:12px 16px;border-radius:16px;
+    font-size:13px;line-height:1.75;color:var(--ink-2);
+    background:var(--warn-soft);border:1px solid rgba(185,122,6,.25);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+  }
+  .note-strip svg{width:15px;height:15px;flex:none;margin-top:3px;color:var(--warn)}
+  .note-strip code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;
+    background:rgba(255,255,255,.65);border:1px solid var(--hairline);
+    padding:0 6px;border-radius:6px;
+  }
+  .board-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .board-grid.wide-left{grid-template-columns:1.08fr .92fr}
+  .stack{display:grid;gap:18px;align-content:start}
+  .result-panel{margin-top:18px}
+  .result-panel .result-body{min-height:0}
+  .result-panel .empty{min-height:230px;padding:28px 22px}
+  .result-panel .empty-art{width:92px;height:92px;margin-bottom:16px}
+  .result-panel .empty-art svg{width:46px;height:46px}
+  .summary-bar{
+    display:flex;align-items:center;flex-wrap:wrap;gap:10px;
+    padding:14px 18px;margin-bottom:14px;border-radius:18px;
+    background:rgba(255,255,255,.66);border:1px solid var(--glass-border);
+    box-shadow:inset 0 1px 0 #fff,0 14px 30px -20px rgba(23,45,40,.4);
+    animation:rise .55s var(--ease) both;
+  }
+  .summary-bar h3{margin:0;font-size:15.5px;font-weight:720}
+  .summary-bar .chips{margin:0 0 0 auto}
+
+  /* mini editors (topology / intent): same dark glass as main editor,
+     no gutter, so no line-alignment contract to keep */
+  .mini-editor{
+    position:relative;margin:0 14px;border-radius:18px;overflow:hidden;
+    background:linear-gradient(180deg,#131a1f,#0e1418);
+    border:1px solid rgba(255,255,255,.5);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(0,0,0,.35),
+               0 18px 36px -20px rgba(10,25,22,.55);
+  }
+  textarea.mini-code{
+    height:308px;padding:14px 16px;
+    font-size:13px;line-height:22px;
+  }
+  textarea.mini-code.intent-code{height:196px;color:#b9f2e2}
+  .panel .toolbar.center{justify-content:center}
+  .format-card{padding:4px 18px 16px}
+  .format-card p{margin:0 0 12px;font-size:13px;line-height:1.75;color:var(--muted)}
+  .format-list{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+  .format-list li{
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+    font-size:12.5px;color:var(--ink-2);line-height:1.6;
+  }
+  .format-list code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;
+    color:#a7e8d5;background:linear-gradient(180deg,#131a1f,#0e1418);
+    padding:3px 10px;border-radius:8px;white-space:nowrap;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  }
+
+  /* ---------- history ---------- */
+  .history-panel{margin-top:18px}
+  .history-panel .panel-head{flex-wrap:wrap}
+  .history-panel .panel-head .meta{margin-left:auto}
+  .history-list{display:grid;gap:9px;padding:2px 14px 14px}
+  .history-empty{
+    padding:16px;border-radius:14px;text-align:center;
+    font-size:13px;line-height:1.75;color:var(--muted);
+    background:rgba(255,255,255,.5);border:1px dashed var(--hairline);
+  }
+  .history-item{
+    appearance:none;cursor:pointer;text-align:left;width:100%;
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:12px 16px;border-radius:14px;font-family:inherit;
+    background:rgba(255,255,255,.66);border:1px solid var(--glass-border);
+    box-shadow:inset 0 1px 0 #fff,0 10px 22px -18px rgba(23,45,40,.45);
+    transition:transform .2s var(--ease),background .2s;
+  }
+  .history-item:hover{transform:translateY(-1px);background:rgba(255,255,255,.88)}
+  .history-item:active{transform:scale(.995)}
+  .history-item .h-time{font-size:13px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .history-item .h-name{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12px;color:var(--muted);
+  }
+  .history-item .chips{margin:0 0 0 auto}
+  .history-item .h-restore{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:12px;font-weight:650;color:var(--accent);
+  }
+  .history-item .h-restore svg{width:13px;height:13px}
+  .btn-ghost.small{padding:8px 14px;font-size:12.5px}
+
+  /* ---------- search + filter ---------- */
+  .board-tools{
+    display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:0 0 18px;
+  }
+  .search-box{
+    position:relative;flex:1 1 260px;max-width:420px;
+  }
+  .search-box svg{
+    position:absolute;left:15px;top:50%;transform:translateY(-50%);
+    width:16px;height:16px;color:var(--faint);pointer-events:none;
+  }
+  .search-box input{
+    width:100%;appearance:none;outline:none;
+    padding:12px 16px 12px 42px;border-radius:999px;
+    font-size:14px;font-family:inherit;color:var(--ink);
+    background:var(--glass-strong);border:1px solid var(--glass-border);
+    box-shadow:inset 0 1px 0 #fff,0 10px 24px -16px rgba(23,45,40,.4);
+    backdrop-filter:blur(18px) saturate(160%);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    transition:border-color .2s,box-shadow .25s;
+  }
+  .search-box input:focus{
+    border-color:rgba(10,124,108,.45);
+    box-shadow:inset 0 1px 0 #fff,0 0 0 4px rgba(10,124,108,.12);
+  }
+  .search-box input::placeholder{color:var(--faint)}
+  .filter-seg{margin:0;flex:0 1 auto}
+  .filter-seg button{flex:none;padding:9px 16px}
+  .tools-meta{margin-left:auto;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  /* ---------- rule / scenario cards ---------- */
+  .card-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));
+    gap:16px;align-items:stretch;
+  }
+  .info-card{
+    display:flex;flex-direction:column;
+    border-radius:20px;padding:18px;
+    background:var(--glass);border:1px solid var(--glass-border);
+    box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.85);
+    backdrop-filter:blur(24px) saturate(170%);
+    -webkit-backdrop-filter:blur(24px) saturate(170%);
+    transition:transform .25s var(--ease),box-shadow .3s,background .25s;
+    animation:rise .5s var(--ease) both;
+  }
+  .info-card:hover{
+    transform:translateY(-4px);background:var(--glass-strong);
+    box-shadow:0 32px 56px -26px rgba(23,45,40,.42),inset 0 1px 0 #fff;
+  }
+  .info-card .card-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:9px}
+  .info-card h3{margin:0;font-size:15.5px;font-weight:720;line-height:1.45;flex:1}
+  .cat-tag{
+    flex:none;padding:3px 10px;border-radius:999px;
+    font-size:11px;font-weight:750;letter-spacing:.05em;
+    color:var(--accent-deep);background:var(--accent-soft);
+    border:1px solid rgba(10,124,108,.22);
+  }
+  .info-card .card-desc{margin:0 0 13px;font-size:13px;line-height:1.78;color:var(--ink-2)}
+  .info-card .card-desc b{color:var(--ink);font-weight:650}
+  .code-label{
+    margin:0 0 6px;font-size:10.5px;font-weight:750;letter-spacing:.14em;color:var(--faint);
+    display:flex;align-items:center;gap:6px;
+  }
+  .code-label.bad{color:#c0392b}
+  .code-label.good{color:var(--accent)}
+  .code-label svg{width:12px;height:12px}
+  pre.code-snippet{
+    margin:0 0 12px;padding:11px 13px;border-radius:12px;overflow-x:auto;
+    background:linear-gradient(180deg,#131a1f,#0e1418);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(0,0,0,.3);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12px;line-height:1.7;color:#d9e4e0;white-space:pre;
+  }
+  pre.code-snippet.bad{color:#f3c1b8}
+  pre.code-snippet.good{color:#a7e8d5}
+  .info-card .card-foot{margin-top:auto;padding-top:4px}
+  .info-card .btn-ghost{width:100%;justify-content:center}
+  .grid-empty{
+    grid-column:1/-1;padding:36px 24px;border-radius:20px;text-align:center;
+    font-size:14px;line-height:1.8;color:var(--muted);
+    background:var(--glass);border:1px dashed var(--hairline);
+  }
+
+  /* ---------- troubleshoot: checklist + commands ---------- */
+  .progress-wrap{padding:2px 18px 6px}
+  .progress-track{
+    height:10px;border-radius:999px;overflow:hidden;
+    background:rgba(23,33,31,.07);border:1px solid var(--hairline);
+    box-shadow:inset 0 1px 3px rgba(23,33,31,.08);
+  }
+  .progress-fill{
+    height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#0d9488,#14b8a6);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45);
+    transition:width .55s var(--ease);
+  }
+  .progress-text{
+    display:flex;align-items:center;gap:10px;margin-top:9px;
+    font-size:12.5px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums;
+  }
+  .progress-text .done-badge{
+    display:none;align-items:center;gap:5px;
+    padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;
+    color:var(--accent-deep);background:var(--accent-soft);
+    border:1px solid rgba(10,124,108,.25);
+  }
+  .progress-text .done-badge svg{width:12px;height:12px}
+  .progress-text.complete .done-badge{display:inline-flex}
+  .check-list{display:grid;gap:9px;padding:12px 14px 6px}
+  .check-step{
+    appearance:none;cursor:pointer;text-align:left;width:100%;font-family:inherit;
+    display:flex;gap:12px;align-items:flex-start;
+    padding:13px 15px;border-radius:15px;
+    background:rgba(255,255,255,.66);border:1px solid var(--glass-border);
+    box-shadow:inset 0 1px 0 #fff,0 10px 22px -18px rgba(23,45,40,.45);
+    transition:transform .2s var(--ease),background .2s,opacity .25s;
+  }
+  .check-step:hover{transform:translateY(-1px);background:rgba(255,255,255,.88)}
+  .check-step:active{transform:scale(.995)}
+  .check-step .box{
+    flex:none;width:23px;height:23px;margin-top:1px;border-radius:8px;
+    display:grid;place-items:center;color:#fff;
+    background:rgba(255,255,255,.8);border:1.5px solid rgba(23,33,31,.18);
+    box-shadow:inset 0 1px 0 #fff;
+    transition:background .25s,border-color .25s,transform .2s var(--ease);
+  }
+  .check-step .box svg{width:13px;height:13px;opacity:0;transform:scale(.5);transition:opacity .2s,transform .25s var(--ease)}
+  .check-step.done .box{background:linear-gradient(160deg,#0d9488,#075e52);border-color:transparent;transform:scale(1.05)}
+  .check-step.done .box svg{opacity:1;transform:scale(1)}
+  .check-step .step-body{min-width:0;flex:1}
+  .check-step .step-title{font-size:14px;font-weight:700;color:var(--ink);line-height:1.5;transition:color .2s}
+  .check-step.done .step-title{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
+  .check-step .step-cmd{
+    display:inline-block;margin:6px 0 5px;padding:2px 9px;border-radius:7px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;
+    color:#a7e8d5;background:linear-gradient(180deg,#131a1f,#0e1418);
+    word-break:break-all;
+  }
+  .check-step .step-look{display:block;font-size:12.5px;line-height:1.7;color:var(--muted)}
+  .check-step .step-no{
+    flex:none;font-size:11px;font-weight:750;color:var(--faint);
+    font-variant-numeric:tabular-nums;margin-top:4px;
+  }
+  .cmd-list{display:grid;gap:7px;padding:2px 14px 14px;max-height:760px;overflow-y:auto}
+  .cmd-row{
+    appearance:none;cursor:pointer;text-align:left;width:100%;font-family:inherit;
+    display:flex;align-items:center;gap:11px;
+    padding:10px 13px;border-radius:13px;
+    background:rgba(255,255,255,.6);border:1px solid var(--hairline);
+    transition:transform .18s var(--ease),background .2s;
+  }
+  .cmd-row:hover{transform:translateY(-1px);background:rgba(255,255,255,.9)}
+  .cmd-row:active{transform:scale(.99)}
+  .cmd-row .cmd-text{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.5px;font-weight:650;color:var(--ink);
+    min-width:0;word-break:break-all;line-height:1.55;
+  }
+  .cmd-row .cmd-desc{margin-left:auto;flex:none;max-width:46%;text-align:right;
+    font-size:12px;line-height:1.6;color:var(--muted)}
+  .cmd-row .cmd-copy{flex:none;color:var(--faint);display:grid;place-items:center}
+  .cmd-row .cmd-copy svg{width:14px;height:14px}
+  .cmd-row:hover .cmd-copy{color:var(--accent)}
+  .cmd-empty{padding:26px 18px;text-align:center;font-size:13px;color:var(--muted);line-height:1.8}
+
+  @media (max-width:920px){
+    .board-nav{top:8px;margin-bottom:18px}
+    .board-nav button{flex:none;padding:10px 15px;font-size:13.5px}
+    .board-grid,.board-grid.wide-left{grid-template-columns:1fr}
+    textarea.mini-code{height:260px;font-size:16px;line-height:26px}
+    textarea.mini-code.intent-code{height:190px}
+    .card-grid{grid-template-columns:1fr}
+    .search-box{max-width:none;flex:1 1 100%}
+    .search-box input{font-size:16px}
+    .filter-seg{flex:1 1 100%}
+    .tools-meta{margin-left:0}
+    .cmd-list{max-height:none}
+    .cmd-row .cmd-desc{max-width:40%}
+    .history-item .chips{margin-left:0}
+    .summary-bar .chips{margin-left:0}
+  }
   @media (max-width:920px){
     /* 16px stops iOS Safari auto-zooming on focus; gutter and textarea
        scale together via the shared variables, so alignment is kept. */
@@ -605,6 +925,36 @@
     <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
       <circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".5" fill="currentColor"/>
     </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>
+    </symbol>
+    <symbol id="i-columns" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="7.5" height="16" rx="2"/><rect x="13.5" y="4" width="7.5" height="16" rx="2"/>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 3.5h13.5v17H5z"/><path d="M5 3.5v17M9 8h6M9 12h6"/>
+    </symbol>
+    <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/>
+    </symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.5 6.5a4.2 4.2 0 0 1 5.6-4L17.6 5l1.4 2.4 2.9.3a4.2 4.2 0 0 1-5.6 3.9L8 20a2.1 2.1 0 0 1-3-3l8.4-8.3a4.2 4.2 0 0 1 1.1-2.2z"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/>
+    </symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.5 9a8 8 0 1 1-1 6"/><path d="M4 4v5h5"/>
+    </symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>
+    </symbol>
   </defs>
 </svg>
 
@@ -620,7 +970,7 @@
   <header class="hero">
     <h1>配置敲完不通？<br>贴进来，<span class="accent">逐行体检</span>。</h1>
     <p>把 eNSP / 华为设备 <b>display current-configuration</b> 的输出贴到左边，
-    它会告诉你<b>第几行错了、为什么错、敲哪条命令改</b>。改完再贴回来，全绿了再去 ping。</p>
+    它会告诉你<b>第几行错了、为什么错、敲哪条命令改</b>。改完再贴回来，全绿了再去 ping。单机体检、双机对比、实验意图、规则库、实验场景、排错速查，都在下面六个板块里。</p>
     <div class="steps" aria-hidden="true">
       <span class="step"><i>1</i>贴入配置</span>
       <span class="step-arrow"><svg><use href="#i-arrow"/></svg></span>
@@ -630,6 +980,21 @@
     </div>
   </header>
 
+  <nav class="board-nav" id="board-nav" aria-label="功能板块">
+    <div class="seg-thumb" id="nav-thumb"></div>
+    <button type="button" data-board="check" aria-pressed="true"><svg><use href="#i-pulse"/></svg>体检</button>
+    <button type="button" data-board="topology" aria-pressed="false"><svg><use href="#i-columns"/></svg>双机对比</button>
+    <button type="button" data-board="intent" aria-pressed="false"><svg><use href="#i-target"/></svg>实验意图</button>
+    <button type="button" data-board="rules" aria-pressed="false"><svg><use href="#i-book"/></svg>规则库</button>
+    <button type="button" data-board="scenarios" aria-pressed="false"><svg><use href="#i-map"/></svg>实验场景</button>
+    <button type="button" data-board="troubleshoot" aria-pressed="false"><svg><use href="#i-wrench"/></svg>排错速查</button>
+  </nav>
+
+  <section class="board active" id="board-check">
+    <div class="section-head">
+      <h2>单机<span class="accent">体检</span></h2>
+      <p>贴一台设备的配置，逐行查错：<b>第几行错了、为什么错、敲哪条命令改</b>，改完再贴回来全绿了再去 ping。</p>
+    </div>
   <main>
     <section class="panel" aria-label="配置输入">
       <div class="panel-head">
@@ -685,14 +1050,204 @@
         <button class="btn-ghost" id="btn-copy" type="button" disabled>
           <svg><use href="#i-copy"/></svg><span id="btn-copy-label">复制文字版报告</span>
         </button>
+        <button class="btn-ghost" id="btn-copy-fix" type="button" disabled>
+          <svg><use href="#i-list"/></svg>复制修复脚本
+        </button>
+        <button class="btn-ghost" id="btn-download" type="button" disabled>
+          <svg><use href="#i-download"/></svg>下载报告 .md
+        </button>
         <span class="kbd-hint">点任意一条诊断，跳到左边对应的行</span>
       </div>
     </section>
   </main>
+    <section class="panel history-panel" aria-label="最近体检">
+      <div class="panel-head">
+        <span class="no"><svg width="13" height="13"><use href="#i-clock"/></svg></span>
+        <h2>最近体检</h2>
+        <span class="meta">只存在这台设备的浏览器里 · 最多 5 次</span>
+        <button class="btn-ghost small" id="btn-history-clear" type="button"><svg><use href="#i-trash"/></svg>清空历史</button>
+      </div>
+      <div class="history-list" id="history-list"></div>
+    </section>
+  </section>
+
+  <section class="board" id="board-topology">
+    <div class="section-head">
+      <h2>双机<span class="accent">对比</span></h2>
+      <p>两台设备的配置一起贴进来，查它们<b>对不对得上</b>：VLAN 集合、网关网段、跨设备 IP 冲突。</p>
+    </div>
+    <div class="note-strip">
+      <svg><use href="#i-info"/></svg>
+      <span>下面预填的是示例 <code>two-switches-a.cfg</code> / <code>two-switches-b.cfg</code>，并<b>故意在设备 B 埋了一个坑</b>：
+      B 的 Vlanif10 和 A 用了同一个 IP <code>192.168.10.1</code>，点「开始对比」应该能抓出来。
+      另外 B 的 trunk 只放行 VLAN 10、A 放行 10 和 20——互联口放行表不在双机对比的检查范围里，这处要自己对着两边配置核对。</span>
+    </div>
+    <div class="board-grid">
+      <section class="panel" aria-label="设备 A 配置">
+        <div class="panel-head"><span class="no">A</span><h2>设备 A</h2><span class="meta">two-switches-a.cfg</span></div>
+        <div class="mini-editor">
+          <div class="editor-bar">
+            <svg width="14" height="14"><use href="#i-file"/></svg>
+            <span class="fname">SW-A · current-configuration</span>
+            <span class="lang">HUAWEI VRP</span>
+          </div>
+          <textarea class="mini-code" id="topo-a" spellcheck="false" autocomplete="off" autocapitalize="off"
+            placeholder="贴设备 A 的配置"></textarea>
+        </div>
+        <div class="toolbar"></div>
+      </section>
+      <section class="panel" aria-label="设备 B 配置">
+        <div class="panel-head"><span class="no">B</span><h2>设备 B</h2><span class="meta">two-switches-b.cfg</span></div>
+        <div class="mini-editor">
+          <div class="editor-bar">
+            <svg width="14" height="14"><use href="#i-file"/></svg>
+            <span class="fname">SW-B · current-configuration</span>
+            <span class="lang">HUAWEI VRP</span>
+          </div>
+          <textarea class="mini-code" id="topo-b" spellcheck="false" autocomplete="off" autocapitalize="off"
+            placeholder="贴设备 B 的配置"></textarea>
+        </div>
+        <div class="toolbar"></div>
+      </section>
+    </div>
+    <div class="toolbar center" style="padding:18px 0 0">
+      <button class="btn-primary" id="btn-topology" type="button"><svg><use href="#i-columns"/></svg>开始对比</button>
+    </div>
+    <section class="panel result-panel" aria-label="双机对比结果">
+      <div class="panel-head"><span class="no"><svg width="13" height="13"><use href="#i-check"/></svg></span><h2>对比结果</h2><span class="meta" id="topo-meta"></span></div>
+      <div class="result-body" id="topo-result"></div>
+    </section>
+  </section>
+
+  <section class="board" id="board-intent">
+    <div class="section-head">
+      <h2>实验<span class="accent">意图</span>对照</h2>
+      <p>把实验要求写成一行一条，拿你的配置逐条对：<b>要求建的 VLAN、网关、网段、trunk 放行、接口归属</b>，差在哪一目了然。</p>
+    </div>
+    <div class="board-grid wide-left">
+      <section class="panel" aria-label="待对照配置">
+        <div class="panel-head"><span class="no">1</span><h2>你的配置</h2><span class="meta">示例：VLAN 互通</span></div>
+        <div class="mini-editor">
+          <div class="editor-bar">
+            <svg width="14" height="14"><use href="#i-file"/></svg>
+            <span class="fname">scenario-vlan-interconnect.cfg</span>
+            <span class="lang">HUAWEI VRP</span>
+          </div>
+          <textarea class="mini-code" id="intent-config" spellcheck="false" autocomplete="off" autocapitalize="off"
+            placeholder="贴要对照的配置"></textarea>
+        </div>
+        <div class="toolbar"></div>
+      </section>
+      <div class="stack">
+        <section class="panel" aria-label="实验要求">
+          <div class="panel-head"><span class="no">2</span><h2>实验要求</h2><span class="meta">一行一条</span></div>
+          <div class="mini-editor">
+            <div class="editor-bar">
+              <svg width="14" height="14"><use href="#i-target"/></svg>
+              <span class="fname">intent.txt</span>
+              <span class="lang">INTENT</span>
+            </div>
+            <textarea class="mini-code intent-code" id="intent-text" spellcheck="false" autocomplete="off" autocapitalize="off"
+              placeholder="vlan 10&#10;gateway 10 192.168.10.1/24"></textarea>
+          </div>
+          <div class="toolbar center">
+            <button class="btn-primary" id="btn-intent" type="button"><svg><use href="#i-target"/></svg>对照意图</button>
+          </div>
+        </section>
+        <section class="panel" aria-label="意图格式说明">
+          <div class="panel-head"><span class="no"><svg width="13" height="13"><use href="#i-info"/></svg></span><h2>格式说明</h2></div>
+          <div class="format-card">
+            <p>预填的意图故意和左边配置差了两处（要求 VLAN 30 没建、VLAN 10 网关要求 .254 实际 .1），点「对照意图」看它怎么报。支持五种写法：</p>
+            <ul class="format-list">
+              <li><code>vlan 10</code><span>要求建这个 VLAN</span></li>
+              <li><code>gateway 10 192.168.10.1/24</code><span>VLAN 10 的网关地址和掩码</span></li>
+              <li><code>subnet 192.168.20.0/24</code><span>要求有接口落在这个网段</span></li>
+              <li><code>trunk-allow 10 20</code><span>trunk 口要放行这些 VLAN</span></li>
+              <li><code>access GigabitEthernet0/0/1 vlan 10</code><span>这个口要划进 VLAN 10</span></li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
+    <section class="panel result-panel" aria-label="意图对照结果">
+      <div class="panel-head"><span class="no"><svg width="13" height="13"><use href="#i-check"/></svg></span><h2>对照结果</h2><span class="meta" id="intent-meta"></span></div>
+      <div class="result-body" id="intent-result"></div>
+    </section>
+  </section>
+
+  <section class="board" id="board-rules">
+    <div class="section-head">
+      <h2>规则<span class="accent">库</span></h2>
+      <p>体检会查的 <b>19 类问题</b>都在这里：每类查什么、错例长什么样、正确写法是什么，点一下就能载入错例亲眼看它报警。</p>
+    </div>
+    <div class="board-tools">
+      <div class="search-box">
+        <svg><use href="#i-search"/></svg>
+        <input type="search" id="rule-search" placeholder="搜规则：比如 trunk、OSPF、网关、shutdown" autocomplete="off">
+      </div>
+      <div class="seg filter-seg" id="rule-filter" role="group" aria-label="按分类筛选">
+        <div class="seg-thumb" id="rule-filter-thumb"></div>
+        <button type="button" data-filter="all" aria-pressed="true">全部</button>
+        <button type="button" data-filter="l2" aria-pressed="false">二层</button>
+        <button type="button" data-filter="l3" aria-pressed="false">三层与网关</button>
+        <button type="button" data-filter="routing" aria-pressed="false">路由协议</button>
+        <button type="button" data-filter="service" aria-pressed="false">服务与安全</button>
+      </div>
+      <span class="tools-meta" id="rule-count"></span>
+    </div>
+    <div class="card-grid" id="rule-grid"></div>
+  </section>
+
+  <section class="board" id="board-scenarios">
+    <div class="section-head">
+      <h2>实验<span class="accent">场景</span></h2>
+      <p>六个最常见的实验，每个都有一份<b>能通过体检的参考配置</b>。先载入看全绿长什么样，再对照自己的配置找差异。</p>
+    </div>
+    <div class="card-grid" id="scenario-grid"></div>
+  </section>
+
+  <section class="board" id="board-troubleshoot">
+    <div class="section-head">
+      <h2>排错<span class="accent">速查</span></h2>
+      <p>ping 不通时别乱改：左边清单<b>从物理口一路查到对端</b>，一步步勾；右边是 VRP 常用命令，点一下就复制。</p>
+    </div>
+    <div class="board-grid">
+      <section class="panel" aria-label="ping 不通排查清单">
+        <div class="panel-head">
+          <span class="no"><svg width="13" height="13"><use href="#i-list"/></svg></span>
+          <h2>ping 不通排查清单</h2>
+          <button class="btn-ghost small" id="btn-checklist-reset" type="button" style="margin-left:auto"><svg><use href="#i-rotate"/></svg>重置</button>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-track"><div class="progress-fill" id="checklist-progress"></div></div>
+          <div class="progress-text" id="checklist-progress-text">
+            <span id="checklist-count">已排查 0 / 12 步</span>
+            <span class="done-badge"><svg><use href="#i-check"/></svg>全部排查完，还不通就把两台配置贴到双机对比</span>
+          </div>
+        </div>
+        <div class="check-list" id="check-list"></div>
+        <div class="toolbar"></div>
+      </section>
+      <section class="panel" aria-label="VRP 常用命令速查">
+        <div class="panel-head">
+          <span class="no"><svg width="13" height="13"><use href="#i-search"/></svg></span>
+          <h2>VRP 常用命令</h2>
+          <span class="meta" id="cmd-count"></span>
+        </div>
+        <div style="padding:2px 14px 12px">
+          <div class="search-box" style="max-width:none">
+            <svg><use href="#i-search"/></svg>
+            <input type="search" id="cmd-search" placeholder="搜命令：比如 ospf、路由表、保存" autocomplete="off">
+          </div>
+        </div>
+        <div class="cmd-list" id="cmd-list"></div>
+      </section>
+    </div>
+  </section>
 
   <footer>
     <span class="f-item"><svg><use href="#i-shield"/></svg>检查逻辑由 MoonBit 核心编译为 JavaScript，与命令行版同一份代码</span>
-    <span class="f-item">离线双击打开也能用 · 所有计算都在你的浏览器里完成</span>
+    <span class="f-item">离线双击打开也能用 · 所有计算都在你的浏览器里完成 · 体检历史只存在本机浏览器</span>
     <span class="f-item">核心文件 <code>doctor.js</code> · 入口 <code>cmd/web/main.mbt</code></span>
   </footer>
 </div>
@@ -710,6 +1265,7 @@
   var btnCheck = $("btn-check"), btnCheckLabel = $("btn-check-label");
   var btnClear = $("btn-clear"), btnCopy = $("btn-copy"), btnCopyLabel = $("btn-copy-label");
   var btnImport = $("btn-import"), fileInput = $("file-input");
+  var btnCopyFix = $("btn-copy-fix"), btnDownload = $("btn-download");
   var lineCount = $("line-count"), reportMeta = $("report-meta"), fname = $("fname");
   var toast = $("toast"), toastText = $("toast-text");
 
@@ -729,6 +1285,7 @@
   }
   syncCodeMetrics();
   var lastReport = "";
+  var lastData = []; /* sorted diagnostics of the last check */
   var fixes = [];
   var lineMarks = {}; /* line -> "error" | "warning" */
   var currentLine = 1;
@@ -947,18 +1504,42 @@
       '<div class="health-text"><h3>' + esc(v.title) + "</h3><p>" + esc(v.desc) + "</p>" +
       '<div class="chips">' + chips + "</div></div></div>";
   }
-  function diagHtml(d, idx) {
+  function diagHtml(d, idx, lineLabel, jumpText) {
     var isErr = d.severity === "error";
+    var label = lineLabel || ("第 " + d.line + " 行");
+    var jump = jumpText === undefined ? "跳到这一行" : jumpText;
     return '<article class="diag ' + (isErr ? "error" : "warning") + '" data-line="' + d.line +
-      '" style="animation-delay:' + Math.min(idx * 70, 560) + 'ms" title="点一下跳到配置的这一行">' +
+      '" style="animation-delay:' + Math.min(idx * 70, 560) + 'ms" title="点一下跳到对应的行">' +
       '<div class="meta"><span class="sev ' + (isErr ? "error" : "warning") + '">' +
       icon(isErr ? "x" : "alert") + (isErr ? "错误" : "提醒") + "</span>" +
-      '<span class="line-badge">第 ' + d.line + " 行</span>" +
-      '<span class="jump">跳到这一行' + icon("arrow") + "</span></div>" +
+      '<span class="line-badge">' + esc(label) + "</span>" +
+      (jump ? '<span class="jump">' + esc(jump) + icon("arrow") + "</span>" : "") + "</div>" +
       "<p>" + esc(d.message) + "</p>" +
       '<div class="fix"><span class="fix-label">修复</span><code>' + esc(d.fix) + "</code>" +
       '<button type="button" class="fix-copy" data-fix="' + idx + '" title="复制修复命令" ' +
       'aria-label="复制修复命令">' + icon("copy") + "</button></div></article>";
+  }
+  function attachDiagHandlers(container, fixList, onJump) {
+    Array.prototype.forEach.call(container.querySelectorAll(".diag"), function (el) {
+      el.addEventListener("click", function () {
+        if (onJump) onJump(parseInt(el.getAttribute("data-line"), 10));
+      });
+    });
+    Array.prototype.forEach.call(container.querySelectorAll(".fix-copy"), function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var text = fixList[parseInt(btn.getAttribute("data-fix"), 10)] || "";
+        copyText(text, function () {
+          btn.classList.add("done");
+          btn.innerHTML = icon("check");
+          showToast("修复命令已复制");
+          setTimeout(function () {
+            btn.classList.remove("done");
+            btn.innerHTML = icon("copy");
+          }, 1600);
+        });
+      });
+    });
   }
   function animateRing(score) {
     var ring = $("ring-value"), num = $("ring-num");
@@ -989,6 +1570,7 @@
       return rank(a) - rank(b) || a.line - b.line;
     });
     fixes = sorted.map(function (d) { return d.fix; });
+    lastData = sorted;
     lineMarks = {};
     sorted.forEach(function (d) {
       if (lineMarks[d.line] !== "error") lineMarks[d.line] = d.severity;
@@ -1021,26 +1603,7 @@
     result.innerHTML = html;
     animateRing(scoreOf(data.errors, data.warnings));
 
-    Array.prototype.forEach.call(result.querySelectorAll(".diag"), function (el) {
-      el.addEventListener("click", function () {
-        jumpToLine(parseInt(el.getAttribute("data-line"), 10));
-      });
-    });
-    Array.prototype.forEach.call(result.querySelectorAll(".fix-copy"), function (btn) {
-      btn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        var text = fixes[parseInt(btn.getAttribute("data-fix"), 10)] || "";
-        copyText(text, function () {
-          btn.classList.add("done");
-          btn.innerHTML = icon("check");
-          showToast("修复命令已复制");
-          setTimeout(function () {
-            btn.classList.remove("done");
-            btn.innerHTML = icon("copy");
-          }, 1600);
-        });
-      });
-    });
+    attachDiagHandlers(result, fixes, jumpToLine);
   }
 
   function copyText(text, done) {
@@ -1064,7 +1627,10 @@
       result.innerHTML = emptyState("左边还是空的",
         "先贴一段配置进来，或者点上面的示例，马上能看到报告长什么样。");
       btnCopy.disabled = true;
+      btnCopyFix.disabled = true;
+      btnDownload.disabled = true;
       lastReport = "";
+      lastData = [];
       reportMeta.textContent = "";
       lineMarks = {};
       renderGutter();
@@ -1093,8 +1659,11 @@
       btnCheckLabel.textContent = "开始体检";
       editorWrap.classList.remove("scanning");
       btnCopy.disabled = false;
+      btnCopyFix.disabled = false;
+      btnDownload.disabled = false;
       reportMeta.textContent = data.errors + " 错误 · " + data.warnings + " 提醒";
       renderReport(data);
+      saveHistory(data);
     }, reduceMotion ? 0 : SCAN_MS);
   }
 
@@ -1103,10 +1672,13 @@
     ta.value = "";
     fname.textContent = "current-configuration.cfg";
     lastReport = "";
+    lastData = [];
     fixes = [];
     lineMarks = {};
     currentLine = 1;
     btnCopy.disabled = true;
+    btnCopyFix.disabled = true;
+    btnDownload.disabled = true;
     reportMeta.textContent = "";
     clearSegSelection();
     renderEmpty();
@@ -1123,6 +1695,7 @@
   });
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      if (typeof currentBoard !== "undefined" && currentBoard !== "check") return;
       e.preventDefault();
       runCheck();
     }
@@ -1171,6 +1744,1127 @@
         loadFile(e.dataTransfer.files[0]);
       }
     });
+  });
+
+
+  /* ================= 0.5.0 boards =================
+     Six boards, one primary task each. The check board above keeps its
+     original ids and flow; everything below is additive. */
+
+  /* ---------- board navigation ---------- */
+  var boardNav = $("board-nav"), navThumb = $("nav-thumb");
+  var navButtons = Array.prototype.slice.call(
+    boardNav.querySelectorAll("button[data-board]"));
+  var currentBoard = "check";
+  function moveNavThumb(btn) {
+    if (!btn) { navThumb.style.opacity = "0"; return; }
+    navThumb.style.width = btn.offsetWidth + "px";
+    navThumb.style.transform = "translateX(" + (btn.offsetLeft - 4) + "px)";
+    navThumb.style.opacity = "1";
+  }
+  function switchBoard(name) {
+    currentBoard = name;
+    navButtons.forEach(function (b) {
+      var on = b.getAttribute("data-board") === name;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      if (on) moveNavThumb(b);
+    });
+    ["check", "topology", "intent", "rules", "scenarios", "troubleshoot"]
+      .forEach(function (key) {
+        var el = $("board-" + key);
+        if (!el) return;
+        if (key === name) {
+          el.classList.remove("active");
+          void el.offsetWidth; /* restart the fade/rise animation */
+          el.classList.add("active");
+        } else {
+          el.classList.remove("active");
+        }
+      });
+  }
+  navButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      switchBoard(btn.getAttribute("data-board"));
+    });
+  });
+  window.addEventListener("resize", function () {
+    var active = boardNav.querySelector('button[aria-pressed="true"]');
+    if (active) moveNavThumb(active);
+    var f = $("rule-filter");
+    var fa = f && f.querySelector('button[aria-pressed="true"]');
+    if (fa) moveFilterThumb(fa);
+  });
+
+  /* Load a config into the check board and run it (rules / scenarios). */
+  function loadIntoCheck(configText, fileName) {
+    switchBoard("check");
+    ta.value = configText;
+    fname.textContent = fileName;
+    lineMarks = {};
+    currentLine = 1;
+    ta.scrollTop = 0;
+    clearSegSelection();
+    renderGutter();
+    runCheck();
+    if (editorWrap.scrollIntoView) {
+      editorWrap.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth", block: "center"
+      });
+    }
+  }
+
+  /* ---------- shared diagnostic cards (topology / intent) ---------- */
+  function jumpToTextarea(el, line) {
+    var lines = el.value.split("\n");
+    if (line < 1 || line > lines.length) return;
+    var start = 0;
+    for (var i = 0; i < line - 1; i++) start += lines[i].length + 1;
+    el.focus();
+    try { el.setSelectionRange(start, start + lines[line - 1].length); }
+    catch (e) { /* noop */ }
+    el.scrollTop = Math.max(0, (line - 5) * 22);
+  }
+  function renderDiagCards(container, data, opts) {
+    var sorted = data.diagnostics.slice().sort(function (a, b) {
+      var rank = function (d) { return d.severity === "error" ? 0 : 1; };
+      return rank(a) - rank(b) || a.line - b.line;
+    });
+    var fixList = sorted.map(function (d) { return d.fix; });
+    var chips = "";
+    if (data.errors > 0) chips += '<span class="chip err"><i></i>错误 ' + data.errors + "</span>";
+    if (data.warnings > 0) chips += '<span class="chip warn"><i></i>提醒 ' + data.warnings + "</span>";
+    if (data.errors === 0 && data.warnings === 0)
+      chips += '<span class="chip ok"><i></i>全部通过</span>';
+    var html = '<div class="summary-bar"><h3>' + esc(opts.title) + "</h3>" +
+      '<div class="chips">' + chips + "</div></div>";
+    if (sorted.length === 0) {
+      html += '<div class="pass">' +
+        '<svg class="check-art" viewBox="0 0 72 72"><circle cx="36" cy="36" r="33"/>' +
+        '<path d="M23 37.5 32 46.5 50 27"/></svg>' +
+        "<h3>" + esc(opts.passTitle) + "</h3><p>" + esc(opts.passDesc) + "</p></div>";
+    } else {
+      var errors = sorted.filter(function (d) { return d.severity === "error"; });
+      var warnings = sorted.filter(function (d) { return d.severity !== "error"; });
+      var idx = 0;
+      var renderGroup = function (list) {
+        return list.map(function (d) {
+          return diagHtml(d, idx++, opts.lineLabel(d), opts.jumpText);
+        }).join("");
+      };
+      if (errors.length) {
+        html += '<div class="group-title">先改错误<span class="count">' + errors.length + "</span></div>";
+        html += renderGroup(errors);
+      }
+      if (warnings.length) {
+        html += '<div class="group-title">再看提醒<span class="count">' + warnings.length + "</span></div>";
+        html += renderGroup(warnings);
+      }
+    }
+    container.innerHTML = html;
+    attachDiagHandlers(container, fixList, opts.onJump || null);
+    return sorted;
+  }
+  function boardEmpty(container, title, desc) {
+    container.innerHTML = emptyState(title, desc);
+  }
+
+  /* ---------- check board: fix script + report download ---------- */
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function stampOf(d) {
+    return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) +
+      "-" + pad2(d.getHours()) + pad2(d.getMinutes());
+  }
+  function buildFixScript() {
+    if (!lastData || !lastData.length) return "";
+    var lines = [
+      "# vrp-lab-doctor 修复脚本 · " + stampOf(new Date()),
+      "# 共 " + lastData.length + " 条，按诊断顺序排列；逐条对照行号敲，敲完再贴回来体检一遍"
+    ];
+    lastData.forEach(function (d, i) {
+      lines.push("");
+      lines.push("# " + (i + 1) + ". 第 " + d.line + " 行 [" +
+        (d.severity === "error" ? "错误" : "提醒") + "] " + d.message);
+      String(d.fix).split("\n").forEach(function (f) { lines.push(f); });
+    });
+    return lines.join("\n") + "\n";
+  }
+  btnCopyFix.addEventListener("click", function () {
+    var text = buildFixScript();
+    if (!text) { showToast("先体检一次，才有修复脚本"); return; }
+    copyText(text, function () { showToast("修复脚本已复制，共 " + lastData.length + " 条"); });
+  });
+  btnDownload.addEventListener("click", function () {
+    if (!lastReport) { showToast("先体检一次，才有报告可下载"); return; }
+    var now = new Date();
+    var md = "# 华为实验配置体检报告\n\n" +
+      "- 生成时间：" + now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" +
+      pad2(now.getDate()) + " " + pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + "\n" +
+      "- 配置文件：" + fname.textContent + "\n" +
+      "- 结果：" + reportMeta.textContent + "\n\n" +
+      lastReport + "\n\n## 原始配置\n\n```\n" + ta.value + "\n```\n";
+    try {
+      var blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "vrp-doctor-report-" + stampOf(now) + ".md";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () {
+        try { URL.revokeObjectURL(url); } catch (e) { /* noop */ }
+      }, 4000);
+      showToast("报告已下载为 Markdown");
+    } catch (e) {
+      showToast("这个环境不支持下载，改用复制文字版报告吧");
+    }
+  });
+
+  /* ---------- check board: recent history (localStorage, degradable) ---------- */
+  var HISTORY_KEY = "vrp-doctor-history";
+  var historyAvailable = true;
+  var historyItems = [];
+  var historyList = $("history-list");
+  var btnHistoryClear = $("btn-history-clear");
+  function historyLoad() {
+    try {
+      var raw = window.localStorage.getItem(HISTORY_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      historyItems = Array.isArray(parsed) ? parsed.filter(function (it) {
+        return it && typeof it.config === "string";
+      }).slice(0, 5) : [];
+    } catch (e) {
+      historyAvailable = false;
+      historyItems = [];
+    }
+  }
+  function historyPersist() {
+    try {
+      window.localStorage.setItem(HISTORY_KEY, JSON.stringify(historyItems));
+    } catch (e) {
+      historyAvailable = false;
+    }
+  }
+  function saveHistory(data) {
+    var config = ta.value;
+    if (!config.trim()) return;
+    historyItems = historyItems.filter(function (it) { return it.config !== config; });
+    historyItems.unshift({
+      time: Date.now(), errors: data.errors, warnings: data.warnings, config: config
+    });
+    historyItems = historyItems.slice(0, 5);
+    historyPersist();
+    renderHistory();
+  }
+  function historyName(config) {
+    var m = /sysname\s+(\S+)/.exec(config);
+    if (m) return m[1];
+    var first = config.split("\n").filter(function (l) { return l.trim(); })[0] || "";
+    return first.trim().slice(0, 36);
+  }
+  function renderHistory() {
+    if (!historyAvailable) {
+      historyList.innerHTML = '<div class="history-empty">当前环境不支持本地历史' +
+        "（单文件预览或隐私模式下浏览器不让存），体检本身不受影响。</div>";
+      btnHistoryClear.disabled = true;
+      return;
+    }
+    btnHistoryClear.disabled = historyItems.length === 0;
+    if (!historyItems.length) {
+      historyList.innerHTML = '<div class="history-empty">还没有记录。体检一次后，' +
+        "最近 5 次会出现在这里，点一下就能恢复那份配置重新体检。</div>";
+      return;
+    }
+    historyList.innerHTML = historyItems.map(function (it, i) {
+      var d = new Date(it.time);
+      var when = pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " +
+        pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      var chips = "";
+      if (it.errors > 0) chips += '<span class="chip err"><i></i>错误 ' + it.errors + "</span>";
+      if (it.warnings > 0) chips += '<span class="chip warn"><i></i>提醒 ' + it.warnings + "</span>";
+      if (!it.errors && !it.warnings) chips += '<span class="chip ok"><i></i>全部通过</span>';
+      return '<button type="button" class="history-item" data-history="' + i + '">' +
+        '<span class="h-time">' + when + "</span>" +
+        '<span class="h-name">' + esc(historyName(it.config)) + " · " +
+        it.config.split("\n").length + " 行</span>" +
+        '<span class="chips">' + chips + "</span>" +
+        '<span class="h-restore">恢复并体检' + icon("arrow") + "</span></button>";
+    }).join("");
+    Array.prototype.forEach.call(
+      historyList.querySelectorAll("[data-history]"), function (el) {
+        el.addEventListener("click", function () {
+          var it = historyItems[parseInt(el.getAttribute("data-history"), 10)];
+          if (!it) return;
+          loadIntoCheck(it.config, "history-" + stampOf(new Date(it.time)) + ".cfg");
+          showToast("已恢复那次的配置，正在重新体检");
+        });
+      });
+  }
+  btnHistoryClear.addEventListener("click", function () {
+    historyItems = [];
+    try { window.localStorage.removeItem(HISTORY_KEY); }
+    catch (e) { historyAvailable = false; }
+    renderHistory();
+    showToast("体检历史已清空");
+  });
+  historyLoad();
+  renderHistory();
+
+  /* ---------- topology board ---------- */
+  var topoA = $("topo-a"), topoB = $("topo-b");
+  var topoResult = $("topo-result"), topoMeta = $("topo-meta");
+  topoA.value = `sysname SW-A
+#
+vlan batch 10 20
+#
+interface GigabitEthernet0/0/1
+ description To-PC1
+ port link-type access
+ port default vlan 10
+#
+interface GigabitEthernet0/0/24
+ description To-SW-B
+ port link-type trunk
+ port trunk allow-pass vlan 10 20
+#
+interface Vlanif10
+ ip address 192.168.10.1 255.255.255.0
+#
+interface Vlanif20
+ ip address 192.168.20.1 255.255.255.0
+#
+return
+`;
+  /* Same as examples/two-switches-b.cfg except Vlanif10 is .1 instead of
+     .2: the deliberate example pit, so the first comparison has a find. */
+  topoB.value = `sysname SW-B
+#
+vlan batch 10 20
+#
+interface GigabitEthernet0/0/1
+ description To-PC2
+ port link-type access
+ port default vlan 10
+#
+interface GigabitEthernet0/0/24
+ description To-SW-A
+ port link-type trunk
+ port trunk allow-pass vlan 10
+#
+interface Vlanif10
+ ip address 192.168.10.1 255.255.255.0
+#
+return
+`;
+  boardEmpty(topoResult, "还没开始对比",
+    "两边配置贴好（示例已预填），点「开始对比」，看两台设备对不对得上。");
+  $("btn-topology").addEventListener("click", function () {
+    if (!topoA.value.trim() || !topoB.value.trim()) {
+      boardEmpty(topoResult, "有一边还是空的",
+        "设备 A 和设备 B 的配置都要贴进来，才能查 VLAN、网关和 IP 对不对得上。");
+      topoMeta.textContent = "";
+      return;
+    }
+    var data;
+    try { data = JSON.parse(api.topologyJson(topoA.value, topoB.value)); }
+    catch (e) {
+      boardEmpty(topoResult, "对比时出了点问题", String(e && e.message ? e.message : e));
+      return;
+    }
+    topoMeta.textContent = data.errors + " 错误 · " + data.warnings + " 提醒";
+    renderDiagCards(topoResult, data, {
+      title: data.errors || data.warnings ? "两台设备有对不上的地方" : "两台设备对得上",
+      passTitle: "双机对比通过",
+      passDesc: "VLAN 集合一致、网关网段一致、没有跨设备 IP 冲突。互联口的 trunk 放行表不在这个检查范围里，记得再对着两边配置核对一遍。",
+      lineLabel: function (d) {
+        return d.line > 0 ? "设备 B 第 " + d.line + " 行" : "整机";
+      },
+      jumpText: "跳到设备 B 这一行",
+      onJump: function (line) { jumpToTextarea(topoB, line); }
+    });
+  });
+
+  /* ---------- intent board ---------- */
+  var intentConfig = $("intent-config"), intentText = $("intent-text");
+  var intentResult = $("intent-result"), intentMeta = $("intent-meta");
+  intentConfig.value = `#
+sysname SW-Core
+#
+vlan batch 10 20
+#
+interface GigabitEthernet0/0/1
+ description To-PC-VLAN10
+ port link-type access
+ port default vlan 10
+#
+interface GigabitEthernet0/0/2
+ description To-PC-VLAN20
+ port link-type access
+ port default vlan 20
+#
+interface GigabitEthernet0/0/24
+ description To-SW-Access
+ port link-type trunk
+ port trunk allow-pass vlan 10 20
+#
+interface Vlanif10
+ description Gateway-VLAN10
+ ip address 192.168.10.1 255.255.255.0
+#
+interface Vlanif20
+ description Gateway-VLAN20
+ ip address 192.168.20.1 255.255.255.0
+#
+return
+`;
+  intentText.value = [
+    "vlan 10",
+    "vlan 20",
+    "vlan 30",
+    "gateway 10 192.168.10.254/24",
+    "gateway 20 192.168.20.1/24",
+    "subnet 192.168.20.0/24",
+    "trunk-allow 10 20",
+    "access GigabitEthernet0/0/1 vlan 10"
+  ].join("\n");
+  boardEmpty(intentResult, "还没开始对照",
+    "左边是配置、右边是实验要求（示例已预填，故意差了两处），点「对照意图」看差在哪。");
+  $("btn-intent").addEventListener("click", function () {
+    if (!intentConfig.value.trim() || !intentText.value.trim()) {
+      boardEmpty(intentResult, "有一边还是空的",
+        "配置和实验要求都要填：右边一行一条，格式看下面的说明卡。");
+      intentMeta.textContent = "";
+      return;
+    }
+    var data;
+    try { data = JSON.parse(api.intentJson(intentConfig.value, intentText.value)); }
+    catch (e) {
+      boardEmpty(intentResult, "对照时出了点问题", String(e && e.message ? e.message : e));
+      return;
+    }
+    intentMeta.textContent = data.errors + " 错误 · " + data.warnings + " 提醒";
+    renderDiagCards(intentResult, data, {
+      title: data.errors || data.warnings ? "和实验要求差了 " +
+        (data.errors + data.warnings) + " 处" : "和实验要求完全对上",
+      passTitle: "意图对照通过",
+      passDesc: "实验要求的 VLAN、网关、网段、trunk 放行和接口归属都配上了。再去单机体检一遍，没问题就可以交了。",
+      lineLabel: function (d) {
+        return d.line > 0 ? "配置第 " + d.line + " 行" : "整机";
+      },
+      jumpText: "跳到配置这一行",
+      onJump: function (line) { jumpToTextarea(intentConfig, line); }
+    });
+  });
+
+  /* ---------- rules board: all 19 check families ---------- */
+  var RULE_CATS = { l2: "二层", l3: "三层与网关", routing: "路由协议", service: "服务与安全" };
+  var RULES = [
+    { id: "vlan-uncreated", cat: "l2", name: "VLAN 未建先用",
+      desc: "接口划进了某个 VLAN，但整段配置里没建这个 VLAN。VLAN 没建，接口划进去也不生效。",
+      keywords: "vlan batch access default 未创建",
+      wrong: `sysname SW1
+#
+interface GigabitEthernet0/0/1
+ port link-type access
+ port default vlan 30
+#
+return
+`,
+      correct: `vlan batch 30
+#
+interface GigabitEthernet0/0/1
+ port link-type access
+ port default vlan 30` },
+    { id: "shutdown", cat: "l2", name: "接口 shutdown 未 undo",
+      desc: "配了 IP 或 VLAN 的接口还处于 shutdown。接口关着，配置再对也通不了。",
+      keywords: "shutdown undo 关闭 接口 down",
+      wrong: `sysname SW1
+#
+vlan batch 10
+#
+interface Vlanif10
+ ip address 192.168.10.1 255.255.255.0
+ shutdown
+#
+return
+`,
+      correct: `interface Vlanif10
+ ip address 192.168.10.1 255.255.255.0
+ undo shutdown` },
+    { id: "duplicate-ip", cat: "l3", name: "同一设备 IP 重复",
+      desc: "两个接口配了同一个 IP。设备会冲突、路由会乱，先给每个接口一个独一无二的地址。",
+      keywords: "ip 重复 冲突 duplicate address",
+      wrong: `sysname R1
+#
+interface GigabitEthernet0/0/0
+ ip address 192.168.10.1 255.255.255.0
+#
+interface GigabitEthernet0/0/1
+ ip address 192.168.10.1 255.255.255.0
+#
+return
+`,
+      correct: `interface GigabitEthernet0/0/0
+ ip address 192.168.10.1 255.255.255.0
+#
+interface GigabitEthernet0/0/1
+ ip address 192.168.20.1 255.255.255.0` },
+    { id: "gateway-subnet", cat: "l3", name: "网关 / 网段问题",
+      desc: "IP 写成了网络地址或广播地址、掩码写错、两个三层接口网段重叠，都归这一类。",
+      keywords: "网关 网段 掩码 网络地址 广播 重叠 gateway subnet mask",
+      wrong: `sysname SW1
+#
+vlan batch 10
+#
+interface Vlanif10
+ ip address 192.168.10.0 255.255.255.0
+#
+return
+`,
+      correct: `interface Vlanif10
+ ip address 192.168.10.1 255.255.255.0` },
+    { id: "trunk-allow", cat: "l2", name: "trunk 没放行 VLAN",
+      desc: "trunk 口一条 allow-pass 都没有，默认只放行 VLAN 1，实验 VLAN 的流量到这里就被拦下。",
+      keywords: "trunk allow-pass 放行 上联",
+      wrong: `sysname SW1
+#
+vlan batch 10 20
+#
+interface GigabitEthernet0/0/24
+ port link-type trunk
+#
+return
+`,
+      correct: `interface GigabitEthernet0/0/24
+ port link-type trunk
+ port trunk allow-pass vlan 10 20` },
+    { id: "ospf", cat: "routing", name: "OSPF 宣告 / 区域",
+      desc: "network 宣告的网段里没有任何接口 IP，这个接口就不会参与 OSPF，邻居建不起来。",
+      keywords: "ospf network area 宣告 邻居 反掩码",
+      wrong: `sysname R1
+#
+interface GigabitEthernet0/0/0
+ ip address 10.0.12.1 255.255.255.0
+#
+ospf 1
+ area 0.0.0.0
+  network 192.168.99.0 0.0.0.255
+#
+return
+`,
+      correct: `ospf 1
+ area 0.0.0.0
+  network 10.0.12.0 0.0.0.255` },
+    { id: "static-route", cat: "routing", name: "静态路由下一跳",
+      desc: "静态路由的下一跳不在本机任何直连网段里，包发不出去。下一跳必须是对端直连地址。",
+      keywords: "静态路由 route-static 下一跳 默认路由",
+      wrong: `sysname R1
+#
+interface GigabitEthernet0/0/0
+ ip address 192.168.10.1 255.255.255.0
+#
+ip route-static 192.168.30.0 24 10.0.0.2
+#
+return
+`,
+      correct: `ip route-static 192.168.30.0 24 192.168.10.2` },
+    { id: "acl-ref", cat: "service", name: "ACL 引用未定义",
+      desc: "traffic-filter 引用了还没建的 ACL，过滤规则不会生效。先建 ACL 再引用。",
+      keywords: "acl traffic-filter 引用 未定义 过滤",
+      wrong: `sysname R1
+#
+interface GigabitEthernet0/0/0
+ ip address 192.168.10.1 255.255.255.0
+ traffic-filter inbound acl 3000
+#
+return
+`,
+      correct: `acl number 3000
+ rule 5 deny ip source 192.168.10.0 0.0.0.255
+ rule 10 permit ip
+#
+interface GigabitEthernet0/0/0
+ traffic-filter inbound acl 3000` },
+    { id: "dhcp-pool", cat: "service", name: "DHCP 地址池",
+      desc: "地址池网关不在池子网段里、或接口配了 DHCP 却没开 dhcp enable，终端拿到地址也上不了网。",
+      keywords: "dhcp ip pool 地址池 gateway-list 分配",
+      wrong: `sysname R1
+#
+dhcp enable
+#
+vlan batch 10
+#
+ip pool vlan10
+ gateway-list 192.168.20.1
+ network 192.168.10.0 mask 255.255.255.0
+#
+interface Vlanif10
+ ip address 192.168.10.1 255.255.255.0
+ dhcp select global
+#
+return
+`,
+      correct: `dhcp enable
+#
+ip pool vlan10
+ gateway-list 192.168.10.1
+ network 192.168.10.0 mask 255.255.255.0` },
+    { id: "eth-trunk", cat: "l2", name: "Eth-Trunk 成员与接口描述",
+      desc: "链路聚合只有一个成员口就没有意义，多半漏加了成员；顺手给每个接口写 description，对线时少猜。",
+      keywords: "eth-trunk 链路聚合 成员 description 描述 lacp",
+      wrong: `sysname SW1
+#
+vlan batch 10
+#
+interface Eth-Trunk1
+ description To-SW2
+ port link-type trunk
+ port trunk allow-pass vlan 10
+#
+interface GigabitEthernet0/0/1
+ eth-trunk 1
+#
+return
+`,
+      correct: `interface GigabitEthernet0/0/1
+ description To-SW2-Link1
+ eth-trunk 1
+#
+interface GigabitEthernet0/0/2
+ description To-SW2-Link2
+ eth-trunk 1` },
+    { id: "bgp", cat: "routing", name: "BGP 邻居",
+      desc: "eBGP 邻居不在直连网段又没配 ebgp-max-hop，邻居起不来。先对直连地址，再谈多跳。",
+      keywords: "bgp peer as-number ebgp-max-hop 邻居",
+      wrong: `sysname R1
+#
+interface GigabitEthernet0/0/0
+ ip address 10.0.12.1 255.255.255.0
+#
+bgp 65001
+ peer 10.0.99.2 as-number 65002
+#
+return
+`,
+      correct: `bgp 65001
+ peer 10.0.12.2 as-number 65002` },
+    { id: "vrrp", cat: "l3", name: "VRRP 虚拟 IP",
+      desc: "虚拟 IP 和接口真实 IP 一样、或不在同一网段，终端把网关指过去也找不到出口。",
+      keywords: "vrrp virtual-ip 虚拟 网关备份 priority",
+      wrong: `sysname SW1
+#
+vlan batch 10
+#
+interface Vlanif10
+ ip address 192.168.10.2 255.255.255.0
+ vrrp vrid 1 virtual-ip 192.168.10.2
+ vrrp vrid 1 priority 200
+#
+return
+`,
+      correct: `interface Vlanif10
+ ip address 192.168.10.2 255.255.255.0
+ vrrp vrid 1 virtual-ip 192.168.10.1
+ vrrp vrid 1 priority 200` },
+    { id: "stp", cat: "l2", name: "STP 根桥优先级",
+      desc: "根桥优先级必须是 4096 的倍数（0–61440），写成 1000 这种数设备不认、根桥也选不对。",
+      keywords: "stp priority 根桥 rstp mstp",
+      wrong: `sysname SW1
+#
+stp mode rstp
+stp priority 1000
+#
+return
+`,
+      correct: `stp mode rstp
+stp priority 4096` },
+    { id: "nat", cat: "service", name: "NAT 引用完整性",
+      desc: "nat outbound 引用的 ACL 或地址池没建，转换不生效。ACL 圈内网、address-group 给公网地址，缺一不可。",
+      keywords: "nat outbound address-group 地址转换 上网",
+      wrong: `sysname R1
+#
+interface GigabitEthernet0/0/1
+ ip address 202.100.1.1 255.255.255.0
+ nat outbound 2000 address-group 1
+#
+return
+`,
+      correct: `acl number 2000
+ rule 5 permit source 192.168.10.0 0.0.0.255
+#
+nat address-group 1 202.100.1.10 202.100.1.20
+#
+interface GigabitEthernet0/0/1
+ nat outbound 2000 address-group 1` },
+    { id: "subinterface", cat: "l2", name: "子接口 dot1q 终结",
+      desc: "单臂路由子接口配了 IP 却没写 dot1q termination vid，带标签的帧到路由器就被丢掉。",
+      keywords: "dot1q 子接口 单臂路由 termination vid arp broadcast",
+      wrong: `sysname R1
+#
+interface GigabitEthernet0/0/1.10
+ ip address 192.168.10.1 255.255.255.0
+#
+return
+`,
+      correct: `interface GigabitEthernet0/0/1.10
+ dot1q termination vid 10
+ ip address 192.168.10.1 255.255.255.0
+ arp broadcast enable` },
+    { id: "management", cat: "service", name: "管理面安全",
+      desc: "Telnet 明文、VTY 免认证、SNMP 默认 community——实验里最容易被老师抓的三处。",
+      keywords: "telnet ssh vty snmp community 安全 免认证 aaa",
+      wrong: `sysname R1
+#
+telnet server enable
+#
+user-interface vty 0 4
+ authentication-mode none
+#
+return
+`,
+      correct: `stelnet server enable
+undo telnet server enable
+#
+aaa
+ local-user labadmin password cipher 你的密码
+ local-user labadmin service-type ssh
+#
+user-interface vty 0 4
+ authentication-mode aaa` },
+    { id: "mtu", cat: "l3", name: "MTU / MSS 合理范围",
+      desc: "MTU 写出 68–9600 之外多半是多敲一位数；写错时小包能通、大包黑洞，最难查。",
+      keywords: "mtu mss 大包 黑洞 巨帧",
+      wrong: `sysname R1
+#
+interface GigabitEthernet0/0/2
+ mtu 15000
+ ip address 10.0.0.1 255.255.255.252
+#
+return
+`,
+      correct: `interface GigabitEthernet0/0/2
+ mtu 1500
+ ip address 10.0.0.1 255.255.255.252` },
+    { id: "dhcp-relay", cat: "service", name: "DHCP 中继",
+      desc: "配了 dhcp select relay 却没写 server-ip，中继不知道把请求转给谁，终端拿不到 IP。",
+      keywords: "dhcp relay 中继 server-ip 跨网段",
+      wrong: `sysname SW-Core
+#
+dhcp enable
+#
+vlan batch 10
+#
+interface Vlanif10
+ ip address 192.168.10.1 255.255.255.0
+ dhcp select relay
+#
+return
+`,
+      correct: `dhcp enable
+#
+interface Vlanif10
+ ip address 192.168.10.1 255.255.255.0
+ dhcp select relay
+ dhcp relay server-ip 192.168.100.10` },
+    { id: "route-policy", cat: "routing", name: "路由策略引用",
+      desc: "BGP 或策略路由引用了没定义的 route-policy，引用不生效、过滤达不到预期。",
+      keywords: "route-policy 策略 引用 import export pbr",
+      wrong: `sysname R1
+#
+interface GigabitEthernet0/0/0
+ ip address 10.0.12.1 255.255.255.0
+#
+bgp 65001
+ peer 10.0.12.2 as-number 65002
+ peer 10.0.12.2 route-policy IMPORT-POLICY import
+#
+return
+`,
+      correct: `route-policy IMPORT-POLICY permit node 10
+#
+bgp 65001
+ peer 10.0.12.2 as-number 65002
+ peer 10.0.12.2 route-policy IMPORT-POLICY import` }
+  ];
+  var ruleGrid = $("rule-grid"), ruleSearch = $("rule-search");
+  var ruleFilter = $("rule-filter"), ruleFilterThumb = $("rule-filter-thumb");
+  var ruleCount = $("rule-count");
+  var ruleFilterValue = "all";
+  function moveFilterThumb(btn) {
+    if (!btn) { ruleFilterThumb.style.opacity = "0"; return; }
+    ruleFilterThumb.style.width = btn.offsetWidth + "px";
+    ruleFilterThumb.style.transform = "translateX(" + (btn.offsetLeft - 3) + "px)";
+    ruleFilterThumb.style.opacity = "1";
+  }
+  function renderRules() {
+    var q = ruleSearch.value.trim().toLowerCase();
+    var list = RULES.filter(function (r) {
+      if (ruleFilterValue !== "all" && r.cat !== ruleFilterValue) return false;
+      if (!q) return true;
+      var hay = (r.name + " " + r.desc + " " + r.keywords + " " +
+        RULE_CATS[r.cat]).toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    ruleCount.textContent = "显示 " + list.length + " / " + RULES.length + " 类";
+    if (!list.length) {
+      ruleGrid.innerHTML = '<div class="grid-empty">没有匹配的规则。换个关键词试试，' +
+        "比如 trunk、网关、邻居，或者切回「全部」。</div>";
+      return;
+    }
+    ruleGrid.innerHTML = list.map(function (r, i) {
+      return '<article class="info-card" style="animation-delay:' +
+        Math.min(i * 45, 450) + 'ms">' +
+        '<div class="card-top"><h3>' + esc(r.name) + "</h3>" +
+        '<span class="cat-tag">' + esc(RULE_CATS[r.cat]) + "</span></div>" +
+        '<p class="card-desc">' + esc(r.desc) + "</p>" +
+        '<p class="code-label bad">' + icon("x") + "错例</p>" +
+        '<pre class="code-snippet bad">' + esc(r.wrong.replace(/\n$/, "")) + "</pre>" +
+        '<p class="code-label good">' + icon("check") + "正确写法</p>" +
+        '<pre class="code-snippet good">' + esc(r.correct) + "</pre>" +
+        '<div class="card-foot"><button type="button" class="btn-ghost" data-rule="' +
+        r.id + '">' + icon("scan") + "载入错例体检</button></div></article>";
+    }).join("");
+    Array.prototype.forEach.call(ruleGrid.querySelectorAll("[data-rule]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-rule");
+        var rule = RULES.filter(function (r) { return r.id === id; })[0];
+        if (rule) loadIntoCheck(rule.wrong, "rule-" + rule.id + ".cfg");
+      });
+    });
+  }
+  Array.prototype.forEach.call(
+    ruleFilter.querySelectorAll("button[data-filter]"), function (btn) {
+      btn.addEventListener("click", function () {
+        Array.prototype.forEach.call(
+          ruleFilter.querySelectorAll("button[data-filter]"), function (b) {
+            b.setAttribute("aria-pressed", "false");
+          });
+        btn.setAttribute("aria-pressed", "true");
+        ruleFilterValue = btn.getAttribute("data-filter");
+        moveFilterThumb(btn);
+        renderRules();
+      });
+    });
+  ruleSearch.addEventListener("input", renderRules);
+  renderRules();
+  moveFilterThumb(ruleFilter.querySelector('button[aria-pressed="true"]'));
+
+  /* ---------- scenarios board (configs mirror examples/scenario-*.cfg) ---------- */
+  var SCENARIOS = [
+    { id: "vlan-interconnect", name: "VLAN 互通", file: "scenario-vlan-interconnect.cfg",
+      goal: "一台三层交换机上 VLAN 10 和 VLAN 20 的 PC 互相 ping 通，网关都落在 Vlanif 上。",
+      topo: "SW-Core：GE0/0/1、GE0/0/2 接两台 PC，GE0/0/24 trunk 上联接入交换机。",
+      keys: "vlan batch 10 20\ninterface Vlanif10\n ip address 192.168.10.1 24\nport trunk allow-pass vlan 10 20",
+      config: `#
+sysname SW-Core
+#
+vlan batch 10 20
+#
+interface GigabitEthernet0/0/1
+ description To-PC-VLAN10
+ port link-type access
+ port default vlan 10
+#
+interface GigabitEthernet0/0/2
+ description To-PC-VLAN20
+ port link-type access
+ port default vlan 20
+#
+interface GigabitEthernet0/0/24
+ description To-SW-Access
+ port link-type trunk
+ port trunk allow-pass vlan 10 20
+#
+interface Vlanif10
+ description Gateway-VLAN10
+ ip address 192.168.10.1 255.255.255.0
+#
+interface Vlanif20
+ description Gateway-VLAN20
+ ip address 192.168.20.1 255.255.255.0
+#
+return
+` },
+    { id: "single-arm-routing", name: "单臂路由", file: "scenario-single-arm-routing.cfg",
+      goal: "路由器一个物理口开两个子接口，替 VLAN 10 / 20 做网关，交换机 trunk 把两个 VLAN 送上来。",
+      topo: "R1 GE0/0/0 — trunk — 交换机；子接口 .10 / .20 分别终结两个 VLAN。",
+      keys: "interface GigabitEthernet0/0/0.10\n dot1q termination vid 10\n ip address 192.168.10.1 24\n arp broadcast enable",
+      config: `#
+sysname R1
+#
+interface GigabitEthernet0/0/0.10
+ description Gateway-VLAN10
+ dot1q termination vid 10
+ ip address 192.168.10.1 255.255.255.0
+ arp broadcast enable
+#
+interface GigabitEthernet0/0/0.20
+ description Gateway-VLAN20
+ dot1q termination vid 20
+ ip address 192.168.20.1 255.255.255.0
+ arp broadcast enable
+#
+return
+` },
+    { id: "ospf-neighbor", name: "OSPF 邻居", file: "scenario-ospf-neighbor.cfg",
+      goal: "两台路由器直连建 OSPF 邻居，互联网段和 LoopBack 都宣告进区域 0。",
+      topo: "R1 GE0/0/0（10.0.12.1）直连 R2（10.0.12.2），LoopBack0 当 router-id。",
+      keys: "ospf 1 router-id 1.1.1.1\n area 0.0.0.0\n  network 10.0.12.0 0.0.0.255\n  network 1.1.1.1 0.0.0.0",
+      config: `#
+sysname R1
+#
+interface GigabitEthernet0/0/0
+ description To-R2
+ ip address 10.0.12.1 255.255.255.0
+#
+interface LoopBack0
+ description Router-ID
+ ip address 1.1.1.1 255.255.255.255
+#
+ospf 1 router-id 1.1.1.1
+ area 0.0.0.0
+  network 10.0.12.0 0.0.0.255
+  network 1.1.1.1 0.0.0.0
+#
+return
+` },
+    { id: "dhcp-relay", name: "DHCP 中继", file: "scenario-dhcp-relay.cfg",
+      goal: "VLAN 10 的终端跨网段向 192.168.100.10 的 DHCP 服务器要地址，核心交换机做中继。",
+      topo: "SW-Core Vlanif10 是终端网关，GE0/0/24 连 DHCP 服务器所在网段。",
+      keys: "dhcp enable\ninterface Vlanif10\n dhcp select relay\n dhcp relay server-ip 192.168.100.10",
+      config: `#
+sysname SW-Core
+#
+dhcp enable
+#
+vlan batch 10
+#
+interface GigabitEthernet0/0/1
+ description To-PC-VLAN10
+ port link-type access
+ port default vlan 10
+#
+interface Vlanif10
+ description Gateway-VLAN10
+ ip address 192.168.10.1 255.255.255.0
+ dhcp select relay
+ dhcp relay server-ip 192.168.100.10
+#
+interface GigabitEthernet0/0/24
+ description To-DHCP-Server-Net
+ ip address 192.168.100.1 255.255.255.0
+#
+return
+` },
+    { id: "acl-access-control", name: "ACL 访问控制", file: "scenario-acl-access-control.cfg",
+      goal: "禁止 VLAN 10 网段访问 VLAN 20 服务器网段，其他流量放行，ACL 挂在入方向。",
+      topo: "R1 GE0/0/0 接 VLAN 10、GE0/0/1 接服务器网段，ACL 3000 在 GE0/0/0 入方向过滤。",
+      keys: "acl number 3000\n rule 5 deny ip source 192.168.10.0 0.0.0.255 ...\n rule 10 permit ip\ntraffic-filter inbound acl 3000",
+      config: `#
+sysname R1
+#
+acl number 3000
+ rule 5 deny ip source 192.168.10.0 0.0.0.255 destination 192.168.20.0 0.0.0.255
+ rule 10 permit ip
+#
+interface GigabitEthernet0/0/0
+ description To-LAN-VLAN10
+ ip address 192.168.10.1 255.255.255.0
+ traffic-filter inbound acl 3000
+#
+interface GigabitEthernet0/0/1
+ description To-Server-VLAN20
+ ip address 192.168.20.1 255.255.255.0
+#
+return
+` },
+    { id: "nat-internet", name: "NAT 上网", file: "scenario-nat-internet.cfg",
+      goal: "内网 192.168.10.0/24 经 NAT 地址池转换成公网地址上网，默认路由指向运营商。",
+      topo: "R1 GE0/0/0 接内网、GE0/0/1 接外网，NAT 挂在外网口出方向。",
+      keys: "acl number 2000\n rule 5 permit source 192.168.10.0 0.0.0.255\nnat address-group 1 202.100.1.10 202.100.1.20\nnat outbound 2000 address-group 1",
+      config: `#
+sysname R1
+#
+acl number 2000
+ rule 5 permit source 192.168.10.0 0.0.0.255
+#
+nat address-group 1 202.100.1.10 202.100.1.20
+#
+interface GigabitEthernet0/0/0
+ description To-LAN
+ ip address 192.168.10.1 255.255.255.0
+#
+interface GigabitEthernet0/0/1
+ description To-Internet
+ ip address 202.100.1.1 255.255.255.0
+ nat outbound 2000 address-group 1
+#
+ip route-static 0.0.0.0 0.0.0.0 202.100.1.2
+#
+return
+` }
+  ];
+  var scenarioGrid = $("scenario-grid");
+  scenarioGrid.innerHTML = SCENARIOS.map(function (s, i) {
+    return '<article class="info-card" style="animation-delay:' +
+      Math.min(i * 60, 420) + 'ms">' +
+      '<div class="card-top"><h3>' + esc(s.name) + "</h3>" +
+      '<span class="cat-tag">参考配置</span></div>' +
+      '<p class="card-desc"><b>目标：</b>' + esc(s.goal) + "</p>" +
+      '<p class="card-desc"><b>拓扑：</b>' + esc(s.topo) + "</p>" +
+      '<p class="code-label">' + icon("file") + "关键命令</p>" +
+      '<pre class="code-snippet good">' + esc(s.keys) + "</pre>" +
+      '<div class="card-foot"><button type="button" class="btn-ghost" data-scenario="' +
+      s.id + '">' + icon("scan") + "一键载入体检</button></div></article>";
+  }).join("");
+  Array.prototype.forEach.call(
+    scenarioGrid.querySelectorAll("[data-scenario]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-scenario");
+        var s = SCENARIOS.filter(function (x) { return x.id === id; })[0];
+        if (s) loadIntoCheck(s.config, s.file);
+      });
+    });
+
+  /* ---------- troubleshoot: ping checklist ---------- */
+  var CHECKLIST = [
+    ["查物理口状态", "display interface brief",
+     "看接口 Physical 是不是 up、协议是不是 up；down 先查线、查对端口、查 shutdown。"],
+    ["查本机接口 IP", "display ip interface brief",
+     "确认网关接口 IP 和掩码写对、状态 up；Vlanif down 多半是没活跃成员口。"],
+    ["查 VLAN 建没建", "display vlan",
+     "实验用的 VLAN 都要在列表里，接口也要划对 VLAN；没建就 vlan batch 补上。"],
+    ["查 trunk 放行", "display port vlan",
+     "上联 trunk 的放行列表要包含实验 VLAN，两端都要对一遍，漏一个就断一个网段。"],
+    ["ping 网关", "ping 192.168.10.1",
+     "终端先 ping 自己的网关（换成你的网关 IP）；不通说明二层或网关配置有问题，别急着查路由。"],
+    ["查掩码对不对", "display this",
+     "在接口视图看 ip address 的掩码，终端、网关、对端三处掩码要一致，/24 写成 /25 最坑。"],
+    ["查 ARP 学没学到", "display arp",
+     "ping 完看有没有对端 MAC；没有 ARP 条目多半是二层不通或对端没回应。"],
+    ["查路由表", "display ip routing-table",
+     "去对端网段有没有路由、下一跳对不对；没有就补静态路由或查 OSPF 宣告。"],
+    ["查 ACL 拦没拦", "display acl all",
+     "看 traffic-filter 引用的 ACL 规则和命中计数，deny 写太宽会把正常流量一起拦掉。"],
+    ["查 NAT 转换", "display nat session all",
+     "上网类实验看有没有转换会话；没有就查 ACL 圈的内网、address-group 和 outbound 挂的口。"],
+    ["查邻居状态", "display ospf peer",
+     "OSPF 看邻居是不是 Full；BGP 用 display bgp peer 看是不是 Established，没起来先查直连和宣告。"],
+    ["查对端配置", "display current-configuration",
+     "把对端配置导出来，和本端一起贴到「双机对比」板块，VLAN、网关、IP 冲突一次看清。"]
+  ];
+  var checkList = $("check-list");
+  var checklistDone = CHECKLIST.map(function () { return false; });
+  function renderChecklist() {
+    var done = checklistDone.filter(Boolean).length;
+    $("checklist-progress").style.width =
+      Math.round(done / CHECKLIST.length * 100) + "%";
+    $("checklist-count").textContent =
+      "已排查 " + done + " / " + CHECKLIST.length + " 步";
+    var wrap = $("checklist-progress-text");
+    if (done === CHECKLIST.length) wrap.classList.add("complete");
+    else wrap.classList.remove("complete");
+    checkList.innerHTML = CHECKLIST.map(function (step, i) {
+      return '<button type="button" class="check-step' +
+        (checklistDone[i] ? " done" : "") + '" data-step="' + i +
+        '" aria-pressed="' + (checklistDone[i] ? "true" : "false") + '">' +
+        '<span class="box">' + icon("check") + "</span>" +
+        '<span class="step-body"><span class="step-title">' + esc(step[0]) + "</span>" +
+        '<span class="step-cmd">' + esc(step[1]) + "</span>" +
+        '<span class="step-look">' + esc(step[2]) + "</span></span>" +
+        '<span class="step-no">' + (i + 1) + "</span></button>";
+    }).join("");
+    Array.prototype.forEach.call(checkList.querySelectorAll("[data-step]"), function (el) {
+      el.addEventListener("click", function () {
+        var i = parseInt(el.getAttribute("data-step"), 10);
+        checklistDone[i] = !checklistDone[i];
+        renderChecklist();
+        if (checklistDone.every(Boolean)) {
+          showToast("清单全部排查完，还不通就去双机对比");
+        }
+      });
+    });
+  }
+  $("btn-checklist-reset").addEventListener("click", function () {
+    checklistDone = CHECKLIST.map(function () { return false; });
+    renderChecklist();
+    showToast("排查清单已重置");
+  });
+  renderChecklist();
+
+  /* ---------- troubleshoot: VRP command reference ---------- */
+  var COMMANDS = [
+    ["display current-configuration", "看当前全部配置，贴进体检就靠它"],
+    ["display this", "只看当前视图的配置"],
+    ["display saved-configuration", "看已保存（下次开机生效）的配置"],
+    ["display interface brief", "所有接口物理/协议状态一览"],
+    ["display ip interface brief", "三层接口 IP 和状态一览"],
+    ["display interface GigabitEthernet0/0/1", "单个接口的详细状态和统计"],
+    ["display vlan", "VLAN 列表和成员口"],
+    ["display port vlan", "各接口的 VLAN 归属与 trunk 放行"],
+    ["display mac-address", "MAC 地址表，查二层学没学到"],
+    ["display arp", "ARP 表，查 IP 到 MAC 的映射"],
+    ["display ip routing-table", "路由表，查去对端走哪条"],
+    ["display ip routing-table protocol ospf", "只看 OSPF 学到的路由"],
+    ["display ospf peer", "OSPF 邻居状态，要 Full"],
+    ["display ospf routing", "OSPF 路由表"],
+    ["display bgp peer", "BGP 邻居状态，要 Established"],
+    ["display bgp routing-table", "BGP 路由表"],
+    ["display acl all", "所有 ACL 规则和命中情况"],
+    ["display dhcp pool", "DHCP 地址池使用情况"],
+    ["display ip pool", "地址池分配了哪些 IP"],
+    ["display nat outbound", "NAT 出方向转换配置"],
+    ["display nat session all", "当前 NAT 转换会话"],
+    ["display stp brief", "STP 端口角色和状态一览"],
+    ["display eth-trunk 1", "链路聚合成员和状态"],
+    ["display vrrp", "VRRP 主备状态和虚拟 IP"],
+    ["display logbuffer", "系统日志，接口 up/down 都记在这里"],
+    ["display version", "设备型号和 VRP 版本"],
+    ["display device", "单板和硬件状态"],
+    ["display cpu-usage", "CPU 占用，卡顿时先看它"],
+    ["display memory-usage", "内存占用"],
+    ["ping 192.168.10.1", "测连通，换成你要测的地址"],
+    ["tracert 192.168.10.1", "逐跳看包卡在哪一站"],
+    ["system-view", "从用户视图进系统视图"],
+    ["undo shutdown", "在接口视图打开被关的接口"],
+    ["shutdown", "在接口视图关闭接口"],
+    ["return", "从任何视图直接退回用户视图"],
+    ["quit", "退回上一级视图"],
+    ["save", "保存配置，实验做完别忘了"]
+  ];
+  var cmdList = $("cmd-list"), cmdSearch = $("cmd-search"), cmdCount = $("cmd-count");
+  function renderCommands() {
+    var q = cmdSearch.value.trim().toLowerCase();
+    var list = COMMANDS.filter(function (c) {
+      return !q || (c[0] + " " + c[1]).toLowerCase().indexOf(q) >= 0;
+    });
+    cmdCount.textContent = list.length + " / " + COMMANDS.length + " 条 · 点一下复制";
+    if (!list.length) {
+      cmdList.innerHTML = '<div class="cmd-empty">没有匹配的命令。换个关键词，' +
+        "比如 ospf、路由、保存。</div>";
+      return;
+    }
+    cmdList.innerHTML = list.map(function (c) {
+      return '<button type="button" class="cmd-row" data-cmd="' + esc(c[0]) + '">' +
+        '<span class="cmd-text">' + esc(c[0]) + "</span>" +
+        '<span class="cmd-desc">' + esc(c[1]) + "</span>" +
+        '<span class="cmd-copy">' + icon("copy") + "</span></button>";
+    }).join("");
+    Array.prototype.forEach.call(cmdList.querySelectorAll("[data-cmd]"), function (el) {
+      el.addEventListener("click", function () {
+        var text = el.getAttribute("data-cmd");
+        copyText(text, function () { showToast("已复制：" + text); });
+      });
+    });
+  }
+  cmdSearch.addEventListener("input", renderCommands);
+  renderCommands();
+
+  /* position the nav capsule on the initially active board */
+  moveNavThumb(boardNav.querySelector('button[aria-pressed="true"]'));
+  window.addEventListener("load", function () {
+    moveNavThumb(boardNav.querySelector('button[aria-pressed="true"]'));
+    moveFilterThumb(ruleFilter.querySelector('button[aria-pressed="true"]'));
   });
 
   renderGutter();
