@@ -647,3 +647,76 @@ test "bgp: announced network missing from routing table warns" {
   assert_eq(warnings.length(), 1)
   assert_true(warnings[0].message.contains("宣告"))
 }
+
+///|
+test "vrrp: virtual ip in subnet with valid priority passes" {
+  let text =
+    #|vlan batch 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.2 24
+    #| vrrp vrid 1 virtual-ip 192.168.10.254
+    #| vrrp vrid 1 priority 120
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "vrrp: virtual ip outside interface subnet is an error" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.2 24
+      #| vrrp vrid 1 virtual-ip 192.168.99.254
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("同一网段"))
+}
+
+///|
+test "vrrp: virtual ip equals real ip and bad priority are errors" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.2 24
+      #| vrrp vrid 1 virtual-ip 192.168.10.2
+      #| vrrp vrid 1 priority 255
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 2)
+}
+
+///|
+test "stp: root priority must be multiple of 4096" {
+  let ok =
+    #|stp mode rstp
+    #|stp priority 4096
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(ok).length(), 0)
+  let errors = errors_of(
+    (
+      #|stp priority 1000
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("4096"))
+}
+
+///|
+test "stp: instance and port priority steps" {
+  let errors = errors_of(
+    (
+      #|stp instance 1 priority 8192
+      #|interface GigabitEthernet0/0/1
+      #| stp port priority 20
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("16"))
+}

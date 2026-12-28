@@ -110,6 +110,20 @@ pub(all) struct BgpNetwork {
 }
 
 ///|
+/// 一条 VRRP 配置（接口视图内，按 vrid 聚合）。
+#derive(Debug)
+pub(all) struct VrrpEntry {
+  iface_name : String
+  vrid : Int32
+  line : Int32
+  mut virtual_ip_text : String
+  mut virtual_ip_value : Int64
+  mut virtual_ip_line : Int32
+  mut priority : Int32
+  mut priority_line : Int32
+}
+
+///|
 /// 整段配置解析结果：建过的 VLAN + 所有接口块 + OSPF 宣告。
 #derive(Debug)
 pub(all) struct ParsedConfig {
@@ -127,6 +141,8 @@ pub(all) struct ParsedConfig {
   bgp_line : Int32
   bgp_peers : Array[BgpPeer]
   bgp_networks : Array[BgpNetwork]
+  vrrp_entries : Array[VrrpEntry]
+  stp_priorities : Array[(String, Int32, Int32)]
 }
 
 // ---------- 基础字符串工具 ----------
@@ -526,6 +542,8 @@ pub fn parse_config(text : String) -> ParsedConfig {
   let bgp_peers : Array[BgpPeer] = []
   let bgp_networks : Array[BgpNetwork] = []
   let mut in_bgp = false
+  let vrrp_entries : Array[VrrpEntry] = []
+  let stp_priorities : Array[(String, Int32, Int32)] = []
   let lines = split_lines(text)
   let mut current = -1
   let mut in_ospf = false
@@ -844,6 +862,24 @@ pub fn parse_config(text : String) -> ParsedConfig {
       in_ospf = false
       continue
     }
+    if head == "stp" && current < 0 && tokens.length() >= 3 {
+      // stp priority 4096 / stp instance 1 priority 8192 / stp root primary
+      if lower_ascii(tokens[1]) == "priority" {
+        match parse_int(tokens[2]) {
+          Some(v) => stp_priorities.push(("根桥", v, line_number))
+          None => ()
+        }
+      } else if lower_ascii(tokens[1]) == "instance" &&
+        tokens.length() >= 5 &&
+        lower_ascii(tokens[3]) == "priority" {
+        match parse_int(tokens[4]) {
+          Some(v) =>
+            stp_priorities.push(("实例 \{tokens[2]}", v, line_number))
+          None => ()
+        }
+      }
+      continue
+    }
     if head == "interface" && tokens.length() >= 2 {
       in_ospf = false
       in_bgp = false
@@ -953,6 +989,59 @@ pub fn parse_config(text : String) -> ParsedConfig {
       if !contains_str(iface.trunk_members, tokens[1]) {
         iface.trunk_members.push(tokens[1])
       }
+    } else if head == "vrrp" && tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "vrid" {
+      match parse_int(tokens[2]) {
+        Some(vrid) => {
+          let mut found = -1
+          for i in 0..<vrrp_entries.length() {
+            if vrrp_entries[i].iface_name == iface.name &&
+              vrrp_entries[i].vrid == vrid {
+              found = i
+            }
+          }
+          if found < 0 {
+            vrrp_entries.push({
+              iface_name: iface.name,
+              vrid,
+              line: line_number,
+              virtual_ip_text: "",
+              virtual_ip_value: -1,
+              virtual_ip_line: 0,
+              priority: -1,
+              priority_line: 0,
+            })
+            found = vrrp_entries.length() - 1
+          }
+          let entry = vrrp_entries[found]
+          let key = lower_ascii(tokens[3])
+          if key == "virtual-ip" && tokens.length() >= 5 {
+            entry.virtual_ip_text = tokens[4]
+            entry.virtual_ip_line = line_number
+            match parse_ipv4(tokens[4]) {
+              Some(v) => entry.virtual_ip_value = v
+              None => entry.virtual_ip_value = -1
+            }
+          } else if key == "priority" && tokens.length() >= 5 {
+            match parse_int(tokens[4]) {
+              Some(v) => {
+                entry.priority = v
+                entry.priority_line = line_number
+              }
+              None => ()
+            }
+          }
+        }
+        None => ()
+      }
+    } else if head == "stp" && tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "port" &&
+      lower_ascii(tokens[2]) == "priority" {
+      match parse_int(tokens[3]) {
+        Some(v) =>
+          stp_priorities.push(("接口 \{iface.name} 端口", v, line_number))
+        None => ()
+      }
     } else if head == "shutdown" {
       iface.shutdown = true
       iface.shutdown_line = line_number
@@ -963,7 +1052,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
       iface.shutdown_line = 0
     }
   }
-  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, }
+  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, vrrp_entries, stp_priorities, }
 }
 
 // ---------- 五类检查 ----------
@@ -1653,6 +1742,99 @@ fn check_bgp(
 }
 
 ///|
+/// 检查 l：VRRP 基础问题。
+/// - 虚拟 IP 和接口 IP 不在同一网段（终端网关指过去也通不了）
+/// - 虚拟 IP 和接口真实 IP 一模一样
+/// - 优先级超出 1-254（255 是 IP 地址拥有者专用，0 是放弃主设备）
+fn check_vrrp(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for entry in config.vrrp_entries {
+    let mut owner : InterfaceConfig? = None
+    for iface in config.interfaces {
+      if iface.name == entry.iface_name {
+        owner = Some(iface)
+      }
+    }
+    if entry.virtual_ip_text != "" && entry.virtual_ip_value < 0 {
+      diagnostics.push(
+        error_diag(
+          entry.virtual_ip_line,
+          "接口 \{entry.iface_name} 的 VRRP 虚拟 IP「\{entry.virtual_ip_text}」格式不对。",
+          "改成网段里没人用的地址，如 vrrp vrid \{entry.vrid} virtual-ip 192.168.10.254",
+        ),
+      )
+    }
+    match owner {
+      Some(iface) =>
+        if entry.virtual_ip_value >= 0 && iface.ip_value >= 0 &&
+          iface.prefix >= 0 && iface.mask_valid {
+          if entry.virtual_ip_value == iface.ip_value {
+            diagnostics.push(
+              error_diag(
+                entry.virtual_ip_line,
+                "接口 \{entry.iface_name} 的 VRRP 虚拟 IP \{entry.virtual_ip_text} 和接口真实 IP 一模一样。虚拟 IP 是给终端当网关的共享地址，要用网段里另一个没人占的地址。",
+                "把 virtual-ip 改成网段里空闲的地址，如 .254",
+              ),
+            )
+          } else {
+            let net = network_of(iface.ip_value, iface.prefix)
+            if entry.virtual_ip_value < net ||
+              entry.virtual_ip_value >= net + subnet_size(iface.prefix) {
+              diagnostics.push(
+                error_diag(
+                  entry.virtual_ip_line,
+                  "接口 \{entry.iface_name} 的 VRRP 虚拟 IP \{entry.virtual_ip_text} 和接口 IP \{iface.ip_text}/\{iface.prefix} 不在同一网段。终端把网关指向虚拟 IP 后，包根本到不了这台设备。",
+                  "把 virtual-ip 改到接口所在网段里，如网段里空闲的 .254",
+                ),
+              )
+            }
+          }
+        }
+      None => ()
+    }
+    if entry.priority >= 0 &&
+      (entry.priority < 1 || entry.priority > 254) {
+      diagnostics.push(
+        error_diag(
+          entry.priority_line,
+          "接口 \{entry.iface_name} 的 VRRP 优先级 \{entry.priority} 超出范围。优先级只能填 1-254（默认 100，越大越优先当主设备），255 是 IP 地址拥有者专用的。",
+          "改成 vrrp vrid \{entry.vrid} priority 120 这种，主设备比备设备大",
+        ),
+      )
+    }
+  }
+}
+
+///|
+/// 检查 m：STP 优先级步长。根桥优先级必须是 4096 的倍数（0-61440），
+/// 端口优先级必须是 16 的倍数（0-240），写错设备直接拒绝或不生效。
+fn check_stp(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for (where_used, value, line) in config.stp_priorities {
+    let is_port = where_used.contains("端口")
+    let step = if is_port { 16 } else { 4096 }
+    let max_value = if is_port { 240 } else { 61440 }
+    if value < 0 || value > max_value || value % step != 0 {
+      diagnostics.push(
+        error_diag(
+          line,
+          "STP \{where_used}优先级 \{value} 写得不对。\{if is_port { "端口优先级必须是 16 的倍数，范围 0-240" } else { "根桥优先级必须是 4096 的倍数，范围 0-61440，越小越优先当根桥" }}。",
+          if is_port {
+            "改成 stp port priority 32 这种 16 的倍数"
+          } else {
+            "想当根桥就敲 stp priority 4096，或直接 stp root primary"
+          },
+        ),
+      )
+    }
+  }
+}
+
+///|
 /// 对整段配置做全部检查，结果按行号排序（同行错误排在提醒前面）。
 pub fn check_config(text : String) -> Array[Diagnostic] {
   let config = parse_config(text)
@@ -1668,6 +1850,8 @@ pub fn check_config(text : String) -> Array[Diagnostic] {
   check_dhcp(config, diagnostics)
   check_eth_trunk_and_description(config, diagnostics)
   check_bgp(config, diagnostics)
+  check_vrrp(config, diagnostics)
+  check_stp(config, diagnostics)
   sort_diagnostics(diagnostics)
   diagnostics
 }
