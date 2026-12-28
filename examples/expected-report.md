@@ -41,3 +41,10 @@
 
 改完再贴回来体检一遍，全绿了再去 ping，少走弯路。
 ```
+
+## 两台交换机对比（two-switches-a.cfg / two-switches-b.cfg）
+
+单机体检两台都通过，但拓扑对比能抓到：SW-B 的 trunk 只放行了 VLAN 10，
+VLAN 20 的流量过不去；SW-B 也没有 Vlanif20 网关。
+用 `check_link_pair(a, "GigabitEthernet0/0/24", b, "GigabitEthernet0/0/24")`
+报 trunk 放行不对称错误，用 `check_topology(a, b)` 对比整机 VLAN 与网关。

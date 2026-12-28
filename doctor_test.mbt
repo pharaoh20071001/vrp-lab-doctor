@@ -773,3 +773,136 @@ test "nat: pool containing interface ip warns" {
   )
   assert_eq(warnings.length(), 1)
 }
+
+///|
+test "topology: matching switches pass" {
+  let a =
+    #|vlan batch 10 20
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #|
+  let b =
+    #|vlan batch 10 20
+    #|interface Vlanif10
+    #| ip address 192.168.10.2 24
+    #|
+  assert_eq(@vrp-lab-doctor.check_topology(a, b).length(), 0)
+  assert_true(@vrp-lab-doctor.topology_report(a, b).contains("对比通过"))
+}
+
+///|
+test "topology: vlan asymmetry and gateway subnet mismatch" {
+  let a =
+    #|vlan batch 10 20
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #|
+  let b =
+    #|vlan batch 10
+    #|interface Vlanif10
+    #| ip address 192.168.99.1 24
+    #|
+  let diags = @vrp-lab-doctor.check_topology(a, b)
+  assert_eq(diags.length(), 2)
+}
+
+///|
+test "topology: duplicate ip across devices is an error" {
+  let a =
+    #|interface GigabitEthernet0/0/0
+    #| ip address 10.0.0.1 30
+    #|
+  let b =
+    #|interface GigabitEthernet0/0/0
+    #| ip address 10.0.0.1 30
+    #|
+  let diags = @vrp-lab-doctor.check_topology(a, b)
+  assert_eq(diags.length(), 1)
+  assert_true(diags[0].severity == Error)
+}
+
+///|
+test "link pair: symmetric trunk passes" {
+  let a =
+    #|vlan batch 10 20
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10 20
+    #|
+  let b =
+    #|vlan batch 10 20
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10 20
+    #|
+  assert_eq(
+    @vrp-lab-doctor.check_link_pair(
+      a,
+      "GigabitEthernet0/0/24",
+      b,
+      "GigabitEthernet0/0/24",
+    ).length(),
+    0,
+  )
+}
+
+///|
+test "link pair: asymmetric trunk allow-pass is an error" {
+  let a =
+    #|vlan batch 10 20
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10 20
+    #|
+  let b =
+    #|vlan batch 10 20
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10
+    #|
+  let diags = @vrp-lab-doctor.check_link_pair(
+    a,
+    "GigabitEthernet0/0/24",
+    b,
+    "GigabitEthernet0/0/24",
+  )
+  assert_eq(diags.length(), 1)
+  assert_true(diags[0].message.contains("不对称"))
+}
+
+///|
+test "link pair: access/trunk mismatch and different subnets" {
+  let a =
+    #|vlan batch 10
+    #|interface GigabitEthernet0/0/1
+    #| port link-type access
+    #| port default vlan 10
+    #|interface GigabitEthernet0/0/0
+    #| ip address 10.0.0.1 30
+    #|
+  let b =
+    #|vlan batch 10
+    #|interface GigabitEthernet0/0/1
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10
+    #|interface GigabitEthernet0/0/0
+    #| ip address 10.0.0.5 30
+    #|
+  assert_eq(
+    @vrp-lab-doctor.check_link_pair(
+      a,
+      "GigabitEthernet0/0/1",
+      b,
+      "GigabitEthernet0/0/1",
+    ).length(),
+    1,
+  )
+  let diags = @vrp-lab-doctor.check_link_pair(
+    a,
+    "GigabitEthernet0/0/0",
+    b,
+    "GigabitEthernet0/0/0",
+  )
+  assert_eq(diags.length(), 1)
+  assert_true(diags[0].message.contains("同一网段"))
+}
