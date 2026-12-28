@@ -720,3 +720,56 @@ test "stp: instance and port priority steps" {
   assert_eq(errors.length(), 1)
   assert_true(errors[0].message.contains("16"))
 }
+
+///|
+test "nat: pool plus acl plus outbound on wan interface passes" {
+  let text =
+    #|acl number 2000
+    #| rule 5 permit source 192.168.10.0 0.0.0.255
+    #|#
+    #|nat address-group 1 202.1.1.10 202.1.1.20
+    #|#
+    #|interface GigabitEthernet0/0/0
+    #| ip address 202.1.1.1 24
+    #| nat outbound 2000 address-group 1
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "nat: reversed pool range is an error" {
+  let errors = errors_of(
+    (
+      #|nat address-group 1 202.1.1.20 202.1.1.10
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("写反"))
+}
+
+///|
+test "nat: outbound referencing undefined acl and group are errors" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 202.1.1.1 24
+      #| nat outbound 2000 address-group 9
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 2)
+}
+
+///|
+test "nat: pool containing interface ip warns" {
+  let warnings = warnings_of(
+    (
+      #|nat address-group 1 202.1.1.1 202.1.1.20
+      #|interface GigabitEthernet0/0/0
+      #| ip address 202.1.1.1 24
+      #|
+    ),
+  )
+  assert_eq(warnings.length(), 1)
+}

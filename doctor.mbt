@@ -124,6 +124,18 @@ pub(all) struct VrrpEntry {
 }
 
 ///|
+/// 一个 NAT 地址池（nat address-group）。
+#derive(Debug)
+pub(all) struct NatGroup {
+  id : String
+  start_text : String
+  start_value : Int64
+  end_text : String
+  end_value : Int64
+  line : Int32
+}
+
+///|
 /// 整段配置解析结果：建过的 VLAN + 所有接口块 + OSPF 宣告。
 #derive(Debug)
 pub(all) struct ParsedConfig {
@@ -143,6 +155,8 @@ pub(all) struct ParsedConfig {
   bgp_networks : Array[BgpNetwork]
   vrrp_entries : Array[VrrpEntry]
   stp_priorities : Array[(String, Int32, Int32)]
+  nat_groups : Array[NatGroup]
+  nat_outbounds : Array[(String, String, String, Int32)]
 }
 
 // ---------- 基础字符串工具 ----------
@@ -544,6 +558,8 @@ pub fn parse_config(text : String) -> ParsedConfig {
   let mut in_bgp = false
   let vrrp_entries : Array[VrrpEntry] = []
   let stp_priorities : Array[(String, Int32, Int32)] = []
+  let nat_groups : Array[NatGroup] = []
+  let nat_outbounds : Array[(String, String, String, Int32)] = []
   let lines = split_lines(text)
   let mut current = -1
   let mut in_ospf = false
@@ -880,6 +896,23 @@ pub fn parse_config(text : String) -> ParsedConfig {
       }
       continue
     }
+    if head == "nat" && current < 0 && tokens.length() >= 5 &&
+      lower_ascii(tokens[1]) == "address-group" {
+      // nat address-group 1 202.1.1.10 202.1.1.20
+      match (parse_ipv4(tokens[3]), parse_ipv4(tokens[4])) {
+        (Some(start_v), Some(end_v)) =>
+          nat_groups.push({
+            id: tokens[2],
+            start_text: tokens[3],
+            start_value: start_v,
+            end_text: tokens[4],
+            end_value: end_v,
+            line: line_number,
+          })
+        _ => ()
+      }
+      continue
+    }
     if head == "interface" && tokens.length() >= 2 {
       in_ospf = false
       in_bgp = false
@@ -1042,6 +1075,16 @@ pub fn parse_config(text : String) -> ParsedConfig {
           stp_priorities.push(("接口 \{iface.name} 端口", v, line_number))
         None => ()
       }
+    } else if head == "nat" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "outbound" {
+      // nat outbound 2000 [address-group 1]
+      let mut group_id = ""
+      for i in 0..<(tokens.length() - 1) {
+        if lower_ascii(tokens[i]) == "address-group" {
+          group_id = tokens[i + 1]
+        }
+      }
+      nat_outbounds.push((iface.name, tokens[2], group_id, line_number))
     } else if head == "shutdown" {
       iface.shutdown = true
       iface.shutdown_line = line_number
@@ -1052,7 +1095,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
       iface.shutdown_line = 0
     }
   }
-  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, vrrp_entries, stp_priorities, }
+  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, vrrp_entries, stp_priorities, nat_groups, nat_outbounds, }
 }
 
 // ---------- 五类检查 ----------
@@ -1835,6 +1878,80 @@ fn check_stp(
 }
 
 ///|
+/// 检查 n：NAT 基础问题。
+/// - 地址池起止写反（起始大于结束）
+/// - nat outbound 引用的 ACL / address-group 没定义
+/// - nat outbound 配在没 IP 的接口上
+/// - 地址池包含了本机接口 IP（转换后地址冲突）
+fn check_nat(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for group in config.nat_groups {
+    if group.start_value > group.end_value {
+      diagnostics.push(
+        error_diag(
+          group.line,
+          "NAT 地址池 \{group.id} 的起始地址 \{group.start_text} 比结束地址 \{group.end_text} 还大，起止写反了，地址池建不起来。",
+          "改成 nat address-group \{group.id} \{group.end_text} \{group.start_text}",
+        ),
+      )
+    }
+    for iface in config.interfaces {
+      if iface.ip_value >= group.start_value &&
+        iface.ip_value <= group.end_value {
+        diagnostics.push(
+          warning_diag(
+            group.line,
+            "NAT 地址池 \{group.id}（\{group.start_text}-\{group.end_text}）包含了接口 \{iface.name} 的 IP \{iface.ip_text}。转换后的地址和接口地址撞车会冲突，地址池要用没人占的公网地址。",
+            "把地址池挪到空闲地址段，避开接口 IP",
+          ),
+        )
+      }
+    }
+  }
+  for (iface_name, acl_id, group_id, line) in config.nat_outbounds {
+    if !contains_str(config.acls_defined, acl_id) {
+      diagnostics.push(
+        error_diag(
+          line,
+          "接口 \{iface_name} 的 nat outbound 引用了 ACL \{acl_id}，但整段配置里没定义这个 ACL。哪些内网地址能转换全靠 ACL 圈定，没定义 NAT 就不生效。",
+          "先敲 acl number \{acl_id} 并用 rule permit 圈定内网网段",
+        ),
+      )
+    }
+    if group_id != "" {
+      let mut found = false
+      for group in config.nat_groups {
+        if group.id == group_id {
+          found = true
+        }
+      }
+      if !found {
+        diagnostics.push(
+          error_diag(
+            line,
+            "接口 \{iface_name} 的 nat outbound 引用了地址池 \{group_id}，但整段配置里没建这个 nat address-group。",
+            "先敲 nat address-group \{group_id} 起始公网IP 结束公网IP",
+          ),
+        )
+      }
+    }
+    for iface in config.interfaces {
+      if iface.name == iface_name && iface.ip_text == "" {
+        diagnostics.push(
+          warning_diag(
+            line,
+            "接口 \{iface_name} 配了 nat outbound，但这个接口还没配 IP。NAT 要配在连外网的出口接口上，先确认接口选对了。",
+            "给 \{iface_name} 配上公网 IP，或把 nat outbound 挪到出口接口",
+          ),
+        )
+      }
+    }
+  }
+}
+
+///|
 /// 对整段配置做全部检查，结果按行号排序（同行错误排在提醒前面）。
 pub fn check_config(text : String) -> Array[Diagnostic] {
   let config = parse_config(text)
@@ -1852,6 +1969,7 @@ pub fn check_config(text : String) -> Array[Diagnostic] {
   check_bgp(config, diagnostics)
   check_vrrp(config, diagnostics)
   check_stp(config, diagnostics)
+  check_nat(config, diagnostics)
   sort_diagnostics(diagnostics)
   diagnostics
 }
