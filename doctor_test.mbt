@@ -537,3 +537,49 @@ test "dhcp: gateway outside pool and pool subnet mismatch" {
   )
   assert_eq(diags.length(), 2)
 }
+
+///|
+test "eth-trunk: two members and ip on trunk passes" {
+  let text =
+    #|interface Eth-Trunk1
+    #| description To-SW2
+    #| ip address 10.0.0.1 30
+    #|interface GigabitEthernet0/0/1
+    #| eth-trunk 1
+    #|interface GigabitEthernet0/0/2
+    #| eth-trunk 1
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "eth-trunk: single member and member ip warn" {
+  let warnings = warnings_of(
+    (
+      #|interface Eth-Trunk1
+      #| trunkport GigabitEthernet0/0/9
+      #|interface GigabitEthernet0/0/1
+      #| eth-trunk 2
+      #| ip address 10.0.0.1 30
+      #|
+    ),
+  )
+  // Eth-Trunk1 单成员 + 成员口不存在 + 成员口配 IP = 3 条提醒
+  assert_eq(warnings.length(), 3)
+}
+
+///|
+test "description: meaningless or duplicated description warns" {
+  let warnings = warnings_of(
+    (
+      #|interface GigabitEthernet0/0/1
+      #| description GigabitEthernet0/0/1
+      #|interface GigabitEthernet0/0/2
+      #| description To-SW2
+      #|interface GigabitEthernet0/0/3
+      #| description To-SW2
+      #|
+    ),
+  )
+  assert_eq(warnings.length(), 2)
+}

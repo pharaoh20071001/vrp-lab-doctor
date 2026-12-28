@@ -45,6 +45,10 @@ pub(all) struct InterfaceConfig {
   mut shutdown : Bool
   mut shutdown_line : Int32
   vlanif_id : Int32
+  mut description : String
+  mut description_line : Int32
+  mut eth_trunk_id : Int32
+  mut trunk_members : Array[String]
 }
 
 ///|
@@ -397,6 +401,10 @@ fn new_interface(name : String, line : Int32) -> InterfaceConfig {
     shutdown: false,
     shutdown_line: 0,
     vlanif_id: vlanif_id_of(name),
+    description: "",
+    description_line: 0,
+    eth_trunk_id: -1,
+    trunk_members: [],
   }
 }
 
@@ -774,6 +782,25 @@ pub fn parse_config(text : String) -> ParsedConfig {
       lower_ascii(tokens[1]) == "select" &&
       lower_ascii(tokens[2]) == "global" {
       dhcp_global_ifaces.push((iface.name, line_number))
+    } else if head == "description" && tokens.length() >= 2 {
+      let parts = StringBuilder()
+      for i in 1..<tokens.length() {
+        if i > 1 {
+          parts.write_string(" ")
+        }
+        parts.write_string(tokens[i])
+      }
+      iface.description = parts.to_string()
+      iface.description_line = line_number
+    } else if head == "eth-trunk" && tokens.length() >= 2 {
+      match parse_int(tokens[1]) {
+        Some(id) => iface.eth_trunk_id = id
+        None => ()
+      }
+    } else if head == "trunkport" && tokens.length() >= 2 {
+      if !contains_str(iface.trunk_members, tokens[1]) {
+        iface.trunk_members.push(tokens[1])
+      }
     } else if head == "shutdown" {
       iface.shutdown = true
       iface.shutdown_line = line_number
@@ -1289,6 +1316,119 @@ fn check_dhcp(
 }
 
 ///|
+/// 接口名是不是 Eth-Trunk 聚合口，返回编号，普通接口 -1。
+fn eth_trunk_id_of(name : String) -> Int32 {
+  let lower = lower_ascii(name)
+  let prefix = "eth-trunk"
+  if lower.length() <= prefix.length() {
+    return -1
+  }
+  let chars = chars_of(lower)
+  let prefix_chars = chars_of(prefix)
+  for i in 0..<prefix.length() {
+    if chars[i] != prefix_chars[i] {
+      return -1
+    }
+  }
+  let rest = StringBuilder()
+  for i in prefix.length()..<chars.length() {
+    rest.write_char(chars[i])
+  }
+  match parse_int(rest.to_string()) {
+    Some(id) => id
+    None => -1
+  }
+}
+
+///|
+/// 检查 j：Eth-Trunk 成员与接口描述规范（都只提醒，不误报）。
+/// - Eth-Trunk 只有一个成员（聚合没意义，多半漏加了成员口）
+/// - trunkport 引用的成员口在配置里不存在
+/// - 成员口自己还配了 IP（IP 应该配在 Eth-Trunk 口上）
+/// - 接口描述和接口名一模一样或太短（写了等于没写）
+/// - 两个接口描述完全相同（排错时分不清谁是谁）
+fn check_eth_trunk_and_description(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for iface in config.interfaces {
+    let trunk_id = eth_trunk_id_of(iface.name)
+    if trunk_id >= 0 {
+      let mut members = iface.trunk_members.length()
+      for other in config.interfaces {
+        if other.eth_trunk_id == trunk_id {
+          members += 1
+        }
+      }
+      if members == 1 {
+        diagnostics.push(
+          warning_diag(
+            iface.line,
+            "Eth-Trunk\{trunk_id} 只有一个成员口。链路聚合至少要两个成员才有意义，是不是漏加了成员接口？",
+            "把另一条链路的接口也加入，如进接口敲 eth-trunk \{trunk_id}",
+          ),
+        )
+      }
+      for member in iface.trunk_members {
+        let mut found = false
+        for other in config.interfaces {
+          if lower_ascii(other.name) == lower_ascii(member) {
+            found = true
+          }
+        }
+        if !found {
+          diagnostics.push(
+            warning_diag(
+              iface.line,
+              "Eth-Trunk\{trunk_id} 的成员口 \{member} 在配置里不存在，接口名是不是抄错了？",
+              "对照 display interface brief 确认成员口名字",
+            ),
+          )
+        }
+      }
+    }
+    if iface.eth_trunk_id >= 0 && iface.ip_text != "" {
+      diagnostics.push(
+        warning_diag(
+          iface.ip_line,
+          "接口 \{iface.name} 已经加入 Eth-Trunk\{iface.eth_trunk_id}，但自己还配了 IP。聚合成员口不应该单独配 IP，IP 要配在 Eth-Trunk 口上。",
+          "删掉成员口的 ip address，改配到 interface Eth-Trunk\{iface.eth_trunk_id} 上",
+        ),
+      )
+    }
+    if iface.description != "" &&
+      (lower_ascii(iface.description) == lower_ascii(iface.name) ||
+        iface.description.length() < 3) {
+      diagnostics.push(
+        warning_diag(
+          iface.description_line,
+          "接口 \{iface.name} 的描述「\{iface.description}」写了等于没写。描述最好写清对端是谁、干什么用，排错时一眼能认出来。",
+          "改成类似 description To-SW2-G0/0/24 这种写法",
+        ),
+      )
+    }
+  }
+  for i in 0..<config.interfaces.length() {
+    let a = config.interfaces[i]
+    if a.description == "" {
+      continue
+    }
+    for j in 0..<i {
+      let b = config.interfaces[j]
+      if b.description == a.description {
+        diagnostics.push(
+          warning_diag(
+            a.description_line,
+            "接口 \{a.name} 和接口 \{b.name} 的描述一模一样（「\{a.description}」），排错时分不清谁是谁。",
+            "给每个接口写不同的描述，带上对端设备和端口",
+          ),
+        )
+      }
+    }
+  }
+}
+
+///|
 /// 对整段配置做全部检查，结果按行号排序（同行错误排在提醒前面）。
 pub fn check_config(text : String) -> Array[Diagnostic] {
   let config = parse_config(text)
@@ -1302,6 +1442,7 @@ pub fn check_config(text : String) -> Array[Diagnostic] {
   check_static_routes(config, diagnostics)
   check_acl_refs(config, diagnostics)
   check_dhcp(config, diagnostics)
+  check_eth_trunk_and_description(config, diagnostics)
   sort_diagnostics(diagnostics)
   diagnostics
 }

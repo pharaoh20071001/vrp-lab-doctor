@@ -28,6 +28,8 @@
 | ACL 引用未定义 | 错误 | `traffic-filter` 引用的 ACL 没用 `acl number/name` 定义过 |
 | DHCP 无地址池/网关写错 | 错误 | `dhcp select global` 但没建 `ip pool`；`gateway-list` 网关不在地址池网段里 |
 | DHCP 服务未开/网段对不上 | 提醒 | 没敲 `dhcp enable`；地址池网段和 Vlanif 网段不一致 |
+| Eth-Trunk 成员问题 | 提醒 | 聚合口只有一个成员、成员口不存在、成员口误配 IP |
+| 接口描述不规范 | 提醒 | 描述和接口名一样/太短、两个接口描述完全相同 |
 
 ## 排错流程
 
@@ -111,7 +113,6 @@ interface Vlanif20
 
 ## 计划
 
-- **Eth-Trunk 检查**：成员口缺失、单成员聚合、成员口误配 IP
 - **多设备拓扑对照**：贴入两台设备的配置，查 trunk 两端 allow-pass 不一致、access/trunk 模式对不上、两端网关不在同一网段
 - **实验意图对照**：先填实验要求（哪个 VLAN、网关是多少），再和实际配置逐项对
 - 命令行版：从文件读配置（JSON 诊断已可通过 `report_json` 输出）
