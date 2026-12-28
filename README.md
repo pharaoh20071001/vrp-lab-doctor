@@ -1,8 +1,8 @@
 # 华为实验配置体检 vrp-lab-doctor
 
-[![MoonBit](https://img.shields.io/badge/MoonBit-0.3.0-blue)](https://www.moonbitlang.com)
+[![MoonBit](https://img.shields.io/badge/MoonBit-0.4.0-blue)](https://www.moonbitlang.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-63%20passed-brightgreen)](#测试)
+[![Tests](https://img.shields.io/badge/tests-77%20passed-brightgreen)](#测试)
 
 把 eNSP / 华为设备里的配置贴进来，逐行体检，用中文大白话报：**第几行错了、为什么错、敲哪条命令改。**
 
@@ -20,7 +20,7 @@
 
 | 能力 | 入口 | 说明 |
 | --- | --- | --- |
-| 单机配置体检 | `check_config` / `report` | 14 类检查（见下表），行号+中文说明+修复命令 |
+| 单机配置体检 | `check_config` / `report` | 17 类检查（见下表），行号+中文说明+修复命令 |
 | JSON 诊断 | `report_json` | 接编辑器、教学平台、脚本 |
 | 彩色终端报告 | `report_colored` | 错误红、提醒黄、通过绿 |
 | 退出码 | `exit_code_of` | 0 没错误 / 1 有错误，脚本与 CI 用 |
@@ -28,6 +28,7 @@
 | 互联口两端对照 | `check_link_pair` | access/trunk 模式、trunk 放行对称、PVID、直连网段、shutdown |
 | 实验意图对照 | `parse_intent` + `check_intent` / `intent_report` | 预期 VLAN/网关/网段/trunk 放行/接口划分 vs 实际配置 |
 | 命令行 | `moon run cmd/cli` | `--demo` / `--json` / `--color` / `--help` / `--version` |
+| 网页版 | `web/index.html` | 左边贴配置、右边出中文报告，点诊断跳到对应行；MoonBit 核心编译为 JS，离线双击打开即可，手机上也能看 |
 | 内置示例 | `moon run cmd/demo`、`examples/` | 正确配置、典型错误、两台交换机对比 |
 
 ## 和同类工具的区别
@@ -47,7 +48,7 @@
 ```
 配置文本 ──▶ parse_config（容错解析，保留行号，认不出的行跳过）
                 │
-                ├─▶ check_config        14 类单机检查
+                ├─▶ check_config        17 类单机检查
                 ├─▶ check_topology      两台设备整机对比
                 ├─▶ check_link_pair     互联口两端对照
                 └─▶ check_intent        实验意图对照
@@ -89,6 +90,16 @@
 | NAT 地址池写反 | 错误 | `nat address-group` 起始地址大于结束地址 |
 | NAT 引用未定义 | 错误 | `nat outbound` 引用的 ACL / address-group 没定义 |
 | NAT 地址池含接口 IP | 提醒 | 地址池包含本机接口 IP，转换后冲突 |
+| 子接口漏写 dot1q 终结 | 错误 | 子接口配了 IP 却没写 `dot1q termination vid`，带 VLAN 标签的帧进不来（单臂路由最常见坑） |
+| 子接口 vid 重复/超范围 | 错误 | 同一父接口两个子接口终结同一 vid；vid 超出 1-4094 |
+| 子接口 vid 与编号不一致 | 提醒 | 如 `.10` 终结 VLAN 20，约定俗成同号，不一致多半抄错 |
+| 子接口漏开 ARP 广播 | 提醒 | 配了 IP 和 vid 却没敲 `arp broadcast enable`，终端找不到网关 MAC |
+| SNMP 默认 community | 提醒 | `snmp-agent community read public` 一类全世界都知道的默认值（非默认口令不保存、不出现在报告里） |
+| Telnet 明文登录 | 提醒 | 开了 `telnet server enable`，密码明文传输，建议改 SSH |
+| VTY 免认证 | 错误 | `user-interface vty` 下 `authentication-mode none`，谁连上谁进设备 |
+| VTY 用 AAA 却无本地用户 | 错误 | `authentication-mode aaa` 但一个 `local-user` 都没建，自己也登不进去 |
+| MTU 超范围 | 错误 | `mtu` 超出 68-9600，多半多敲/少敲一位数，大包黑洞 |
+| MTU 异常小 / MSS 过大 | 提醒 | MTU 小于 576 大包全分片；`tcp adjust-mss` 大于 MTU-40 等于没钳 |
 
 ## 排错流程
 
@@ -99,13 +110,29 @@
 5. 两台设备互联的实验，用拓扑对比查两边对不上的地方：`check_topology` 对整机，`check_link_pair` 对互联口两端（trunk 放行不对称是最常见坑）。
 6. 有实验手册要求时，把预期写成意图文本（`vlan 10`、`gateway 10 192.168.10.1/24`、`trunk-allow 10 20`、`access 接口 vlan 10`），用 `intent_report` 逐项对照。
 
-示例配置在 `examples/`：`correct.cfg` 是配对的配置（零诊断），`typical-errors.cfg` 埋了常见坑，`expected-report.md` 是两份的预期报告。
+示例配置在 `examples/`：`correct.cfg` 是配对的配置（零诊断），`typical-errors.cfg` 埋了常见坑，`router-on-a-stick.cfg` 是单臂路由正确配置，`management-and-mtu-errors.cfg` 埋了管理面与 MTU 的坑，`expected-report.md` 是各份的预期报告。
 
 解析支持的写法：`vlan batch 10 20`、`vlan batch 10 to 20`、`vlan 10`、`interface X` 视图块、`port link-type access/trunk`、`port default vlan N`、`port trunk allow-pass vlan ...`（含 `all` 和范围）、`port trunk pvid vlan N`、`ip address A.B.C.D 255.255.255.0` / `ip address A.B.C.D 24` / `ip address A.B.C.D/24`、`shutdown` / `undo shutdown`、`interface VlanifN`。认不出的行直接跳过，不中断。
 
 拿不准的只报「提醒」，不误报正常配置。
 
 ## 用法
+
+### 网页版（零安装，推荐先试这个）
+
+直接用浏览器打开仓库里的 `web/index.html`（双击文件即可，不需要联网、不需要装任何东西）：
+
+1. 左边贴入配置，点「开始体检」（或 Ctrl / ⌘ + Enter）；
+2. 右边按行号出中文报告，点任意一条诊断会跳回左边对应的行；
+3. 没现成配置时点「填入示例」看效果；「复制文字版报告」可以把报告发给同学/老师。
+
+<!-- 截图位置：web/index.html 打开后的界面截图放这里（左侧贴配置、右侧诊断卡片） -->
+
+网页版的检查逻辑不是另写一份 JS：`cmd/web/main.mbt` 把 MoonBit 核心函数挂到浏览器全局对象，
+`moon build --target js --release cmd/web` 编译出的产物就是 `web/doctor.js`，和命令行版同一份
+`doctor.mbt` 代码。改了检查规则后重新编译并覆盖 `web/doctor.js` 即可。所有计算都在浏览器本地完成，配置不上传。
+
+### 命令行 / 作为库
 
 需要 MoonBit 工具链（`moon`）。
 
@@ -182,13 +209,12 @@ interface Vlanif20
 
 ## 测试
 
-63 个测试全部通过，覆盖每类检查的正/反例、多设备对比、意图对照、CLI 辅助函数，
+77 个测试全部通过，覆盖每类检查的正/反例、多设备对比、意图对照、CLI 辅助函数，
 以及畸形输入鲁棒性（空输入、乱码、截断命令、超大 VLAN 范围、CRLF、重复接口块、超长行）。
 
 ## 路线图
 
-- **0.4**：网页版（贴配置即查，零安装）；更多协议检查（IS-IS、MPLS 基础）
-- **0.5**：实验手册意图模板库（常见拓扑一键对照）；教师批改模式（批量配置打分表）
+- **0.5**：实验手册意图模板库（常见拓扑一键对照）；教师批改模式（批量配置打分表）；更多协议检查（IS-IS、MPLS 基础）
 - **长期**：接 eNSP 拓扑文件自动识别互联关系；mooncakes.io 发布
 
 ## AI 辅助开发说明

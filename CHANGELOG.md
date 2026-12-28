@@ -1,5 +1,14 @@
 # 更新日志
 
+## 0.4.0
+
+- 新增子接口 dot1q 检查：子接口配了 IP 却漏写 `dot1q termination vid`、同一父接口下 vid 重复、vid 超出 1-4094、vid 与子接口编号不一致提醒、漏开 `arp broadcast enable` 提醒（单臂路由实验）。
+- 新增管理面安全检查：SNMP 默认 community（public/private）、Telnet 明文登录、VTY 免认证、VTY 用 AAA 却没建任何 `local-user`。非默认 community 与用户密码只计数/不保存，不出现在报告里。
+- 新增接口 MTU/MSS 检查：MTU 超出 68-9600、MTU 小于 576 提醒、`tcp adjust-mss` 大于 MTU-40 提醒；PPPoE 1492、巨帧 9000 等正常值不报。
+- 新增网页版 `web/index.html`：左边贴配置、右边中文报告卡片，点诊断跳到对应行，填入示例/清空/复制报告，手机自适应。检查逻辑由 MoonBit 核心经 `cmd/web` 编译为 JS（`web/doctor.js`），与命令行版同一份代码，离线双击打开可用，配置不上传。
+- 示例集新增单臂路由正确配置与管理面/MTU 错误配置，预期报告同步更新；README 补网页版使用说明与新规则表。
+- 单机检查从 14 类增加到 17 类；测试从 63 个增加到 77 个，全部通过。
+
 ## 0.3.0
 
 - 新增 BGP 基础检查：peer 缺 `as-number`、eBGP 邻居不在直连网段且未配多跳、`network` 宣告网段无路由对应。
