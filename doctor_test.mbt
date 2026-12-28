@@ -1201,3 +1201,73 @@ test "check o: vid out of range is an error" {
   assert_eq(errors.length(), 1)
   assert_true(errors[0].message.contains("超出 VLAN 范围"))
 }
+
+///|
+test "check p: snmp default community and telnet warn" {
+  let warnings = warnings_of(
+    (
+      #|snmp-agent community read public
+      #|snmp-agent community write private
+      #|telnet server enable
+      #|
+    ),
+  )
+  assert_eq(warnings.length(), 3)
+  assert_true(warnings[0].message.contains("SNMP"))
+  assert_true(warnings[2].fix.contains("stelnet server enable"))
+}
+
+///|
+test "check p: custom community and undo telnet pass" {
+  let text =
+    #|snmp-agent community read not-the-default
+    #|telnet server enable
+    #|undo telnet server enable
+    #|stelnet server enable
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "check p: vty authentication-mode none is an error" {
+  let errors = errors_of(
+    (
+      #|user-interface vty 0 4
+      #| authentication-mode none
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 2)
+  assert_true(errors[0].fix.contains("authentication-mode aaa"))
+}
+
+///|
+test "check p: vty aaa without any local-user locks you out" {
+  let errors = errors_of(
+    (
+      #|user-interface vty 0 4
+      #| authentication-mode aaa
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("local-user"))
+}
+
+///|
+test "check p: vty aaa with local-user passes, console none not reported" {
+  let text =
+    #|aaa
+    #| local-user labadmin privilege level 15
+    #| local-user labadmin service-type ssh
+    #|#
+    #|user-interface con 0
+    #| authentication-mode none
+    #|#
+    #|user-interface vty 0 4
+    #| authentication-mode aaa
+    #| protocol inbound ssh
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}

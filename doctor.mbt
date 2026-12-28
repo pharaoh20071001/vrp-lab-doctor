@@ -160,6 +160,10 @@ pub(all) struct ParsedConfig {
   stp_priorities : Array[(String, Int32, Int32)]
   nat_groups : Array[NatGroup]
   nat_outbounds : Array[(String, String, String, Int32)]
+  snmp_default_communities : Array[(String, Int32)]
+  telnet_line : Int32
+  vty_auth_modes : Array[(String, Int32)]
+  local_user_count : Int32
 }
 
 // ---------- 基础字符串工具 ----------
@@ -566,6 +570,11 @@ pub fn parse_config(text : String) -> ParsedConfig {
   let stp_priorities : Array[(String, Int32, Int32)] = []
   let nat_groups : Array[NatGroup] = []
   let nat_outbounds : Array[(String, String, String, Int32)] = []
+  let snmp_default_communities : Array[(String, Int32)] = []
+  let mut telnet_line = 0
+  let vty_auth_modes : Array[(String, Int32)] = []
+  let mut local_user_count = 0
+  let mut in_vty = false
   let lines = split_lines(text)
   let mut current = -1
   let mut in_ospf = false
@@ -584,7 +593,8 @@ pub fn parse_config(text : String) -> ParsedConfig {
       (raw_chars[0] == ' ' || raw_chars[0] == '\t')
     if !indented &&
       (head == "bgp" || head == "ospf" || head == "vlan" || head == "acl" ||
-        head == "stp" || head == "sysname") {
+        head == "stp" || head == "sysname" || head == "aaa" ||
+        head == "user-interface") {
       current = -1
       current_pool = -1
       if head != "bgp" {
@@ -597,6 +607,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
     }
     if head == "#" || head == "return" || head == "quit" {
       current = -1
+      in_vty = false
       in_ospf = false
       current_area = ""
       current_pool = -1
@@ -919,7 +930,55 @@ pub fn parse_config(text : String) -> ParsedConfig {
       }
       continue
     }
+    if !indented && head == "snmp-agent" {
+      // snmp-agent community read public：只记是不是默认 community，
+      // 非默认的 community 值是口令，不保存、不出现在报告里。
+      for i in 0..<(tokens.length() - 2) {
+        if lower_ascii(tokens[i]) == "community" {
+          let kind = lower_ascii(tokens[i + 1])
+          let value = lower_ascii(tokens[i + 2])
+          if (kind == "read" || kind == "write") &&
+            (value == "public" || value == "private") {
+            snmp_default_communities.push((kind, line_number))
+          }
+        }
+      }
+      current = -1
+      in_vty = false
+      continue
+    }
+    if !indented && head == "telnet" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "server" &&
+      lower_ascii(tokens[2]) == "enable" {
+      telnet_line = line_number
+      current = -1
+      in_vty = false
+      continue
+    }
+    if !indented && head == "undo" && tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "telnet" &&
+      lower_ascii(tokens[2]) == "server" &&
+      lower_ascii(tokens[3]) == "enable" {
+      telnet_line = 0
+      continue
+    }
+    if !indented && head == "user-interface" && tokens.length() >= 2 {
+      // 只盯 VTY（远程登录），console 口免认证是常见实验写法，不报。
+      in_vty = lower_ascii(tokens[1]) == "vty"
+      current = -1
+      continue
+    }
+    if in_vty && head == "authentication-mode" && tokens.length() >= 2 {
+      vty_auth_modes.push((lower_ascii(tokens[1]), line_number))
+      continue
+    }
+    if head == "local-user" && tokens.length() >= 2 {
+      // 只数个数：用户名和密码都不保存、不出现在报告里。
+      local_user_count += 1
+      continue
+    }
     if head == "interface" && tokens.length() >= 2 {
+      in_vty = false
       in_ospf = false
       in_bgp = false
       let name = tokens[1]
@@ -1116,7 +1175,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
       iface.shutdown_line = 0
     }
   }
-  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, vrrp_entries, stp_priorities, nat_groups, nat_outbounds, }
+  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, vrrp_entries, stp_priorities, nat_groups, nat_outbounds, snmp_default_communities, telnet_line, vty_auth_modes, local_user_count, }
 }
 
 // ---------- 五类检查 ----------
@@ -2073,6 +2132,57 @@ fn check_subinterfaces(
 }
 
 ///|
+/// 检查 p：管理面安全（远程登录与网管口令）。
+/// - SNMP 用默认 community（public/private），谁都能读/改设备
+/// - 开了 Telnet 明文登录，密码在网线上裸奔
+/// - VTY 免认证（authentication-mode none），谁连上谁进设备
+/// - VTY 用 AAA 认证却一个 local-user 都没建，自己也登不进去
+/// 没配管理面的配置不报——实验课只查连通性时不添乱。
+fn check_management_security(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for (kind, line) in config.snmp_default_communities {
+    let kind_text = if kind == "write" { "读写" } else { "只读" }
+    diagnostics.push(
+      warning_diag(
+        line,
+        "SNMP 的\{kind_text} community 用的是全世界都知道的默认值。网管实验里图省事可以理解，但只要设备连上真实网络，任何人都能用这个默认值读配置甚至改配置。",
+        "改成自己定的 community：snmp-agent community \{kind} 你自己定的口令",
+      ),
+    )
+  }
+  if config.telnet_line > 0 {
+    diagnostics.push(
+      warning_diag(
+        config.telnet_line,
+        "开了 Telnet 远程登录（telnet server enable）。Telnet 是明文协议，登录密码在网线上裸奔，抓包就能看到；实验要求用 Telnet 的话做完记得关。",
+        "改用加密的 SSH：stelnet server enable，并 undo telnet server enable",
+      ),
+    )
+  }
+  for (mode, line) in config.vty_auth_modes {
+    if mode == "none" {
+      diagnostics.push(
+        error_diag(
+          line,
+          "VTY 远程登录设成了免认证（authentication-mode none）。只要网络通，任何人 telnet/ssh 过来不用密码就能进设备，这一步实验里最容易被老师抓。",
+          "改成 authentication-mode aaa 并在 aaa 视图建 local-user，或至少 authentication-mode password",
+        ),
+      )
+    } else if mode == "aaa" && config.local_user_count == 0 {
+      diagnostics.push(
+        error_diag(
+          line,
+          "VTY 远程登录用 AAA 认证，但整段配置里一个 local-user 都没建。认证时没有账号可比对，结果是连你自己都登不进去，只能跑去接 console 线。",
+          "进 aaa 视图敲 local-user 你的用户名 password cipher 你的密码，再敲 local-user 你的用户名 service-type telnet ssh",
+        ),
+      )
+    }
+  }
+}
+
+///|
 /// 对整段配置做全部检查，结果按行号排序（同行错误排在提醒前面）。
 pub fn check_config(text : String) -> Array[Diagnostic] {
   let config = parse_config(text)
@@ -2092,6 +2202,7 @@ pub fn check_config(text : String) -> Array[Diagnostic] {
   check_stp(config, diagnostics)
   check_nat(config, diagnostics)
   check_subinterfaces(config, diagnostics)
+  check_management_security(config, diagnostics)
   sort_diagnostics(diagnostics)
   diagnostics
 }
