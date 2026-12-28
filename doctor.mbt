@@ -1,0 +1,952 @@
+///|
+/// 华为实验配置体检 (vrp-lab-doctor)
+///
+/// 把 eNSP / 华为设备里 `display current-configuration` 的配置文本贴进来，
+/// 逐行体检，用中文大白话报：第几行错了、为什么错、敲哪条命令改。
+/// 纯 MoonBit 实现，无第三方依赖，配置不出本机。
+
+///|
+/// 诊断级别：错误 = 这样配大概率 ping 不通；提醒 = 不一定错，但值得回头看一眼。
+#derive(Eq, Debug)
+pub(all) enum Severity {
+  Error
+  Warning
+}
+
+///|
+/// 一条诊断：行号 + 级别 + 中文说明 + 修复命令建议。
+#derive(Eq, Debug)
+pub(all) struct Diagnostic {
+  line : Int32
+  severity : Severity
+  message : String
+  fix : String
+}
+
+///|
+/// 一个接口视图块里解析出来的配置。没配的项用空字符串 / -1 表示。
+#derive(Debug)
+pub(all) struct InterfaceConfig {
+  name : String
+  line : Int32
+  mut link_type : String
+  mut default_vlan : Int32
+  mut default_vlan_line : Int32
+  mut pvid_vlan : Int32
+  mut pvid_line : Int32
+  mut allow_pass : Array[Int32]
+  mut allow_pass_line : Int32
+  mut allow_all : Bool
+  mut ip_text : String
+  mut ip_value : Int64
+  mut prefix : Int32
+  mut mask_valid : Bool
+  mut ip_line : Int32
+  mut shutdown : Bool
+  mut shutdown_line : Int32
+  vlanif_id : Int32
+}
+
+///|
+/// 整段配置解析结果：建过的 VLAN + 所有接口块。
+#derive(Debug)
+pub(all) struct ParsedConfig {
+  vlans : Array[Int32]
+  interfaces : Array[InterfaceConfig]
+}
+
+// ---------- 基础字符串工具 ----------
+
+///|
+fn chars_of(text : String) -> Array[Char] {
+  let chars : Array[Char] = []
+  for c in text {
+    chars.push(c)
+  }
+  chars
+}
+
+///|
+fn trim(text : String) -> String {
+  let chars = chars_of(text)
+  let mut start = 0
+  let mut finish = chars.length()
+  while start < finish &&
+        (chars[start] == ' ' || chars[start] == '\t' || chars[start] == '\r') {
+    start += 1
+  }
+  while finish > start &&
+        (
+          chars[finish - 1] == ' ' ||
+          chars[finish - 1] == '\t' ||
+          chars[finish - 1] == '\r'
+        ) {
+    finish -= 1
+  }
+  let out = StringBuilder()
+  for i in start..<finish {
+    out.write_char(chars[i])
+  }
+  out.to_string()
+}
+
+///|
+/// ASCII 转小写，命令匹配用（接口名本身保留原样展示）。
+fn lower_ascii(text : String) -> String {
+  let upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  let lower = "abcdefghijklmnopqrstuvwxyz"
+  let out = StringBuilder()
+  for c in text {
+    let mut replaced = c
+    let mut i = 0
+    for u in upper {
+      if c == u {
+        replaced = chars_of(lower)[i]
+      }
+      i += 1
+    }
+    out.write_char(replaced)
+  }
+  out.to_string()
+}
+
+///|
+fn split_lines(text : String) -> Array[String] {
+  let lines : Array[String] = []
+  let mut current = StringBuilder()
+  for c in text {
+    if c == '\n' {
+      lines.push(current.to_string())
+      current = StringBuilder()
+    } else {
+      current.write_char(c)
+    }
+  }
+  lines.push(current.to_string())
+  lines
+}
+
+///|
+/// 按空白切词。
+fn split_tokens(line : String) -> Array[String] {
+  let tokens : Array[String] = []
+  let mut current = StringBuilder()
+  let mut in_token = false
+  for c in line {
+    if c == ' ' || c == '\t' || c == '\r' {
+      if in_token {
+        tokens.push(current.to_string())
+        current = StringBuilder()
+        in_token = false
+      }
+    } else {
+      current.write_char(c)
+      in_token = true
+    }
+  }
+  if in_token {
+    tokens.push(current.to_string())
+  }
+  tokens
+}
+
+///|
+fn digit_value(c : Char) -> Int32? {
+  match c {
+    '0' => Some(0)
+    '1' => Some(1)
+    '2' => Some(2)
+    '3' => Some(3)
+    '4' => Some(4)
+    '5' => Some(5)
+    '6' => Some(6)
+    '7' => Some(7)
+    '8' => Some(8)
+    '9' => Some(9)
+    _ => None
+  }
+}
+
+///|
+fn parse_int(text : String) -> Int32? {
+  let mut value = 0
+  let mut seen_digit = false
+  for c in trim(text) {
+    match digit_value(c) {
+      Some(digit) => {
+        value = value * 10 + digit
+        seen_digit = true
+      }
+      None => return None
+    }
+  }
+  if seen_digit {
+    Some(value)
+  } else {
+    None
+  }
+}
+
+///|
+fn contains_int(values : Array[Int32], target : Int32) -> Bool {
+  for value in values {
+    if value == target {
+      return true
+    }
+  }
+  false
+}
+
+///|
+/// 解析 VLAN 列表：`10 20`、`10 to 20` 都认，`all` 返回空数组并由调用方处理。
+fn parse_vlan_list(tokens : Array[String], start : Int32) -> Array[Int32] {
+  let result : Array[Int32] = []
+  let mut i = start
+  while i < tokens.length() {
+    let token = lower_ascii(tokens[i])
+    if token == "to" && i + 1 < tokens.length() && result.length() > 0 {
+      match parse_int(tokens[i + 1]) {
+        Some(end_vlan) => {
+          let begin_vlan = result[result.length() - 1]
+          let mut v = begin_vlan + 1
+          while v <= end_vlan && v <= 4094 {
+            if !contains_int(result, v) {
+              result.push(v)
+            }
+            v += 1
+          }
+          i += 2
+        }
+        None => i += 1
+      }
+    } else {
+      match parse_int(tokens[i]) {
+        Some(vlan) =>
+          if vlan >= 1 && vlan <= 4094 && !contains_int(result, vlan) {
+            result.push(vlan)
+          }
+        None => ()
+      }
+      i += 1
+    }
+  }
+  result
+}
+
+// ---------- IP / 掩码 ----------
+
+///|
+/// 解析点分十进制 IP，返回 32 位数值；格式不对返回 None。
+fn parse_ipv4(text : String) -> Int64? {
+  let parts : Array[String] = []
+  let mut current = StringBuilder()
+  for c in text {
+    if c == '.' {
+      parts.push(current.to_string())
+      current = StringBuilder()
+    } else {
+      current.write_char(c)
+    }
+  }
+  parts.push(current.to_string())
+  if parts.length() != 4 {
+    return None
+  }
+  let mut value : Int64 = 0
+  for part in parts {
+    match parse_int(part) {
+      Some(octet) =>
+        if octet < 0 || octet > 255 {
+          return None
+        } else {
+          value = value * 256 + octet.to_int64()
+        }
+      None => return None
+    }
+  }
+  Some(value)
+}
+
+///|
+/// 点分掩码转前缀长度，掩码不连续（如 255.0.255.0）返回 None。
+fn mask_to_prefix(mask_text : String) -> Int32? {
+  match parse_ipv4(mask_text) {
+    None => None
+    Some(mask) => {
+      let mut prefix = 0
+      let mut seen_zero = false
+      let mut bit = 31
+      while bit >= 0 {
+        let is_one = ((mask >> bit.to_int()) & 1L) == 1L
+        if is_one {
+          if seen_zero {
+            return None
+          }
+          prefix += 1
+        } else {
+          seen_zero = true
+        }
+        bit -= 1
+      }
+      Some(prefix)
+    }
+  }
+}
+
+///|
+/// 网段大小（地址个数），prefix 为 0..32。
+fn subnet_size(prefix : Int32) -> Int64 {
+  1L << (32 - prefix).to_int()
+}
+
+///|
+fn network_of(ip : Int64, prefix : Int32) -> Int64 {
+  let size = subnet_size(prefix)
+  ip - ip % size
+}
+
+// ---------- 配置解析 ----------
+
+///|
+/// `Vlanif10` / `vlanif10` 取出 10，普通接口返回 -1。
+fn vlanif_id_of(name : String) -> Int32 {
+  let lower = lower_ascii(name)
+  let prefix = "vlanif"
+  if lower.length() <= prefix.length() {
+    return -1
+  }
+  let chars = chars_of(lower)
+  let prefix_chars = chars_of(prefix)
+  for i in 0..<prefix.length() {
+    if chars[i] != prefix_chars[i] {
+      return -1
+    }
+  }
+  let rest = StringBuilder()
+  for i in prefix.length()..<chars.length() {
+    rest.write_char(chars[i])
+  }
+  match parse_int(rest.to_string()) {
+    Some(id) => id
+    None => -1
+  }
+}
+
+///|
+fn new_interface(name : String, line : Int32) -> InterfaceConfig {
+  {
+    name,
+    line,
+    link_type: "",
+    default_vlan: -1,
+    default_vlan_line: 0,
+    pvid_vlan: -1,
+    pvid_line: 0,
+    allow_pass: [],
+    allow_pass_line: 0,
+    allow_all: false,
+    ip_text: "",
+    ip_value: -1,
+    prefix: -1,
+    mask_valid: true,
+    ip_line: 0,
+    shutdown: false,
+    shutdown_line: 0,
+    vlanif_id: vlanif_id_of(name),
+  }
+}
+
+///|
+/// 解析 `ip address` 一行，支持三种写法：
+/// `ip address 192.168.10.1 255.255.255.0`、`ip address 192.168.10.1 24`、
+/// `ip address 192.168.10.1/24`。
+fn parse_ip_address(
+  iface : InterfaceConfig,
+  tokens : Array[String],
+  line_number : Int32,
+) -> Unit {
+  if tokens.length() < 3 {
+    return
+  }
+  let mut ip_text = tokens[2]
+  let mut prefix = -1
+  let mut mask_valid = true
+  // 192.168.10.1/24 写法
+  let slash_parts : Array[String] = []
+  let mut current = StringBuilder()
+  for c in tokens[2] {
+    if c == '/' {
+      slash_parts.push(current.to_string())
+      current = StringBuilder()
+    } else {
+      current.write_char(c)
+    }
+  }
+  slash_parts.push(current.to_string())
+  if slash_parts.length() == 2 {
+    ip_text = slash_parts[0]
+    match parse_int(slash_parts[1]) {
+      Some(p) => if p >= 0 && p <= 32 { prefix = p } else { mask_valid = false }
+      None => mask_valid = false
+    }
+  } else if tokens.length() >= 4 {
+    let mask_token = tokens[3]
+    if mask_token.contains(".") {
+      match mask_to_prefix(mask_token) {
+        Some(p) => prefix = p
+        None => mask_valid = false
+      }
+    } else {
+      match parse_int(mask_token) {
+        Some(p) =>
+          if p >= 0 && p <= 32 {
+            prefix = p
+          } else {
+            mask_valid = false
+          }
+        None => mask_valid = false
+      }
+    }
+  } else {
+    mask_valid = false
+  }
+  match parse_ipv4(ip_text) {
+    Some(value) => {
+      iface.ip_text = ip_text
+      iface.ip_value = value
+      iface.prefix = prefix
+      iface.mask_valid = mask_valid
+      iface.ip_line = line_number
+    }
+    None => {
+      // IP 本身写错也记下来，检查时报出来
+      iface.ip_text = ip_text
+      iface.ip_value = -1
+      iface.prefix = prefix
+      iface.mask_valid = false
+      iface.ip_line = line_number
+    }
+  }
+}
+
+///|
+/// 解析整段 VRP 配置文本。认不出的行直接跳过，不报错、不中断。
+pub fn parse_config(text : String) -> ParsedConfig {
+  let vlans : Array[Int32] = []
+  let interfaces : Array[InterfaceConfig] = []
+  let lines = split_lines(text)
+  let mut current = -1
+  for index in 0..<lines.length() {
+    let line_number = index + 1
+    let tokens = split_tokens(lines[index])
+    if tokens.length() == 0 {
+      continue
+    }
+    let head = lower_ascii(tokens[0])
+    if head == "#" || head == "return" || head == "quit" {
+      current = -1
+      continue
+    }
+    if head == "vlan" && tokens.length() >= 2 {
+      if lower_ascii(tokens[1]) == "batch" {
+        for vlan in parse_vlan_list(tokens, 2) {
+          if !contains_int(vlans, vlan) {
+            vlans.push(vlan)
+          }
+        }
+      } else {
+        match parse_int(tokens[1]) {
+          Some(vlan) =>
+            if vlan >= 1 && vlan <= 4094 && !contains_int(vlans, vlan) {
+              vlans.push(vlan)
+            }
+          None => ()
+        }
+      }
+      current = -1
+      continue
+    }
+    if head == "interface" && tokens.length() >= 2 {
+      let name = tokens[1]
+      let mut found = -1
+      for i in 0..<interfaces.length() {
+        if lower_ascii(interfaces[i].name) == lower_ascii(name) {
+          found = i
+        }
+      }
+      if found >= 0 {
+        current = found
+      } else {
+        interfaces.push(new_interface(name, line_number))
+        current = interfaces.length() - 1
+      }
+      continue
+    }
+    if current < 0 {
+      continue
+    }
+    let iface = interfaces[current]
+    if head == "port" && tokens.length() >= 3 {
+      let second = lower_ascii(tokens[1])
+      if second == "link-type" {
+        iface.link_type = lower_ascii(tokens[2])
+      } else if second == "default" &&
+        lower_ascii(tokens[2]) == "vlan" &&
+        tokens.length() >= 4 {
+        match parse_int(tokens[3]) {
+          Some(vlan) => {
+            iface.default_vlan = vlan
+            iface.default_vlan_line = line_number
+          }
+          None => ()
+        }
+      } else if second == "trunk" && tokens.length() >= 4 {
+        let third = lower_ascii(tokens[2])
+        if third == "allow-pass" && lower_ascii(tokens[3]) == "vlan" {
+          if tokens.length() >= 5 && lower_ascii(tokens[4]) == "all" {
+            iface.allow_all = true
+          } else {
+            for vlan in parse_vlan_list(tokens, 4) {
+              if !contains_int(iface.allow_pass, vlan) {
+                iface.allow_pass.push(vlan)
+              }
+            }
+          }
+          iface.allow_pass_line = line_number
+        } else if third == "pvid" &&
+          lower_ascii(tokens[3]) == "vlan" &&
+          tokens.length() >= 5 {
+          match parse_int(tokens[4]) {
+            Some(vlan) => {
+              iface.pvid_vlan = vlan
+              iface.pvid_line = line_number
+            }
+            None => ()
+          }
+        }
+      }
+    } else if head == "ip" &&
+      tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "address" {
+      parse_ip_address(iface, tokens, line_number)
+    } else if head == "shutdown" {
+      iface.shutdown = true
+      iface.shutdown_line = line_number
+    } else if head == "undo" &&
+      tokens.length() >= 2 &&
+      lower_ascii(tokens[1]) == "shutdown" {
+      iface.shutdown = false
+      iface.shutdown_line = 0
+    }
+  }
+  { vlans, interfaces, }
+}
+
+// ---------- 五类检查 ----------
+
+///|
+fn error_diag(line : Int32, message : String, fix : String) -> Diagnostic {
+  { line, severity: Error, message, fix, }
+}
+
+///|
+fn warning_diag(line : Int32, message : String, fix : String) -> Diagnostic {
+  { line, severity: Warning, message, fix, }
+}
+
+///|
+/// 检查 a：VLAN 未建先用。VLAN 1 是设备默认就有的，不报。
+fn check_uncreated_vlans(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  let reported : Array[String] = []
+  for iface in config.interfaces {
+    let refs : Array[(Int32, Int32, String)] = []
+    if iface.default_vlan > 0 {
+      refs.push(
+        (
+          iface.default_vlan,
+          iface.default_vlan_line,
+          "接口 \{iface.name} 的 port default vlan",
+        ),
+      )
+    }
+    if iface.pvid_vlan > 0 {
+      refs.push(
+        (
+          iface.pvid_vlan,
+          iface.pvid_line,
+          "接口 \{iface.name} 的 port trunk pvid vlan",
+        ),
+      )
+    }
+    for vlan in iface.allow_pass {
+      refs.push(
+        (
+          vlan,
+          iface.allow_pass_line,
+          "接口 \{iface.name} 的 port trunk allow-pass vlan",
+        ),
+      )
+    }
+    if iface.vlanif_id > 0 {
+      refs.push((iface.vlanif_id, iface.line, "三层接口 \{iface.name}"))
+    }
+    for (vlan, line, where_used) in refs {
+      if vlan == 1 || contains_int(config.vlans, vlan) {
+        continue
+      }
+      let key = "\{line}:\{vlan}"
+      if contains_str(reported, key) {
+        continue
+      }
+      reported.push(key)
+      diagnostics.push(
+        error_diag(
+          line,
+          "\{where_used} 用了 VLAN \{vlan}，但整段配置里没建这个 VLAN。VLAN 没建，接口划进去也不生效，ping 不通很可能就卡在这。",
+          "system-view 后敲 vlan batch \{vlan}，再回来配接口",
+        ),
+      )
+    }
+  }
+}
+
+///|
+fn contains_str(values : Array[String], target : String) -> Bool {
+  for value in values {
+    if value == target {
+      return true
+    }
+  }
+  false
+}
+
+///|
+/// 检查 b：配了 IP 或 VLAN 的接口还处于 shutdown。
+fn check_shutdown(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for iface in config.interfaces {
+    if !iface.shutdown {
+      continue
+    }
+    let configured = iface.ip_text != "" ||
+      iface.default_vlan > 0 ||
+      iface.allow_pass.length() > 0 ||
+      iface.vlanif_id > 0
+    if configured {
+      let line = if iface.shutdown_line > 0 {
+        iface.shutdown_line
+      } else {
+        iface.line
+      }
+      diagnostics.push(
+        error_diag(
+          line,
+          "接口 \{iface.name} 已经配了 IP/VLAN，但还处于 shutdown（关闭）状态。接口关着，配置再对也通不了。",
+          "进 interface \{iface.name} 敲 undo shutdown",
+        ),
+      )
+    }
+  }
+}
+
+///|
+/// 检查 c：两个接口配了同一个 IP。
+fn check_duplicate_ip(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  let ifaces = config.interfaces
+  for i in 0..<ifaces.length() {
+    if ifaces[i].ip_value < 0 {
+      continue
+    }
+    for j in 0..<i {
+      if ifaces[j].ip_value == ifaces[i].ip_value {
+        diagnostics.push(
+          error_diag(
+            ifaces[i].ip_line,
+            "接口 \{ifaces[i].name} 的 IP \{ifaces[i].ip_text} 和接口 \{ifaces[j].name}（第 \{ifaces[j].ip_line} 行）一模一样。同一台设备两个接口不能用同一个 IP，设备会冲突、路由会乱。",
+            "把其中一个改成网段里没人用的地址，例如把 \{ifaces[i].name} 的 IP 改掉",
+          ),
+        )
+      }
+    }
+  }
+}
+
+///|
+/// 检查 d：网关/网段问题。
+/// - IP 本身或掩码写错
+/// - IP 是网络地址或广播地址（/31、/32 特殊用途不报）
+/// - 同一设备两个三层接口网段重叠
+fn check_subnets(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  let ifaces = config.interfaces
+  for iface in ifaces {
+    if iface.ip_line == 0 {
+      continue
+    }
+    if iface.ip_value < 0 {
+      diagnostics.push(
+        error_diag(
+          iface.ip_line,
+          "接口 \{iface.name} 的 IP「\{iface.ip_text}」格式不对，IP 应该是四段 0-255 的数字。",
+          "改成类似 ip address 192.168.10.1 255.255.255.0",
+        ),
+      )
+      continue
+    }
+    if !iface.mask_valid || iface.prefix < 0 {
+      diagnostics.push(
+        error_diag(
+          iface.ip_line,
+          "接口 \{iface.name} 的掩码写得不对。掩码要么写点分形式（如 255.255.255.0），要么写前缀长度（如 24），而且 1 必须是连着的。",
+          "改成 ip address \{iface.ip_text} 255.255.255.0 这种写法",
+        ),
+      )
+      continue
+    }
+    if iface.prefix <= 30 {
+      let network = network_of(iface.ip_value, iface.prefix)
+      let broadcast = network + subnet_size(iface.prefix) - 1
+      if iface.ip_value == network {
+        diagnostics.push(
+          error_diag(
+            iface.ip_line,
+            "接口 \{iface.name} 的 IP \{iface.ip_text}/\{iface.prefix} 是这个网段的网络地址，网络地址不能配给接口用。",
+            "把最后一位改成 1 这类可用地址，如 ip address \{suggest_host_ip(iface)} \{iface.prefix}",
+          ),
+        )
+      } else if iface.ip_value == broadcast {
+        diagnostics.push(
+          error_diag(
+            iface.ip_line,
+            "接口 \{iface.name} 的 IP \{iface.ip_text}/\{iface.prefix} 是这个网段的广播地址，广播地址不能配给接口用。",
+            "把最后一位改成 254 这类可用地址，如 ip address \{suggest_host_ip(iface)} \{iface.prefix}",
+          ),
+        )
+      }
+    }
+  }
+  for i in 0..<ifaces.length() {
+    let a = ifaces[i]
+    if a.ip_value < 0 || a.prefix < 0 || !a.mask_valid {
+      continue
+    }
+    for j in 0..<i {
+      let b = ifaces[j]
+      if b.ip_value < 0 || b.prefix < 0 || !b.mask_valid {
+        continue
+      }
+      if a.ip_value == b.ip_value {
+        continue // 重复 IP 已经在检查 c 报过，不重复报
+      }
+      let a_net = network_of(a.ip_value, a.prefix)
+      let a_bcast = a_net + subnet_size(a.prefix) - 1
+      let b_net = network_of(b.ip_value, b.prefix)
+      let b_bcast = b_net + subnet_size(b.prefix) - 1
+      if a_net <= b_bcast && b_net <= a_bcast {
+        diagnostics.push(
+          error_diag(
+            a.ip_line,
+            "接口 \{a.name}（\{a.ip_text}/\{a.prefix}）和接口 \{b.name}（\{b.ip_text}/\{b.prefix}，第 \{b.ip_line} 行）的网段重叠了。同一台设备两个三层接口不能落在同一个网段，设备不知道包该往哪个口发，Vlanif 网关最容易栽在这。",
+            "把两个接口划到不同网段，如一个用 192.168.10.1/24、另一个用 192.168.20.1/24",
+          ),
+        )
+      }
+    }
+  }
+}
+
+///|
+/// 给网络/广播地址错误建议一个可用 IP（网段里第一个可用地址）。
+fn suggest_host_ip(iface : InterfaceConfig) -> String {
+  let network = network_of(iface.ip_value, iface.prefix) + 1
+  let a = network / 16777216
+  let b = network % 16777216 / 65536
+  let c = network % 65536 / 256
+  let d = network % 256
+  "\{a}.\{b}.\{c}.\{d}"
+}
+
+///|
+/// 检查 e：trunk 口 allow-pass 没放行。
+/// 单设备内看不到对端，所以只抓最明显的情况：trunk 口一条 allow-pass 都没有，
+/// 或只放行了默认 VLAN 1——这种 trunk 跟没配一样，实验里其他 VLAN 全过不去。
+fn check_trunk_allow_pass(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  // 本机 access 口实际在用的 VLAN，给修复建议用
+  let used_vlans : Array[Int32] = []
+  for iface in config.interfaces {
+    if iface.default_vlan > 1 && !contains_int(used_vlans, iface.default_vlan) {
+      used_vlans.push(iface.default_vlan)
+    }
+  }
+  let suggestion = if used_vlans.length() > 0 {
+    let parts = StringBuilder()
+    for i in 0..<used_vlans.length() {
+      if i > 0 {
+        parts.write_string(" ")
+      }
+      parts.write_string("\{used_vlans[i]}")
+    }
+    parts.to_string()
+  } else {
+    "10 20"
+  }
+  for iface in config.interfaces {
+    if iface.link_type != "trunk" || iface.allow_all {
+      continue
+    }
+    let only_vlan1 = iface.allow_pass.length() == 1 && iface.allow_pass[0] == 1
+    if iface.allow_pass.length() == 0 || only_vlan1 {
+      let line = if iface.allow_pass_line > 0 {
+        iface.allow_pass_line
+      } else {
+        iface.line
+      }
+      let detail = if iface.allow_pass.length() == 0 {
+        "一条 port trunk allow-pass 都没有"
+      } else {
+        "只放行了默认的 VLAN 1"
+      }
+      diagnostics.push(
+        warning_diag(
+          line,
+          "接口 \{iface.name} 配成了 trunk，但\{detail}。trunk 口默认只放行 VLAN 1，实验里其他 VLAN 的流量到这里就被拦下了，对端再怎么配也通不了。",
+          "进 interface \{iface.name} 敲 port trunk allow-pass vlan \{suggestion}",
+        ),
+      )
+    }
+  }
+}
+
+///|
+/// 对整段配置做全部五类检查，结果按行号排序（同行错误排在提醒前面）。
+pub fn check_config(text : String) -> Array[Diagnostic] {
+  let config = parse_config(text)
+  let diagnostics : Array[Diagnostic] = []
+  check_uncreated_vlans(config, diagnostics)
+  check_shutdown(config, diagnostics)
+  check_duplicate_ip(config, diagnostics)
+  check_subnets(config, diagnostics)
+  check_trunk_allow_pass(config, diagnostics)
+  sort_diagnostics(diagnostics)
+  diagnostics
+}
+
+///|
+fn sort_diagnostics(diagnostics : Array[Diagnostic]) -> Unit {
+  let n = diagnostics.length()
+  for i in 1..<n {
+    let mut j = i
+    while j > 0 && comes_before(diagnostics[j], diagnostics[j - 1]) {
+      let tmp = diagnostics[j]
+      diagnostics[j] = diagnostics[j - 1]
+      diagnostics[j - 1] = tmp
+      j -= 1
+    }
+  }
+}
+
+///|
+fn comes_before(a : Diagnostic, b : Diagnostic) -> Bool {
+  if a.line != b.line {
+    a.line < b.line
+  } else {
+    a.severity == Error && b.severity == Warning
+  }
+}
+
+// ---------- 报告 ----------
+
+///|
+/// 生成中文体检报告（Markdown 兼容的纯文本）。
+pub fn report(text : String) -> String {
+  let config = parse_config(text)
+  let diagnostics = check_config(text)
+  let mut errors = 0
+  let mut warnings = 0
+  for diag in diagnostics {
+    match diag.severity {
+      Error => errors += 1
+      Warning => warnings += 1
+    }
+  }
+  let out = StringBuilder()
+  out.write_string("# 华为实验配置体检报告\n\n")
+  out.write_string(
+    "共检查 \{config.interfaces.length()} 个接口、\{config.vlans.length()} 个已建 VLAN。\n\n",
+  )
+  if diagnostics.length() == 0 {
+    out.write_string(
+      "✅ 体检通过：没发现 VLAN 未建、接口关闭、IP 重复、网段冲突或 trunk 没放行的问题。\n",
+    )
+    out.write_string(
+      "如果还是 ping 不通，下一步查对端设备配置、PC 的 IP/网关有没有填对、线有没有接对口。\n",
+    )
+    return out.to_string()
+  }
+  out.write_string(
+    "❌ 发现 \{errors} 个错误、\{warnings} 个提醒，按行号排好了：\n\n",
+  )
+  for diag in diagnostics {
+    let label = match diag.severity {
+      Error => "错误"
+      Warning => "提醒"
+    }
+    out.write_string("- 第 \{diag.line} 行【\{label}】\{diag.message}\n")
+    out.write_string("  改法：`\{diag.fix}`\n")
+  }
+  out.write_string(
+    "\n改完再贴回来体检一遍，全绿了再去 ping，少走弯路。\n",
+  )
+  out.to_string()
+}
+
+///|
+/// 示例配置：埋了实验课上最常见的几个坑，给 demo 和 README 用。
+pub fn example_config() -> String {
+  let text =
+    #|#
+    #|sysname SW1
+    #|#
+    #|vlan batch 10 20
+    #|#
+    #|interface GigabitEthernet0/0/1
+    #| port link-type access
+    #| port default vlan 10
+    #|#
+    #|interface GigabitEthernet0/0/2
+    #| port link-type access
+    #| port default vlan 30
+    #|#
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #|#
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 255.255.255.0
+    #| shutdown
+    #|#
+    #|interface Vlanif20
+    #| ip address 192.168.10.2 24
+    #|#
+    #|return
+    #|
+  text
+}
+
+///|
+/// 示例配置的体检报告。
+pub fn example_report() -> String {
+  report(example_config())
+}

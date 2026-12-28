@@ -1,0 +1,312 @@
+///|
+fn errors_of(text : String) -> Array[@vrp-lab-doctor.Diagnostic] {
+  let result : Array[@vrp-lab-doctor.Diagnostic] = []
+  for diag in @vrp-lab-doctor.check_config(text) {
+    if diag.severity == Error {
+      result.push(diag)
+    }
+  }
+  result
+}
+
+///|
+fn warnings_of(text : String) -> Array[@vrp-lab-doctor.Diagnostic] {
+  let result : Array[@vrp-lab-doctor.Diagnostic] = []
+  for diag in @vrp-lab-doctor.check_config(text) {
+    if diag.severity == Warning {
+      result.push(diag)
+    }
+  }
+  result
+}
+
+///|
+test "parse_config reads vlans, interfaces, ip and shutdown" {
+  let config = @vrp-lab-doctor.parse_config(
+    (
+      #|vlan batch 10 20 to 22
+      #|#
+      #|interface GigabitEthernet0/0/1
+      #| port link-type access
+      #| port default vlan 10
+      #|#
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 255.255.255.0
+      #| shutdown
+      #|
+    ),
+  )
+  assert_eq(config.vlans.length(), 4)
+  assert_eq(config.interfaces.length(), 2)
+  assert_eq(config.interfaces[0].default_vlan, 10)
+  assert_eq(config.interfaces[1].vlanif_id, 10)
+  assert_eq(config.interfaces[1].prefix, 24)
+  assert_true(config.interfaces[1].shutdown)
+}
+
+///|
+test "check a: port default vlan that was never created" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10
+      #|interface GigabitEthernet0/0/1
+      #| port link-type access
+      #| port default vlan 30
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 4)
+  assert_true(errors[0].message.contains("VLAN 30"))
+  assert_true(errors[0].fix.contains("vlan batch 30"))
+}
+
+///|
+test "check a: vlanif and allow-pass referencing uncreated vlan" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/24
+      #| port link-type trunk
+      #| port trunk allow-pass vlan 10 20
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #|
+    ),
+  )
+  // allow-pass 的 10、20 没建 + Vlanif10 没建，共 3 条
+  assert_eq(errors.length(), 3)
+}
+
+///|
+test "check a: created vlans and default vlan 1 are fine" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10
+      #|interface GigabitEthernet0/0/1
+      #| port link-type access
+      #| port default vlan 10
+      #|interface GigabitEthernet0/0/2
+      #| port link-type access
+      #| port default vlan 1
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 0)
+}
+
+///|
+test "check b: configured interface still shutdown" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #| shutdown
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 4)
+  assert_true(errors[0].fix.contains("undo shutdown"))
+}
+
+///|
+test "check b: undo shutdown clears it, unconfigured shutdown is fine" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #| shutdown
+      #| undo shutdown
+      #|interface GigabitEthernet0/0/9
+      #| shutdown
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 0)
+}
+
+///|
+test "check c: duplicate ip on two interfaces" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 10.0.0.1 24
+      #|interface GigabitEthernet0/0/1
+      #| ip address 10.0.0.1 255.255.255.0
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 4)
+  assert_true(errors[0].message.contains("10.0.0.1"))
+}
+
+///|
+test "check c: different ips in different subnets are fine" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 10.0.0.1 24
+      #|interface GigabitEthernet0/0/1
+      #| ip address 10.0.1.1 24
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 0)
+}
+
+///|
+test "check d: overlapping subnets on one device" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10 20
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #|interface Vlanif20
+      #| ip address 192.168.10.2 24
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("网段重叠"))
+}
+
+///|
+test "check d: network and broadcast address cannot be interface ip" {
+  let net_errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 192.168.10.0 24
+      #|
+    ),
+  )
+  assert_eq(net_errors.length(), 1)
+  assert_true(net_errors[0].message.contains("网络地址"))
+  let bcast_errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 192.168.10.255/24
+      #|
+    ),
+  )
+  assert_eq(bcast_errors.length(), 1)
+  assert_true(bcast_errors[0].message.contains("广播地址"))
+}
+
+///|
+test "check d: bad mask and bad ip are reported" {
+  let mask_errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 192.168.10.1 255.0.255.0
+      #|
+    ),
+  )
+  assert_eq(mask_errors.length(), 1)
+  assert_true(mask_errors[0].message.contains("掩码"))
+  let ip_errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 192.168.10.999 24
+      #|
+    ),
+  )
+  assert_eq(ip_errors.length(), 1)
+}
+
+///|
+test "check d: /31 point-to-point link is not flagged" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 10.0.0.0 31
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 0)
+}
+
+///|
+test "check e: trunk without allow-pass warns" {
+  let warnings = warnings_of(
+    (
+      #|vlan batch 10
+      #|interface GigabitEthernet0/0/1
+      #| port link-type access
+      #| port default vlan 10
+      #|interface GigabitEthernet0/0/24
+      #| port link-type trunk
+      #|
+    ),
+  )
+  assert_eq(warnings.length(), 1)
+  assert_true(warnings[0].fix.contains("port trunk allow-pass vlan 10"))
+}
+
+///|
+test "check e: trunk allowing only vlan 1 warns, proper trunk is fine" {
+  let warnings = warnings_of(
+    (
+      #|interface GigabitEthernet0/0/24
+      #| port link-type trunk
+      #| port trunk allow-pass vlan 1
+      #|
+    ),
+  )
+  assert_eq(warnings.length(), 1)
+  let ok_warnings = warnings_of(
+    (
+      #|vlan batch 10 20
+      #|interface GigabitEthernet0/0/24
+      #| port link-type trunk
+      #| port trunk allow-pass vlan 10 20
+      #|
+    ),
+  )
+  assert_eq(ok_warnings.length(), 0)
+  let all_warnings = warnings_of(
+    (
+      #|interface GigabitEthernet0/0/24
+      #| port link-type trunk
+      #| port trunk allow-pass vlan all
+      #|
+    ),
+  )
+  assert_eq(all_warnings.length(), 0)
+}
+
+///|
+test "clean config passes and report says so" {
+  let text =
+    #|vlan batch 10 20
+    #|interface GigabitEthernet0/0/1
+    #| port link-type access
+    #| port default vlan 10
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10 20
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 255.255.255.0
+    #|interface Vlanif20
+    #| ip address 192.168.20.1 24
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+  assert_true(@vrp-lab-doctor.report(text).contains("体检通过"))
+}
+
+///|
+test "diagnostics are sorted by line number" {
+  let diagnostics = @vrp-lab-doctor.check_config(
+    @vrp-lab-doctor.example_config(),
+  )
+  assert_true(diagnostics.length() >= 4)
+  for i in 1..<diagnostics.length() {
+    assert_true(diagnostics[i - 1].line <= diagnostics[i].line)
+  }
+  let text = @vrp-lab-doctor.example_report()
+  assert_true(text.contains("VLAN 30"))
+  assert_true(text.contains("undo shutdown"))
+  assert_true(text.contains("网段重叠"))
+}

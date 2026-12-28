@@ -1,0 +1,66 @@
+// Generated file, DON'T EDIT IT
+package "pharaoh20071001/vrp-lab-doctor"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn check_config(String) -> Array[Diagnostic]
+
+pub fn example_config() -> String
+
+pub fn example_report() -> String
+
+pub fn parse_config(String) -> ParsedConfig
+
+pub fn report(String) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Diagnostic {
+  line : Int32
+  severity : Severity
+  message : String
+  fix : String
+}
+
+#derive(@debug.Debug)
+pub(all) struct InterfaceConfig {
+  name : String
+  line : Int32
+  mut link_type : String
+  mut default_vlan : Int32
+  mut default_vlan_line : Int32
+  mut pvid_vlan : Int32
+  mut pvid_line : Int32
+  mut allow_pass : Array[Int32]
+  mut allow_pass_line : Int32
+  mut allow_all : Bool
+  mut ip_text : String
+  mut ip_value : Int64
+  mut prefix : Int32
+  mut mask_valid : Bool
+  mut ip_line : Int32
+  mut shutdown : Bool
+  mut shutdown_line : Int32
+  vlanif_id : Int32
+}
+
+#derive(@debug.Debug)
+pub(all) struct ParsedConfig {
+  vlans : Array[Int32]
+  interfaces : Array[InterfaceConfig]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Severity {
+  Error
+  Warning
+}
+
+// Type aliases
+
+// Traits
