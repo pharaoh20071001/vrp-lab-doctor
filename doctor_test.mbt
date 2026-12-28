@@ -583,3 +583,67 @@ test "description: meaningless or duplicated description warns" {
   )
   assert_eq(warnings.length(), 2)
 }
+
+///|
+test "bgp: ebgp peer on connected subnet and announced network passes" {
+  let text =
+    #|interface GigabitEthernet0/0/0
+    #| ip address 10.0.0.1 30
+    #|#
+    #|bgp 65001
+    #| peer 10.0.0.2 as-number 65002
+    #| network 10.0.0.0 255.255.255.252
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "bgp: peer without as-number is an error" {
+  let errors = errors_of(
+    (
+      #|bgp 65001
+      #| peer 10.0.0.2
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("as-number"))
+}
+
+///|
+test "bgp: ebgp peer not connected is an error, multihop clears it" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 10.0.0.1 30
+      #|bgp 65001
+      #| peer 10.0.0.9 as-number 65002
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  let ok =
+    #|interface GigabitEthernet0/0/0
+    #| ip address 10.0.0.1 30
+    #|bgp 65001
+    #| peer 10.0.0.9 as-number 65002
+    #| peer 10.0.0.9 ebgp-max-hop 2
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(ok).length(), 0)
+}
+
+///|
+test "bgp: announced network missing from routing table warns" {
+  let warnings = warnings_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 10.0.0.1 30
+      #|bgp 65001
+      #| peer 10.0.0.2 as-number 65002
+      #| network 192.168.99.0 24
+      #|
+    ),
+  )
+  assert_eq(warnings.length(), 1)
+  assert_true(warnings[0].message.contains("宣告"))
+}

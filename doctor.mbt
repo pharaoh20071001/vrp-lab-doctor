@@ -88,6 +88,28 @@ pub(all) struct DhcpPool {
 }
 
 ///|
+/// 一个 BGP 邻居（peer 行聚合）。
+#derive(Debug)
+pub(all) struct BgpPeer {
+  peer_text : String
+  peer_value : Int64
+  line : Int32
+  mut as_number : Int32
+  mut as_line : Int32
+  mut multihop : Bool
+}
+
+///|
+/// 一条 BGP network 宣告。
+#derive(Debug)
+pub(all) struct BgpNetwork {
+  network_text : String
+  network_value : Int64
+  prefix : Int32
+  line : Int32
+}
+
+///|
 /// 整段配置解析结果：建过的 VLAN + 所有接口块 + OSPF 宣告。
 #derive(Debug)
 pub(all) struct ParsedConfig {
@@ -101,6 +123,10 @@ pub(all) struct ParsedConfig {
   dhcp_enabled : Bool
   dhcp_pools : Array[DhcpPool]
   dhcp_global_ifaces : Array[(String, Int32)]
+  bgp_local_as : Int32
+  bgp_line : Int32
+  bgp_peers : Array[BgpPeer]
+  bgp_networks : Array[BgpNetwork]
 }
 
 // ---------- 基础字符串工具 ----------
@@ -495,6 +521,11 @@ pub fn parse_config(text : String) -> ParsedConfig {
   let dhcp_pools : Array[DhcpPool] = []
   let dhcp_global_ifaces : Array[(String, Int32)] = []
   let mut current_pool = -1
+  let mut bgp_local_as = -1
+  let mut bgp_line = 0
+  let bgp_peers : Array[BgpPeer] = []
+  let bgp_networks : Array[BgpNetwork] = []
+  let mut in_bgp = false
   let lines = split_lines(text)
   let mut current = -1
   let mut in_ospf = false
@@ -506,11 +537,131 @@ pub fn parse_config(text : String) -> ParsedConfig {
       continue
     }
     let head = lower_ascii(tokens[0])
+    // VRP 子命令带缩进；顶格的 bgp/ospf/vlan/acl/stp/sysname 是新视图，
+    // 即使学生漏写 # 分隔也要认出来，不能被上一个接口块吞掉。
+    let raw_chars = chars_of(lines[index])
+    let indented = raw_chars.length() > 0 &&
+      (raw_chars[0] == ' ' || raw_chars[0] == '\t')
+    if !indented &&
+      (head == "bgp" || head == "ospf" || head == "vlan" || head == "acl" ||
+        head == "stp" || head == "sysname") {
+      current = -1
+      current_pool = -1
+      if head != "bgp" {
+        in_bgp = false
+      }
+      if head != "ospf" {
+        in_ospf = false
+        current_area = ""
+      }
+    }
     if head == "#" || head == "return" || head == "quit" {
       current = -1
       in_ospf = false
       current_area = ""
       current_pool = -1
+      in_bgp = false
+      continue
+    }
+    if head == "bgp" && current < 0 {
+      in_bgp = true
+      bgp_line = line_number
+      if tokens.length() >= 2 {
+        match parse_int(tokens[1]) {
+          Some(v) => bgp_local_as = v
+          None => ()
+        }
+      }
+      continue
+    }
+    if in_bgp && head == "peer" && tokens.length() >= 2 {
+      match parse_ipv4(tokens[1]) {
+        Some(peer_value) => {
+          let mut found = -1
+          for i in 0..<bgp_peers.length() {
+            if bgp_peers[i].peer_value == peer_value {
+              found = i
+            }
+          }
+          if found < 0 {
+            bgp_peers.push({
+              peer_text: tokens[1],
+              peer_value,
+              line: line_number,
+              as_number: -1,
+              as_line: 0,
+              multihop: false,
+            })
+            found = bgp_peers.length() - 1
+          }
+          let peer = bgp_peers[found]
+          for i in 0..<(tokens.length() - 1) {
+            let key = lower_ascii(tokens[i])
+            if key == "as-number" {
+              match parse_int(tokens[i + 1]) {
+                Some(v) => {
+                  peer.as_number = v
+                  peer.as_line = line_number
+                }
+                None => ()
+              }
+            } else if key == "ebgp-max-hop" || key == "connect-interface" {
+              peer.multihop = true
+            }
+          }
+        }
+        None => ()
+      }
+      continue
+    }
+    if in_bgp && head == "network" && tokens.length() >= 2 {
+      // network 192.168.10.0 255.255.255.0 / network 192.168.10.0/24
+      let mut net_text = tokens[1]
+      let mut prefix = -1
+      if tokens[1].contains("/") {
+        let parts : Array[String] = []
+        let mut cur = StringBuilder()
+        for c in tokens[1] {
+          if c == '/' {
+            parts.push(cur.to_string())
+            cur = StringBuilder()
+          } else {
+            cur.write_char(c)
+          }
+        }
+        parts.push(cur.to_string())
+        if parts.length() == 2 {
+          net_text = parts[0]
+          match parse_int(parts[1]) {
+            Some(v) => prefix = v
+            None => ()
+          }
+        }
+      } else if tokens.length() >= 3 {
+        if tokens[2].contains(".") {
+          match mask_to_prefix(tokens[2]) {
+            Some(v) => prefix = v
+            None => ()
+          }
+        } else {
+          match parse_int(tokens[2]) {
+            Some(v) => prefix = v
+            None => ()
+          }
+        }
+      }
+      match parse_ipv4(net_text) {
+        Some(v) =>
+          if prefix >= 0 && prefix <= 32 {
+            bgp_networks.push({
+              network_text: net_text,
+              network_value: v,
+              prefix,
+              line: line_number,
+            })
+          }
+        None => ()
+      }
       continue
     }
     if head == "ospf" && current < 0 {
@@ -695,6 +846,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
     }
     if head == "interface" && tokens.length() >= 2 {
       in_ospf = false
+      in_bgp = false
       let name = tokens[1]
       let mut found = -1
       for i in 0..<interfaces.length() {
@@ -811,7 +963,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
       iface.shutdown_line = 0
     }
   }
-  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, }
+  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, }
 }
 
 // ---------- 五类检查 ----------
@@ -1429,6 +1581,78 @@ fn check_eth_trunk_and_description(
 }
 
 ///|
+/// 检查 k：BGP 基础问题。
+/// - peer 没写 as-number（邻居建不起来）
+/// - eBGP 邻居不在直连网段且没配 ebgp-max-hop/connect-interface
+/// - network 宣告的网段在本机路由表里不存在（无直连/静态对应，宣告不出去）
+/// - 同一 peer 写了两个不同的 AS 号
+fn check_bgp(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for peer in config.bgp_peers {
+    if peer.as_number < 0 {
+      diagnostics.push(
+        error_diag(
+          peer.line,
+          "BGP 邻居 \{peer.peer_text} 没写 as-number。不知道对端在哪个 AS，邻居关系建不起来。",
+          "在 bgp 视图敲 peer \{peer.peer_text} as-number 对端AS号",
+        ),
+      )
+      continue
+    }
+    let is_ebgp = config.bgp_local_as > 0 &&
+      peer.as_number != config.bgp_local_as
+    if is_ebgp && !peer.multihop {
+      let mut connected = false
+      for iface in config.interfaces {
+        if iface.ip_value >= 0 && iface.prefix >= 0 && iface.mask_valid {
+          let net = network_of(iface.ip_value, iface.prefix)
+          if peer.peer_value >= net &&
+            peer.peer_value < net + subnet_size(iface.prefix) {
+            connected = true
+          }
+        }
+      }
+      if !connected {
+        diagnostics.push(
+          error_diag(
+            peer.line,
+            "eBGP 邻居 \{peer.peer_text}（AS \{peer.as_number}）不在本机任何直连网段里，也没配 ebgp-max-hop。eBGP 默认只和直连邻居建关系，这样配邻居起不来。",
+            "把 peer 改成直连对端接口 IP，或敲 peer \{peer.peer_text} ebgp-max-hop 2 并保证路由可达",
+          ),
+        )
+      }
+    }
+  }
+  for net in config.bgp_networks {
+    let announced = network_of(net.network_value, net.prefix)
+    let mut exists = false
+    for iface in config.interfaces {
+      if iface.ip_value >= 0 && iface.prefix == net.prefix && iface.mask_valid &&
+        network_of(iface.ip_value, iface.prefix) == announced {
+        exists = true
+      }
+    }
+    for route in config.static_routes {
+      if route.prefix == net.prefix &&
+        network_of(route.dest_value, route.prefix) == announced {
+        exists = true
+      }
+    }
+    if !exists {
+      diagnostics.push(
+        warning_diag(
+          net.line,
+          "BGP 宣告的网段 \{net.network_text}/\{net.prefix} 在本机没有对应的直连或静态路由。BGP 的 network 要求路由表里先有这条路由，掩码写错一位都宣告不出去。",
+          "对照接口网段改 network，或先加一条指向该网段的静态路由再宣告",
+        ),
+      )
+    }
+  }
+}
+
+///|
 /// 对整段配置做全部检查，结果按行号排序（同行错误排在提醒前面）。
 pub fn check_config(text : String) -> Array[Diagnostic] {
   let config = parse_config(text)
@@ -1443,6 +1667,7 @@ pub fn check_config(text : String) -> Array[Diagnostic] {
   check_acl_refs(config, diagnostics)
   check_dhcp(config, diagnostics)
   check_eth_trunk_and_description(config, diagnostics)
+  check_bgp(config, diagnostics)
   sort_diagnostics(diagnostics)
   diagnostics
 }
