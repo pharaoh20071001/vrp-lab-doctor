@@ -1009,3 +1009,114 @@ test "cli helpers: exit code, colored report, version, usage" {
   assert_eq(@vrp-lab-doctor.version(), "0.3.0")
   assert_true(@vrp-lab-doctor.cli_usage().contains("--demo"))
 }
+
+///|
+test "robustness: empty and whitespace input does not crash" {
+  assert_eq(@vrp-lab-doctor.check_config("").length(), 0)
+  assert_eq(@vrp-lab-doctor.check_config("   \n\t\n  ").length(), 0)
+  assert_true(@vrp-lab-doctor.report("").contains("体检通过"))
+  assert_eq(
+    @vrp-lab-doctor.report_json(""),
+    "{\"errors\":0,\"warnings\":0,\"diagnostics\":[]}",
+  )
+}
+
+///|
+test "robustness: garbage and truncated commands do not crash" {
+  let text =
+    #|!!! @@@ ###
+    #|interface
+    #|vlan batch
+    #|vlan batch abc to xyz 99999 -5
+    #|interface GigabitEthernet0/0/1
+    #| port default vlan
+    #| ip address
+    #| ip address 1.2.3
+    #| ip address 999.999.999.999 999
+    #|bgp
+    #| peer
+    #| peer not-an-ip as-number xyz
+    #|ospf
+    #| network
+    #|nat address-group
+    #|stp priority abc
+    #|
+  let diags = @vrp-lab-doctor.check_config(text)
+  // 只要求不崩溃且能出报告/JSON
+  assert_true(@vrp-lab-doctor.report(text).length() > 0)
+  assert_true(@vrp-lab-doctor.report_json(text).contains("diagnostics"))
+  assert_true(diags.length() >= 0)
+}
+
+///|
+test "robustness: huge vlan range is capped, not exploded" {
+  let config = @vrp-lab-doctor.parse_config("vlan batch 1 to 99999\n")
+  assert_true(config.vlans.length() <= 4094)
+  let config2 = @vrp-lab-doctor.parse_config("vlan batch 4000 to 10\n")
+  assert_true(config2.vlans.length() <= 2)
+}
+
+///|
+test "robustness: CRLF line endings and tabs parse fine" {
+  let text = "vlan batch 10\r\ninterface Vlanif10\r\n\tip address 192.168.10.1 24\r\n"
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "robustness: repeated interface blocks merge, last shutdown wins" {
+  let text =
+    #|vlan batch 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #| shutdown
+    #|#
+    #|interface Vlanif10
+    #| undo shutdown
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+  let config = @vrp-lab-doctor.parse_config(text)
+  assert_eq(config.interfaces.length(), 1)
+}
+
+///|
+test "robustness: chinese comments and unknown vendor lines are skipped" {
+  let text =
+    #|# 这是注释，学生自己写的备注
+    #|sysname 实验室SW1
+    #|undo info-center enable
+    #|vlan batch 10
+    #|interface Vlanif10
+    #| description 教学楼三层网关
+    #| ip address 192.168.10.1 24
+    #| some-unknown-command foo bar baz
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "robustness: intent and topology with garbage do not crash" {
+  assert_eq(
+    @vrp-lab-doctor.check_intent(
+      "garbage!!!",
+      @vrp-lab-doctor.parse_intent("???\nvlan abc\ngateway x y\n"),
+    ).length(),
+    0,
+  )
+  assert_true(
+    @vrp-lab-doctor.check_topology("", "").length() == 0,
+  )
+  assert_eq(
+    @vrp-lab-doctor.check_link_pair("", "X", "", "Y").length(),
+    2,
+  )
+}
+
+///|
+test "robustness: very long single line does not crash" {
+  let builder = StringBuilder()
+  for _ in 0..<5000 {
+    builder.write_string("word ")
+  }
+  let text = builder.to_string()
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
