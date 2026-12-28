@@ -48,11 +48,24 @@ pub(all) struct InterfaceConfig {
 }
 
 ///|
-/// 整段配置解析结果：建过的 VLAN + 所有接口块。
+/// 一条 OSPF `network` 宣告：网段 + 反掩码 + 所属区域。
+#derive(Debug)
+pub(all) struct OspfNetwork {
+  network_text : String
+  network_value : Int64
+  wildcard_value : Int64
+  area_text : String
+  line : Int32
+}
+
+///|
+/// 整段配置解析结果：建过的 VLAN + 所有接口块 + OSPF 宣告。
 #derive(Debug)
 pub(all) struct ParsedConfig {
   vlans : Array[Int32]
   interfaces : Array[InterfaceConfig]
+  ospf_networks : Array[OspfNetwork]
+  ospf_interface_areas : Array[(String, String, Int32)]
 }
 
 // ---------- 基础字符串工具 ----------
@@ -434,8 +447,12 @@ fn parse_ip_address(
 pub fn parse_config(text : String) -> ParsedConfig {
   let vlans : Array[Int32] = []
   let interfaces : Array[InterfaceConfig] = []
+  let ospf_networks : Array[OspfNetwork] = []
+  let ospf_interface_areas : Array[(String, String, Int32)] = []
   let lines = split_lines(text)
   let mut current = -1
+  let mut in_ospf = false
+  let mut current_area = ""
   for index in 0..<lines.length() {
     let line_number = index + 1
     let tokens = split_tokens(lines[index])
@@ -445,6 +462,31 @@ pub fn parse_config(text : String) -> ParsedConfig {
     let head = lower_ascii(tokens[0])
     if head == "#" || head == "return" || head == "quit" {
       current = -1
+      in_ospf = false
+      current_area = ""
+      continue
+    }
+    if head == "ospf" && current < 0 {
+      in_ospf = true
+      current_area = ""
+      continue
+    }
+    if in_ospf && head == "area" && tokens.length() >= 2 {
+      current_area = tokens[1]
+      continue
+    }
+    if in_ospf && head == "network" && tokens.length() >= 3 {
+      match (parse_ipv4(tokens[1]), parse_ipv4(tokens[2])) {
+        (Some(network), Some(wildcard)) =>
+          ospf_networks.push({
+            network_text: tokens[1],
+            network_value: network,
+            wildcard_value: wildcard,
+            area_text: current_area,
+            line: line_number,
+          })
+        _ => ()
+      }
       continue
     }
     if head == "vlan" && tokens.length() >= 2 {
@@ -464,9 +506,11 @@ pub fn parse_config(text : String) -> ParsedConfig {
         }
       }
       current = -1
+      in_ospf = false
       continue
     }
     if head == "interface" && tokens.length() >= 2 {
+      in_ospf = false
       let name = tokens[1]
       let mut found = -1
       for i in 0..<interfaces.length() {
@@ -529,6 +573,14 @@ pub fn parse_config(text : String) -> ParsedConfig {
       tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "address" {
       parse_ip_address(iface, tokens, line_number)
+    } else if head == "ospf" &&
+      tokens.length() >= 2 &&
+      lower_ascii(tokens[1]) == "enable" {
+      for i in 0..<(tokens.length() - 1) {
+        if lower_ascii(tokens[i]) == "area" {
+          ospf_interface_areas.push((iface.name, tokens[i + 1], line_number))
+        }
+      }
     } else if head == "shutdown" {
       iface.shutdown = true
       iface.shutdown_line = line_number
@@ -539,7 +591,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
       iface.shutdown_line = 0
     }
   }
-  { vlans, interfaces, }
+  { vlans, interfaces, ospf_networks, ospf_interface_areas, }
 }
 
 // ---------- 五类检查 ----------
@@ -831,7 +883,83 @@ fn check_trunk_allow_pass(
 }
 
 ///|
-/// 对整段配置做全部五类检查，结果按行号排序（同行错误排在提醒前面）。
+/// OSPF network 宣告是否覆盖某个接口 IP（按反掩码逐位比）。
+fn ospf_covers(net : OspfNetwork, ip : Int64) -> Bool {
+  let mut bit = 0
+  while bit < 32 {
+    let wildcard_bit = (net.wildcard_value >> bit) & 1L
+    if wildcard_bit == 0L {
+      let net_bit = (net.network_value >> bit) & 1L
+      let ip_bit = (ip >> bit) & 1L
+      if net_bit != ip_bit {
+        return false
+      }
+    }
+    bit += 1
+  }
+  true
+}
+
+///|
+/// 检查 f：OSPF 基础问题。
+/// - network 宣告的网段里没有任何接口 IP（多半网段或反掩码写错，邻居建不起来）
+/// - 同一进程宣告了多个区域（可能是 ABR，也可能区域号抄错，只提醒）
+/// - 接口 ospf enable 的区域和 network 宣告的区域对不上
+fn check_ospf(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for net in config.ospf_networks {
+    let mut covered = false
+    for iface in config.interfaces {
+      if iface.ip_value >= 0 && ospf_covers(net, iface.ip_value) {
+        covered = true
+      }
+    }
+    if !covered {
+      diagnostics.push(
+        error_diag(
+          net.line,
+          "OSPF 宣告的网段 \{net.network_text}（区域 \{net.area_text}）里没有任何接口的 IP。network 后面要写接口所在网段加反掩码，写错了这个接口就不会参与 OSPF，邻居建不起来。",
+          "对照接口 IP 改，如接口是 192.168.10.1/24 就敲 network 192.168.10.0 0.0.0.255",
+        ),
+      )
+    }
+  }
+  let areas : Array[String] = []
+  let mut second_area_line = 0
+  for net in config.ospf_networks {
+    if net.area_text != "" && !contains_str(areas, net.area_text) {
+      areas.push(net.area_text)
+      if areas.length() == 2 {
+        second_area_line = net.line
+      }
+    }
+  }
+  if areas.length() > 1 {
+    diagnostics.push(
+      warning_diag(
+        second_area_line,
+        "这台设备 OSPF 宣告了 \{areas.length()} 个区域。如果实验拓扑里它不是区域边界路由器（ABR），多半是区域号抄错了；两台设备相连接口的区域号必须一致才能建邻居。",
+        "对照实验拓扑确认每个网段的区域号，和对端设备写成一样",
+      ),
+    )
+  }
+  for (iface_name, area, line) in config.ospf_interface_areas {
+    if areas.length() > 0 && !contains_str(areas, area) {
+      diagnostics.push(
+        warning_diag(
+          line,
+          "接口 \{iface_name} 用 ospf enable 启用的是区域 \{area}，但 network 宣告里没有这个区域，两种启用方式混用容易对不上。",
+          "统一成一种：要么只用 network 宣告，要么接口区域号和拓扑一致",
+        ),
+      )
+    }
+  }
+}
+
+///|
+/// 对整段配置做全部检查，结果按行号排序（同行错误排在提醒前面）。
 pub fn check_config(text : String) -> Array[Diagnostic] {
   let config = parse_config(text)
   let diagnostics : Array[Diagnostic] = []
@@ -840,6 +968,7 @@ pub fn check_config(text : String) -> Array[Diagnostic] {
   check_duplicate_ip(config, diagnostics)
   check_subnets(config, diagnostics)
   check_trunk_allow_pass(config, diagnostics)
+  check_ospf(config, diagnostics)
   sort_diagnostics(diagnostics)
   diagnostics
 }

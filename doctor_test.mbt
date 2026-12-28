@@ -310,3 +310,57 @@ test "diagnostics are sorted by line number" {
   assert_true(text.contains("undo shutdown"))
   assert_true(text.contains("网段重叠"))
 }
+
+///|
+test "ospf: network covering an interface ip passes" {
+  let text =
+    #|vlan batch 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 255.255.255.0
+    #|#
+    #|ospf 1
+    #| area 0.0.0.0
+    #|  network 192.168.10.0 0.0.0.255
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "ospf: network with no interface ip is an error" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 255.255.255.0
+      #|#
+      #|ospf 1
+      #| area 0.0.0.0
+      #|  network 192.168.99.0 0.0.0.255
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("OSPF"))
+}
+
+///|
+test "ospf: multiple areas warn, interface area mismatch warns" {
+  let warnings = warnings_of(
+    (
+      #|vlan batch 10 20
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #|interface Vlanif20
+      #| ip address 192.168.20.1 24
+      #| ospf enable 1 area 0.0.0.9
+      #|#
+      #|ospf 1
+      #| area 0.0.0.0
+      #|  network 192.168.10.0 0.0.0.255
+      #| area 0.0.0.1
+      #|  network 192.168.20.0 0.0.0.255
+      #|
+    ),
+  )
+  assert_eq(warnings.length(), 2)
+}
