@@ -1120,3 +1120,84 @@ test "robustness: very long single line does not crash" {
   let text = builder.to_string()
   assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
 }
+
+///|
+test "check o: subinterface with ip but no dot1q termination" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/1.10
+      #| ip address 192.168.10.1 24
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 2)
+  assert_true(errors[0].message.contains("dot1q termination vid"))
+  assert_true(errors[0].fix.contains("dot1q termination vid 10"))
+}
+
+///|
+test "check o: correct router-on-a-stick subinterfaces pass" {
+  let text =
+    #|interface GigabitEthernet0/0/1.10
+    #| dot1q termination vid 10
+    #| ip address 192.168.10.1 24
+    #| arp broadcast enable
+    #|#
+    #|interface GigabitEthernet0/0/1.20
+    #| dot1q termination vid 20
+    #| ip address 192.168.20.1 24
+    #| arp broadcast enable
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "check o: two subinterfaces terminating the same vid" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/1.10
+      #| dot1q termination vid 10
+      #| ip address 192.168.10.1 24
+      #| arp broadcast enable
+      #|interface GigabitEthernet0/0/1.20
+      #| dot1q termination vid 10
+      #| ip address 192.168.20.1 24
+      #| arp broadcast enable
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 6)
+  assert_true(errors[0].message.contains("都终结 VLAN 10"))
+}
+
+///|
+test "check o: vid mismatch with subinterface id warns, missing arp warns" {
+  let warnings = warnings_of(
+    (
+      #|interface GigabitEthernet0/0/1.10
+      #| dot1q termination vid 20
+      #| ip address 192.168.20.1 24
+      #|
+    ),
+  )
+  assert_eq(warnings.length(), 2)
+  assert_true(warnings[0].message.contains("不一致"))
+  assert_true(warnings[1].fix.contains("arp broadcast enable"))
+}
+
+///|
+test "check o: vid out of range is an error" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/1.10
+      #| dot1q termination vid 5000
+      #| ip address 192.168.10.1 24
+      #| arp broadcast enable
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("超出 VLAN 范围"))
+}

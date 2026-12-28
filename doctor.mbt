@@ -49,6 +49,9 @@ pub(all) struct InterfaceConfig {
   mut description_line : Int32
   mut eth_trunk_id : Int32
   mut trunk_members : Array[String]
+  mut dot1q_vid : Int32
+  mut dot1q_line : Int32
+  mut arp_broadcast : Bool
 }
 
 ///|
@@ -461,6 +464,9 @@ fn new_interface(name : String, line : Int32) -> InterfaceConfig {
     description_line: 0,
     eth_trunk_id: -1,
     trunk_members: [],
+    dot1q_vid: -1,
+    dot1q_line: 0,
+    arp_broadcast: false,
   }
 }
 
@@ -1085,6 +1091,21 @@ pub fn parse_config(text : String) -> ParsedConfig {
         }
       }
       nat_outbounds.push((iface.name, tokens[2], group_id, line_number))
+    } else if head == "dot1q" && tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "termination" &&
+      (lower_ascii(tokens[2]) == "vid" || lower_ascii(tokens[2]) == "vlan") {
+      // dot1q termination vid 10（单臂路由子接口终结的 VLAN）
+      match parse_int(tokens[3]) {
+        Some(vid) => {
+          iface.dot1q_vid = vid
+          iface.dot1q_line = line_number
+        }
+        None => ()
+      }
+    } else if head == "arp" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "broadcast" &&
+      lower_ascii(tokens[2]) == "enable" {
+      iface.arp_broadcast = true
     } else if head == "shutdown" {
       iface.shutdown = true
       iface.shutdown_line = line_number
@@ -1952,6 +1973,106 @@ fn check_nat(
 }
 
 ///|
+/// 子接口名拆分：GigabitEthernet0/0/1.10 -> ("GigabitEthernet0/0/1", 10)，
+/// 普通接口返回 ("", -1)。
+fn subinterface_parts(name : String) -> (String, Int32) {
+  let chars = chars_of(name)
+  let mut dot = -1
+  for i in 0..<chars.length() {
+    if chars[i] == '.' {
+      dot = i
+    }
+  }
+  if dot <= 0 || dot >= chars.length() - 1 {
+    return ("", -1)
+  }
+  let parent = StringBuilder()
+  for i in 0..<dot {
+    parent.write_char(chars[i])
+  }
+  let suffix = StringBuilder()
+  for i in (dot + 1)..<chars.length() {
+    suffix.write_char(chars[i])
+  }
+  match parse_int(suffix.to_string()) {
+    Some(id) => (parent.to_string(), id)
+    None => ("", -1)
+  }
+}
+
+///|
+/// 检查 o：单臂路由子接口 dot1q 终结。
+/// - 子接口配了 IP 却没写 dot1q termination vid（带标签的帧进不来）
+/// - vid 超出 1-4094
+/// - 同一父接口下两个子接口终结同一个 vid（流量分不清进哪个子接口）
+/// - vid 与子接口编号不一致（实验约定俗成同号，不一致多半抄错，只提醒）
+/// - 配了 IP 和 vid 却没开 arp broadcast enable（ARP 广播过不去，只提醒）
+fn check_subinterfaces(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for iface in config.interfaces {
+    let (parent, sub_id) = subinterface_parts(iface.name)
+    if sub_id < 0 {
+      continue
+    }
+    if iface.dot1q_vid > 4094 || iface.dot1q_vid == 0 {
+      diagnostics.push(
+        error_diag(
+          iface.dot1q_line,
+          "子接口 \{iface.name} 的 dot1q termination vid \{iface.dot1q_vid} 超出 VLAN 范围 1-4094，这个 vid 不存在，带标签的帧没人接。",
+          "进 interface \{iface.name} 把 vid 改成实验的 VLAN 号，如 dot1q termination vid \{sub_id}",
+        ),
+      )
+    }
+    if iface.ip_text != "" && iface.dot1q_vid < 0 {
+      diagnostics.push(
+        error_diag(
+          iface.ip_line,
+          "子接口 \{iface.name} 配了 IP \{iface.ip_text}，但没写 dot1q termination vid。单臂路由靠这条命令认 VLAN 标签，没写的话交换机打了标签的帧到路由器就被丢掉，网关 ping 不通。",
+          "进 interface \{iface.name} 敲 dot1q termination vid \{sub_id}，再敲 arp broadcast enable",
+        ),
+      )
+    }
+    if iface.dot1q_vid >= 1 && iface.dot1q_vid <= 4094 &&
+      iface.dot1q_vid != sub_id {
+      diagnostics.push(
+        warning_diag(
+          iface.dot1q_line,
+          "子接口 \{iface.name} 终结的是 VLAN \{iface.dot1q_vid}，和子接口编号 \{sub_id} 不一致。实验里约定俗成子接口 .10 对 VLAN 10，不一致多半是抄错了一边，排错时很容易看花眼。",
+          "确认实验要求：要么把 vid 改成 \{sub_id}，要么把子接口改成 \{parent}.\{iface.dot1q_vid}",
+        ),
+      )
+    }
+    if iface.ip_text != "" && iface.dot1q_vid >= 1 &&
+      !iface.arp_broadcast {
+      diagnostics.push(
+        warning_diag(
+          iface.ip_line,
+          "子接口 \{iface.name} 配了 IP 和 dot1q 终结，但没敲 arp broadcast enable。子接口默认不转发 ARP 广播，终端找不到网关的 MAC，第一次 ping 就会卡住。",
+          "进 interface \{iface.name} 敲 arp broadcast enable",
+        ),
+      )
+    }
+    for other in config.interfaces {
+      let (other_parent, other_id) = subinterface_parts(other.name)
+      if other_id >= 0 && other_parent == parent &&
+        other.name != iface.name && iface.dot1q_vid >= 1 &&
+        other.dot1q_vid == iface.dot1q_vid &&
+        other.dot1q_line < iface.dot1q_line {
+        diagnostics.push(
+          error_diag(
+            iface.dot1q_line,
+            "子接口 \{iface.name} 和 \{other.name}（第 \{other.dot1q_line} 行）都终结 VLAN \{iface.dot1q_vid}。同一个父接口下两个子接口认同一个标签，流量不知道该进哪个子接口。",
+            "把其中一个子接口的 vid 改成它自己的 VLAN 号",
+          ),
+        )
+      }
+    }
+  }
+}
+
+///|
 /// 对整段配置做全部检查，结果按行号排序（同行错误排在提醒前面）。
 pub fn check_config(text : String) -> Array[Diagnostic] {
   let config = parse_config(text)
@@ -1970,6 +2091,7 @@ pub fn check_config(text : String) -> Array[Diagnostic] {
   check_vrrp(config, diagnostics)
   check_stp(config, diagnostics)
   check_nat(config, diagnostics)
+  check_subinterfaces(config, diagnostics)
   sort_diagnostics(diagnostics)
   diagnostics
 }
