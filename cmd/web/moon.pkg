@@ -1,0 +1,5 @@
+import {
+  "pharaoh20071001/vrp-lab-doctor" @doctor,
+}
+
+pkgtype(kind: "executable")

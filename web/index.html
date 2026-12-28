@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>华为实验配置体检 · vrp-lab-doctor</title>
+<meta name="description" content="贴入华为 VRP 配置，逐行体检：哪一行错了、为什么错、敲哪条命令改。纯本地运行，配置不上传。">
+<style>
+  :root{
+    --bg:#0b1220; --panel:#111a2e; --panel2:#0e1626; --line:#22304d;
+    --text:#e8eef9; --muted:#93a4c3; --accent:#3b82f6; --accent2:#22c55e;
+    --error:#f87171; --error-bg:rgba(248,113,113,.10);
+    --warn:#fbbf24; --warn-bg:rgba(251,191,36,.10);
+    --ok:#34d399; --ok-bg:rgba(52,211,153,.10);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1100px 500px at 80% -10%,#1d3a6e 0%,transparent 60%),
+               radial-gradient(800px 400px at -10% 0%,#123524 0%,transparent 55%),var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    min-height:100vh;
+  }
+  header{max-width:1240px;margin:0 auto;padding:28px 20px 6px}
+  .badge{display:inline-block;padding:3px 10px;border:1px solid var(--line);border-radius:999px;
+    color:var(--muted);font-size:12px;background:rgba(255,255,255,.03)}
+  h1{font-size:30px;margin:12px 0 6px;letter-spacing:.5px}
+  h1 .accent{color:var(--accent)}
+  .sub{color:var(--muted);font-size:15px;line-height:1.7;margin:0;max-width:760px}
+  .sub b{color:var(--text)}
+  main{max-width:1240px;margin:0 auto;padding:18px 20px 10px;
+    display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .panel{background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    box-shadow:0 12px 32px rgba(0,0,0,.35)}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:12px 16px;border-bottom:1px solid var(--line)}
+  .panel-head h2{font-size:15px;margin:0;font-weight:600}
+  .panel-head .hint{color:var(--muted);font-size:12px}
+  textarea{
+    width:100%;height:520px;resize:vertical;border:0;outline:none;display:block;
+    background:transparent;color:var(--text);padding:14px 16px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+    font-size:13.5px;line-height:1.65;tab-size:2;
+  }
+  textarea::placeholder{color:#5b6c8c}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}
+  button{
+    appearance:none;border:1px solid var(--line);background:#16233c;color:var(--text);
+    padding:10px 18px;border-radius:10px;font-size:14px;cursor:pointer;
+    transition:transform .05s ease,background .15s ease,border-color .15s ease;
+  }
+  button:hover{background:#1b2c4b;border-color:#2f4470}
+  button:active{transform:translateY(1px)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.primary:hover{background:#2f74e8}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .result-body{padding:14px 16px;min-height:520px}
+  .summary{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .chip{padding:5px 12px;border-radius:999px;font-size:13px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .chip.err{color:var(--error);border-color:rgba(248,113,113,.45);background:var(--error-bg)}
+  .chip.warn{color:var(--warn);border-color:rgba(251,191,36,.45);background:var(--warn-bg)}
+  .chip.ok{color:var(--ok);border-color:rgba(52,211,153,.45);background:var(--ok-bg)}
+  .empty{color:var(--muted);line-height:1.9;font-size:14px;padding:26px 6px;text-align:center}
+  .empty .big{font-size:34px;display:block;margin-bottom:8px}
+  .diag{border:1px solid var(--line);border-left-width:4px;border-radius:10px;
+    padding:12px 14px;margin-bottom:10px;background:rgba(255,255,255,.02);cursor:pointer}
+  .diag:hover{background:rgba(255,255,255,.045)}
+  .diag.error{border-left-color:var(--error)}
+  .diag.warning{border-left-color:var(--warn)}
+  .diag .meta{display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:12px}
+  .tag{padding:2px 8px;border-radius:6px;font-weight:600}
+  .tag.error{color:var(--error);background:var(--error-bg)}
+  .tag.warning{color:var(--warn);background:var(--warn-bg)}
+  .diag .line-no{color:var(--muted)}
+  .diag .jump{margin-left:auto;color:var(--accent);font-size:12px}
+  .diag p{margin:0 0 8px;line-height:1.75;font-size:14px}
+  .fix{background:#0a1120;border:1px dashed #2c3f63;border-radius:8px;padding:8px 10px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+    line-height:1.6;color:#a9c6ff;word-break:break-all}
+  .fix::before{content:"改法 ";color:var(--muted);font-family:inherit}
+  .pass{border:1px solid rgba(52,211,153,.45);background:var(--ok-bg);border-radius:10px;
+    padding:18px;line-height:1.85;font-size:14.5px}
+  .pass .big{font-size:20px;font-weight:700;color:var(--ok);display:block;margin-bottom:6px}
+  footer{max-width:1240px;margin:0 auto;padding:8px 20px 34px;color:var(--muted);
+    font-size:12.5px;line-height:1.9}
+  footer code{background:rgba(255,255,255,.06);padding:1px 6px;border-radius:5px}
+  .kbd-hint{color:#5b6c8c}
+  @media (max-width:860px){
+    main{grid-template-columns:1fr}
+    textarea{height:340px}
+    .result-body{min-height:220px}
+    h1{font-size:24px}
+    .toolbar button{flex:1;padding:12px 8px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">MoonBit 核心 · 纯本地运行 · 配置不上传</span>
+  <h1>华为实验配置体检 <span class="accent">vrp-lab-doctor</span></h1>
+  <p class="sub">把 eNSP / 华为设备里 <b>display current-configuration</b> 的配置贴进来，
+  逐行告诉你<b>第几行错了、为什么错、敲哪条命令改</b>。改完再贴回来体检，全绿了再去 ping。</p>
+</header>
+
+<main>
+  <section class="panel" aria-label="配置输入">
+    <div class="panel-head">
+      <h2>① 贴入配置</h2>
+      <span class="hint" id="line-count"></span>
+    </div>
+    <textarea id="config" spellcheck="false" autocomplete="off"
+      placeholder="在这里粘贴 VRP 配置，例如：&#10;&#10;vlan batch 10 20&#10;#&#10;interface GigabitEthernet0/0/1&#10; port link-type access&#10; port default vlan 10&#10;#&#10;interface Vlanif10&#10; ip address 192.168.10.1 255.255.255.0"></textarea>
+    <div class="toolbar">
+      <button class="primary" id="btn-check" type="button">开始体检</button>
+      <button id="btn-example" type="button">填入示例</button>
+      <button id="btn-clear" type="button">清空</button>
+      <span class="kbd-hint" style="align-self:center;font-size:12px">Ctrl / ⌘ + Enter 快速体检</span>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="体检报告">
+    <div class="panel-head">
+      <h2>② 体检报告</h2>
+      <span class="hint" id="version"></span>
+    </div>
+    <div class="result-body" id="result">
+      <div class="empty"><span class="big">🩺</span>
+        左边贴好配置，点「开始体检」<br>或者先点「填入示例」看看效果</div>
+    </div>
+    <div class="toolbar">
+      <button id="btn-copy" type="button" disabled>复制文字版报告</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  检查逻辑由 MoonBit 核心编译为 JavaScript（<code>doctor.js</code>，源文件 <code>cmd/web/main.mbt</code>），
+  与命令行版是同一份代码；本页离线双击打开也能用，所有计算都在你的浏览器里完成。
+  点任意一条诊断可以跳回左边对应的行。
+</footer>
+
+<script src="doctor.js"></script>
+<script>
+(function () {
+  "use strict";
+  var api = window.vrpLabDoctor;
+  var ta = document.getElementById("config");
+  var result = document.getElementById("result");
+  var btnCheck = document.getElementById("btn-check");
+  var btnExample = document.getElementById("btn-example");
+  var btnClear = document.getElementById("btn-clear");
+  var btnCopy = document.getElementById("btn-copy");
+  var lineCount = document.getElementById("line-count");
+  var versionEl = document.getElementById("version");
+  var lastReport = "";
+
+  if (!api) {
+    result.innerHTML = '<div class="empty"><span class="big">⚠️</span>' +
+      "检查核心 doctor.js 没加载成功。<br>请确认 index.html 和 doctor.js 在同一个文件夹里，" +
+      "或按 README 重新编译：<br><code>moon build --target js --release cmd/web</code></div>";
+    btnCheck.disabled = true;
+    btnExample.disabled = true;
+    return;
+  }
+  versionEl.textContent = "v" + api.version();
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function updateLineCount() {
+    var n = ta.value ? ta.value.split("\n").length : 0;
+    lineCount.textContent = n ? n + " 行" : "";
+  }
+
+  function jumpToLine(line) {
+    var lines = ta.value.split("\n");
+    if (line < 1 || line > lines.length) return;
+    var start = 0;
+    for (var i = 0; i < line - 1; i++) start += lines[i].length + 1;
+    ta.focus();
+    ta.setSelectionRange(start, start + lines[line - 1].length);
+    var lh = parseFloat(getComputedStyle(ta).lineHeight) || 22;
+    ta.scrollTop = Math.max(0, (line - 4) * lh);
+  }
+
+  function runCheck() {
+    var text = ta.value;
+    if (!text.trim()) {
+      result.innerHTML = '<div class="empty"><span class="big">📋</span>' +
+        "左边还是空的，先贴一段配置进来吧<br>没有现成的？点「填入示例」试试</div>";
+      btnCopy.disabled = true;
+      lastReport = "";
+      return;
+    }
+    var data;
+    try {
+      data = JSON.parse(api.checkJson(text));
+    } catch (e) {
+      result.innerHTML = '<div class="empty"><span class="big">⚠️</span>体检时出了点问题：' +
+        esc(e && e.message ? e.message : e) + "</div>";
+      return;
+    }
+    lastReport = api.report(text);
+    btnCopy.disabled = false;
+    var html = '<div class="summary">' +
+      '<span class="chip err">❌ 错误 ' + data.errors + "</span>" +
+      '<span class="chip warn">⚠️ 提醒 ' + data.warnings + "</span>" +
+      (data.errors === 0 && data.warnings === 0
+        ? '<span class="chip ok">✅ 全部通过</span>' : "") +
+      "</div>";
+    if (data.diagnostics.length === 0) {
+      html += '<div class="pass"><span class="big">✅ 体检通过</span>' +
+        "没发现已知问题。还 ping 不通的话，接着查工具看不到的部分：" +
+        "对端设备配置、PC 的 IP / 网关 / 掩码、线有没有接对口、" +
+        "接口物理状态（display interface brief）。</div>";
+    } else {
+      html += data.diagnostics.map(function (d) {
+        var isErr = d.severity === "error";
+        return '<article class="diag ' + (isErr ? "error" : "warning") +
+          '" data-line="' + d.line + '" title="点一下跳到配置的这一行">' +
+          '<div class="meta"><span class="tag ' + (isErr ? "error" : "warning") + '">' +
+          (isErr ? "错误" : "提醒") + '</span><span class="line-no">第 ' + d.line +
+          ' 行</span><span class="jump">跳到这一行 →</span></div>' +
+          "<p>" + esc(d.message) + "</p>" +
+          '<div class="fix">' + esc(d.fix) + "</div></article>";
+      }).join("");
+      html += '<p style="color:var(--muted);font-size:13px;line-height:1.8;margin:4px 2px">' +
+        "按行号从上往下改，改完再贴回来体检一遍，全绿了再去 ping，少走弯路。</p>";
+    }
+    result.innerHTML = html;
+    Array.prototype.forEach.call(result.querySelectorAll(".diag"), function (el) {
+      el.addEventListener("click", function () {
+        jumpToLine(parseInt(el.getAttribute("data-line"), 10));
+      });
+    });
+  }
+
+  btnCheck.addEventListener("click", runCheck);
+  btnExample.addEventListener("click", function () {
+    ta.value = api.exampleConfig();
+    updateLineCount();
+    runCheck();
+  });
+  btnClear.addEventListener("click", function () {
+    ta.value = "";
+    updateLineCount();
+    lastReport = "";
+    btnCopy.disabled = true;
+    result.innerHTML = '<div class="empty"><span class="big">🩺</span>' +
+      "已清空。左边贴好配置，点「开始体检」</div>";
+    ta.focus();
+  });
+  btnCopy.addEventListener("click", function () {
+    if (!lastReport) return;
+    function done() {
+      btnCopy.textContent = "已复制 ✓";
+      setTimeout(function () { btnCopy.textContent = "复制文字版报告"; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastReport).then(done, function () {
+        window.prompt("复制下面的报告：", lastReport);
+      });
+    } else {
+      window.prompt("复制下面的报告：", lastReport);
+    }
+  });
+  ta.addEventListener("input", updateLineCount);
+  ta.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") runCheck();
+  });
+  updateLineCount();
+})();
+</script>
+</body>
+</html>
