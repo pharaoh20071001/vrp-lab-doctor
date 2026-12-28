@@ -1,5 +1,18 @@
 # 更新日志
 
+## 0.3.0
+
+- 新增 BGP 基础检查：peer 缺 `as-number`、eBGP 邻居不在直连网段且未配多跳、`network` 宣告网段无路由对应。
+- 新增 VRRP 检查：虚拟 IP 与接口不同网段/与真实 IP 相同、优先级超出 1-254。
+- 新增 STP 检查：根桥优先级须为 4096 倍数、端口优先级须为 16 倍数。
+- 新增 NAT 检查：地址池起止写反、`nat outbound` 引用未定义 ACL/地址池、地址池包含接口 IP。
+- 新增多设备拓扑对比 `check_topology`/`topology_report` 与互联口两端对照 `check_link_pair`（模式、trunk 放行对称、PVID、直连网段、shutdown）。
+- 新增实验意图对照 `parse_intent`/`check_intent`/`intent_report`：预期 VLAN/网关/网段/trunk 放行/接口划分与实际配置逐项比对。
+- 新增命令行 `cmd/cli`（`--demo`/`--json`/`--color`/`--help`/`--version`，退出码 0/1/2）与库函数 `report_colored`/`exit_code_of`/`version`/`cli_usage`。
+- 解析修复：顶格的 bgp/ospf/vlan/acl/stp/sysname 视为新视图，漏写 `#` 分隔也不被接口块吞掉。
+- 示例集新增两台交换机对比配置；README 产品级升级（功能矩阵、同类对比、架构、路线图）。
+- 测试从 32 个增加到 63 个，含畸形输入鲁棒性测试，全部通过。
+
 ## 0.2.0
 
 - 新增 OSPF 基础检查：`network` 宣告网段里没有接口 IP、区域不一致提醒、接口 `ospf enable` 区域与宣告对不上。

@@ -8,19 +8,57 @@ import {
 // Values
 pub fn check_config(String) -> Array[Diagnostic]
 
+pub fn check_intent(String, LabIntent) -> Array[Diagnostic]
+
+pub fn check_link_pair(String, String, String, String) -> Array[Diagnostic]
+
+pub fn check_topology(String, String) -> Array[Diagnostic]
+
+pub fn cli_usage() -> String
+
 pub fn example_config() -> String
 
 pub fn example_report() -> String
 
+pub fn exit_code_of(String) -> Int32
+
+pub fn intent_report(String, String) -> String
+
 pub fn parse_config(String) -> ParsedConfig
+
+pub fn parse_intent(String) -> LabIntent
 
 pub fn report(String) -> String
 
+pub fn report_colored(String) -> String
+
 pub fn report_json(String) -> String
+
+pub fn topology_report(String, String) -> String
+
+pub fn version() -> String
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
+pub(all) struct BgpNetwork {
+  network_text : String
+  network_value : Int64
+  prefix : Int32
+  line : Int32
+}
+
+#derive(@debug.Debug)
+pub(all) struct BgpPeer {
+  peer_text : String
+  peer_value : Int64
+  line : Int32
+  mut as_number : Int32
+  mut as_line : Int32
+  mut multihop : Bool
+}
+
 #derive(@debug.Debug)
 pub(all) struct DhcpPool {
   name : String
@@ -67,6 +105,25 @@ pub(all) struct InterfaceConfig {
 }
 
 #derive(@debug.Debug)
+pub(all) struct LabIntent {
+  vlans : Array[Int32]
+  gateways : Array[(Int32, String, Int32)]
+  subnets : Array[(String, Int64, Int32)]
+  trunk_allow : Array[Int32]
+  access_assignments : Array[(String, Int32)]
+}
+
+#derive(@debug.Debug)
+pub(all) struct NatGroup {
+  id : String
+  start_text : String
+  start_value : Int64
+  end_text : String
+  end_value : Int64
+  line : Int32
+}
+
+#derive(@debug.Debug)
 pub(all) struct OspfNetwork {
   network_text : String
   network_value : Int64
@@ -87,6 +144,14 @@ pub(all) struct ParsedConfig {
   dhcp_enabled : Bool
   dhcp_pools : Array[DhcpPool]
   dhcp_global_ifaces : Array[(String, Int32)]
+  bgp_local_as : Int32
+  bgp_line : Int32
+  bgp_peers : Array[BgpPeer]
+  bgp_networks : Array[BgpNetwork]
+  vrrp_entries : Array[VrrpEntry]
+  stp_priorities : Array[(String, Int32, Int32)]
+  nat_groups : Array[NatGroup]
+  nat_outbounds : Array[(String, String, String, Int32)]
 }
 
 #derive(Eq, @debug.Debug)
@@ -103,6 +168,18 @@ pub(all) struct StaticRoute {
   nexthop_text : String
   nexthop_value : Int64
   line : Int32
+}
+
+#derive(@debug.Debug)
+pub(all) struct VrrpEntry {
+  iface_name : String
+  vrid : Int32
+  line : Int32
+  mut virtual_ip_text : String
+  mut virtual_ip_value : Int64
+  mut virtual_ip_line : Int32
+  mut priority : Int32
+  mut priority_line : Int32
 }
 
 // Type aliases

@@ -1,6 +1,10 @@
 # 华为实验配置体检 vrp-lab-doctor
 
-把 eNSP / 华为设备里的配置贴进来，逐行体检，用中文大白话告诉你：**第几行错了、为什么错、敲哪条命令改。**
+[![MoonBit](https://img.shields.io/badge/MoonBit-0.3.0-blue)](https://www.moonbitlang.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-63%20passed-brightgreen)](#测试)
+
+把 eNSP / 华为设备里的配置贴进来，逐行体检，用中文大白话报：**第几行错了、为什么错、敲哪条命令改。**
 
 纯 MoonBit 实现，无第三方依赖，配置只在本机处理、不上传。
 
@@ -11,6 +15,52 @@
 照着实验手册敲完一堆命令，最后 **ping 不通**。老师在忙、同学也卡着，只能一条一条命令回头查——是 VLAN 没建？接口没打开？网关网段写错了？trunk 口没放行？查半天不知道错在哪，一节实验课就耗过去了。
 
 这个工具就是把这一步自动化：贴入 `display current-configuration` 的配置文本，它逐行检查实验里最常见的坑，按行号排好，每条都给中文说明和修复命令。改完再贴回来体检，全绿了再去 ping。
+
+## 功能矩阵
+
+| 能力 | 入口 | 说明 |
+| --- | --- | --- |
+| 单机配置体检 | `check_config` / `report` | 14 类检查（见下表），行号+中文说明+修复命令 |
+| JSON 诊断 | `report_json` | 接编辑器、教学平台、脚本 |
+| 彩色终端报告 | `report_colored` | 错误红、提醒黄、通过绿 |
+| 退出码 | `exit_code_of` | 0 没错误 / 1 有错误，脚本与 CI 用 |
+| 两台设备拓扑对比 | `check_topology` / `topology_report` | VLAN 集合、网关网段、跨设备 IP 冲突 |
+| 互联口两端对照 | `check_link_pair` | access/trunk 模式、trunk 放行对称、PVID、直连网段、shutdown |
+| 实验意图对照 | `parse_intent` + `check_intent` / `intent_report` | 预期 VLAN/网关/网段/trunk 放行/接口划分 vs 实际配置 |
+| 命令行 | `moon run cmd/cli` | `--demo` / `--json` / `--color` / `--help` / `--version` |
+| 内置示例 | `moon run cmd/demo`、`examples/` | 正确配置、典型错误、两台交换机对比 |
+
+## 和同类工具的区别
+
+| | vrp-lab-doctor | Batfish | 企业级配置审计平台 |
+| --- | --- | --- | --- |
+| 定位 | 学生实验课排错 | 网络验证/形式化分析 | 运维合规审计 |
+| 语言 | 中文大白话+修复命令 | 英文，面向工程师 | 英文/专业术语 |
+| 部署 | 单文件库，贴文本即查 | 需部署服务+建模 | 商业授权、重部署 |
+| 实验意图对照 | ✅ 按实验手册逐项对 | ❌ | ❌ |
+| 两台设备互联对照 | ✅ trunk 对称等实验高频坑 | 部分 | 部分 |
+
+不拼大而全，只解决一件事：实验课上 ping 不通时，30 秒指出错在哪一行、怎么改。
+
+## 架构
+
+```
+配置文本 ──▶ parse_config（容错解析，保留行号，认不出的行跳过）
+                │
+                ├─▶ check_config        14 类单机检查
+                ├─▶ check_topology      两台设备整机对比
+                ├─▶ check_link_pair     互联口两端对照
+                └─▶ check_intent        实验意图对照
+                │
+                ▼
+        Array[Diagnostic]（行号/级别/中文说明/修复命令）
+                │
+                ├─▶ report / report_colored   人看的报告
+                ├─▶ report_json               机器读的 JSON
+                └─▶ exit_code_of              脚本退出码
+```
+
+设计原则：**宁可降为提醒、不要误报正常配置**；拿不准的只报提醒；畸形输入不崩溃（有专门鲁棒性测试）。
 
 ## 检查规则表
 
@@ -30,6 +80,15 @@
 | DHCP 服务未开/网段对不上 | 提醒 | 没敲 `dhcp enable`；地址池网段和 Vlanif 网段不一致 |
 | Eth-Trunk 成员问题 | 提醒 | 聚合口只有一个成员、成员口不存在、成员口误配 IP |
 | 接口描述不规范 | 提醒 | 描述和接口名一样/太短、两个接口描述完全相同 |
+| BGP 邻居缺 as-number | 错误 | `peer` 没写对端 AS 号，邻居建不起来 |
+| eBGP 邻居不在直连网段 | 错误 | eBGP peer 不在直连网段且没配 `ebgp-max-hop`/`connect-interface` |
+| BGP 宣告网段不存在 | 提醒 | `network` 宣告的网段无直连/静态路由对应，宣告不出去 |
+| VRRP 虚拟 IP 写错 | 错误 | 虚拟 IP 与接口不在同一网段、与真实 IP 相同、格式不对 |
+| VRRP 优先级超范围 | 错误 | 优先级不在 1-254（255 为地址拥有者专用） |
+| STP 优先级步长 | 错误 | 根桥优先级非 4096 倍数（0-61440）、端口优先级非 16 倍数（0-240） |
+| NAT 地址池写反 | 错误 | `nat address-group` 起始地址大于结束地址 |
+| NAT 引用未定义 | 错误 | `nat outbound` 引用的 ACL / address-group 没定义 |
+| NAT 地址池含接口 IP | 提醒 | 地址池包含本机接口 IP，转换后冲突 |
 
 ## 排错流程
 
@@ -37,7 +96,8 @@
 2. 贴进工具跑体检，先看【错误】再看【提醒】，按行号从上往下改；每条都给了修复命令，照着敲。
 3. 改完再贴回来体检一遍，直到报告说「✅ 体检通过」。
 4. 还 ping 不通时，按报告提示查工具看不到的部分：对端设备配置、PC 的 IP/网关/掩码、线有没有接对口、接口物理状态（`display interface brief`）。
-5. 两台设备互联的实验，两边的配置各体检一遍；trunk 两端放行的 VLAN、相连接口的区域号要人工对照一致。
+5. 两台设备互联的实验，用拓扑对比查两边对不上的地方：`check_topology` 对整机，`check_link_pair` 对互联口两端（trunk 放行不对称是最常见坑）。
+6. 有实验手册要求时，把预期写成意图文本（`vlan 10`、`gateway 10 192.168.10.1/24`、`trunk-allow 10 20`、`access 接口 vlan 10`），用 `intent_report` 逐项对照。
 
 示例配置在 `examples/`：`correct.cfg` 是配对的配置（零诊断），`typical-errors.cfg` 埋了常见坑，`expected-report.md` 是两份的预期报告。
 
@@ -53,9 +113,16 @@
 # 跑内置示例：一段埋了常见坑的配置 + 体检报告
 moon run cmd/demo
 
+# 命令行体检（退出码 0 没错误 / 1 有错误 / 2 参数不对）
+moon run cmd/cli -- --demo
+moon run cmd/cli -- --color "vlan batch 10"
+moon run cmd/cli -- --json "配置文本"
+
 # 跑测试
 moon test
 ```
+
+> 说明：MoonBit 同步标准库没有文件/stdin 读取 API，CLI 的配置文本走参数传入；作为库使用时把文件内容读成 `String` 调 `report`/`check_config` 即可。
 
 作为库使用：
 
@@ -64,6 +131,8 @@ let text = "...贴入你的 VRP 配置..."
 println(@doctor.report(text))          // 中文体检报告
 println(@doctor.report_json(text))     // JSON 诊断，接编辑器/脚本用
 let diags = @doctor.check_config(text) // 结构化诊断列表（行号/级别/说明/改法）
+println(@doctor.topology_report(a, b)) // 两台设备拓扑对比
+println(@doctor.intent_report(text, intent_text)) // 实验意图对照
 ```
 
 ## 示例
@@ -111,11 +180,16 @@ interface Vlanif20
 
 没问题时报告会明确说「✅ 体检通过」，并提示下一步查对端配置、PC 的 IP/网关和接线。
 
-## 计划
+## 测试
 
-- **多设备拓扑对照**：贴入两台设备的配置，查 trunk 两端 allow-pass 不一致、access/trunk 模式对不上、两端网关不在同一网段
-- **实验意图对照**：先填实验要求（哪个 VLAN、网关是多少），再和实际配置逐项对
-- 命令行版：从文件读配置（JSON 诊断已可通过 `report_json` 输出）
+63 个测试全部通过，覆盖每类检查的正/反例、多设备对比、意图对照、CLI 辅助函数，
+以及畸形输入鲁棒性（空输入、乱码、截断命令、超大 VLAN 范围、CRLF、重复接口块、超长行）。
+
+## 路线图
+
+- **0.4**：网页版（贴配置即查，零安装）；更多协议检查（IS-IS、MPLS 基础）
+- **0.5**：实验手册意图模板库（常见拓扑一键对照）；教师批改模式（批量配置打分表）
+- **长期**：接 eNSP 拓扑文件自动识别互联关系；mooncakes.io 发布
 
 ## AI 辅助开发说明
 
