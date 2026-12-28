@@ -26,6 +26,11 @@
     --editor-bg:#101619;
     --editor-text:#d9e4e0;
     --radius:24px;
+    /* Editor metrics: gutter, textarea and line highlight MUST share these
+       exact values, otherwise line numbers drift away from code lines. */
+    --code-font-size:13px;
+    --code-line-height:22px;
+    --code-pad-top:14px;
     --shadow:0 24px 60px -24px rgba(23,45,40,.28),0 4px 16px -6px rgba(23,45,40,.12);
     --ease:cubic-bezier(.22,1,.36,1);
   }
@@ -175,18 +180,28 @@
     border-bottom:1px solid rgba(255,255,255,.07);
     color:#8fa39c;font-size:12px;
   }
-  .editor-bar .fname{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c4d4ce}
-  .editor-bar .lang{margin-left:auto;letter-spacing:.14em;font-size:10.5px;font-weight:700;color:#5f736c}
+  .editor-bar svg{flex:none}
+  .editor-bar .fname{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c4d4ce;
+    min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .editor-bar .lang{
+    margin-left:auto;flex:none;white-space:nowrap;
+    letter-spacing:.14em;font-size:10.5px;font-weight:700;color:#5f736c;
+  }
   .editor-body{position:relative;display:flex;height:480px}
   .gutter{
-    flex:none;width:52px;padding:14px 0;overflow:hidden;text-align:right;
+    flex:none;width:52px;padding:var(--code-pad-top) 0;overflow:hidden;text-align:right;
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:12.5px;line-height:1.7;color:#54655f;
+    font-size:var(--code-font-size);line-height:var(--code-line-height);color:#54655f;
     border-right:1px solid rgba(255,255,255,.06);
     background:rgba(255,255,255,.018);
-    user-select:none;
+    user-select:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;
   }
-  .gutter span{display:block;padding-right:12px;position:relative;transition:color .2s}
+  .gutter span{
+    display:block;height:var(--code-line-height);line-height:var(--code-line-height);
+    padding-right:12px;position:relative;transition:color .2s;
+  }
   .gutter span.current{color:#7ee2cf;font-weight:700}
   .gutter span.err{color:#ff8a7a;font-weight:700}
   .gutter span.warn{color:#f5c15c;font-weight:700}
@@ -198,7 +213,7 @@
   .gutter span.warn::after{background:#f5b93f;box-shadow:0 0 8px rgba(245,185,63,.8)}
   .code-area{position:relative;flex:1;min-width:0}
   .line-hl{
-    position:absolute;left:0;right:0;height:21.25px;top:14px;pointer-events:none;
+    position:absolute;left:0;right:0;height:var(--code-line-height);top:var(--code-pad-top);pointer-events:none;
     background:rgba(126,226,207,.07);
     border-top:1px solid rgba(126,226,207,.10);border-bottom:1px solid rgba(126,226,207,.10);
     opacity:0;transition:opacity .2s;
@@ -211,11 +226,14 @@
   }
   textarea{
     position:relative;z-index:1;width:100%;height:100%;resize:none;border:0;outline:none;display:block;
+    margin:0;appearance:none;-webkit-appearance:none;border-radius:0;
     background:transparent;color:var(--editor-text);
-    padding:14px 16px;
+    padding:var(--code-pad-top) 16px;
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
-    font-size:13px;line-height:1.7;tab-size:2;caret-color:#2dd4bf;
+    font-size:var(--code-font-size);line-height:var(--code-line-height);
+    tab-size:2;caret-color:#2dd4bf;
     white-space:pre;overflow:auto;
+    -webkit-text-size-adjust:100%;text-size-adjust:100%;
   }
   textarea::placeholder{color:#5d7069}
   textarea::selection{background:rgba(45,212,191,.28)}
@@ -499,6 +517,9 @@
   .toast svg{width:15px;height:15px;color:#2dd4bf}
 
   @media (max-width:920px){
+    /* 16px stops iOS Safari auto-zooming on focus; gutter and textarea
+       scale together via the shared variables, so alignment is kept. */
+    :root{--code-font-size:16px;--code-line-height:26px;}
     .wrap{padding:14px 14px 32px}
     .hero{padding:26px 2px 20px}
     main{grid-template-columns:1fr}
@@ -671,8 +692,21 @@
   var lineCount = $("line-count"), reportMeta = $("report-meta"), fname = $("fname");
   var toast = $("toast"), toastText = $("toast-text");
 
-  var LINE_H = 22.1; /* 13px * 1.7 */
+  /* Must mirror --code-line-height / --code-pad-top in CSS. Read from the
+     computed style so the mobile 16px/26px metrics stay in sync too. */
+  var LINE_H = 22;
   var PAD_TOP = 14;
+  function syncCodeMetrics() {
+    try {
+      if (!window.getComputedStyle) return;
+      var cs = window.getComputedStyle(document.documentElement);
+      var lh = parseFloat(cs.getPropertyValue("--code-line-height"));
+      var pt = parseFloat(cs.getPropertyValue("--code-pad-top"));
+      if (lh > 0) LINE_H = lh;
+      if (pt >= 0) PAD_TOP = pt;
+    } catch (e) { /* keep desktop defaults */ }
+  }
+  syncCodeMetrics();
   var lastReport = "";
   var fixes = [];
   var lineMarks = {}; /* line -> "error" | "warning" */
@@ -793,6 +827,10 @@
   ta.addEventListener("scroll", function () {
     gutter.scrollTop = ta.scrollTop;
     positionHighlight(false);
+  });
+  window.addEventListener("resize", function () {
+    syncCodeMetrics();
+    renderGutter();
   });
   ta.addEventListener("click", syncCaret);
   ta.addEventListener("keyup", syncCaret);
