@@ -33,6 +33,9 @@
     --code-pad-top:14px;
     --shadow:0 24px 60px -24px rgba(23,45,40,.28),0 4px 16px -6px rgba(23,45,40,.12);
     --ease:cubic-bezier(.22,1,.36,1);
+    /* Scan sweep duration; JS SCAN_MS (1750) must stay in sync so the
+       report lands just as the line finishes its pass. */
+    --scan-duration:1.8s;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -238,15 +241,33 @@
   textarea::placeholder{color:#5d7069}
   textarea::selection{background:rgba(45,212,191,.28)}
   .scanline{
-    position:absolute;left:0;right:0;top:0;height:64px;z-index:3;pointer-events:none;opacity:0;
-    background:linear-gradient(180deg,transparent,rgba(45,212,191,.16) 55%,rgba(45,212,191,.5));
-    border-bottom:1px solid rgba(45,212,191,.85);
+    position:absolute;left:0;right:0;top:0;height:120px;z-index:3;pointer-events:none;opacity:0;
+    /* Trailing light band above the line: scanned code stays gently lit
+       behind the sweep, fading out upward like glass catching light. */
+    background:linear-gradient(180deg,
+      transparent 0%,
+      rgba(45,212,191,.05) 42%,
+      rgba(45,212,191,.14) 72%,
+      rgba(94,234,212,.30) 92%,
+      rgba(153,246,228,.42) 100%);
+    border-bottom:2px solid rgba(94,234,212,.95);
+    filter:drop-shadow(0 2px 10px rgba(45,212,191,.55))
+           drop-shadow(0 10px 26px rgba(45,212,191,.28));
+    will-change:transform,opacity;
   }
-  .editor-wrap.scanning .scanline{animation:scan .55s var(--ease)}
+  /* Bright core riding on the bottom edge of the band. */
+  .scanline::after{
+    content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+    background:linear-gradient(90deg,
+      transparent,rgba(204,251,241,.95) 18%,#ecfdf5 50%,
+      rgba(204,251,241,.95) 82%,transparent);
+  }
+  .editor-wrap.scanning .scanline{animation:scan var(--scan-duration) ease-in-out}
   @keyframes scan{
-    0%{opacity:0;transform:translateY(-70px)}
-    18%{opacity:1}
-    100%{opacity:0;transform:translateY(560px)}
+    0%{opacity:0;transform:translateY(-130px)}
+    10%{opacity:1}
+    86%{opacity:1}
+    100%{opacity:0;transform:translateY(600px)}
   }
   .drop-overlay{
     position:absolute;inset:10px;z-index:4;border-radius:14px;display:none;
@@ -1032,7 +1053,10 @@
     }
   }
 
-  /* ---------- check flow (short scan, then report) ---------- */
+  /* ---------- check flow (scan sweep, then report) ---------- */
+  /* Keep in sync with CSS --scan-duration (1.8s): report appears just as
+     the scan line finishes, not before it and not long after. */
+  var SCAN_MS = 1750;
   function runCheck() {
     if (checking) return;
     var text = ta.value;
@@ -1058,7 +1082,7 @@
     checking = true;
     btnCheck.disabled = true;
     btnCheck.classList.add("busy");
-    btnCheckLabel.textContent = "体检中";
+    btnCheckLabel.textContent = reduceMotion ? "体检中" : "正在逐行扫描…";
     editorWrap.classList.remove("scanning");
     void editorWrap.offsetWidth;
     if (!reduceMotion) editorWrap.classList.add("scanning");
@@ -1071,7 +1095,7 @@
       btnCopy.disabled = false;
       reportMeta.textContent = data.errors + " 错误 · " + data.warnings + " 提醒";
       renderReport(data);
-    }, reduceMotion ? 0 : 480);
+    }, reduceMotion ? 0 : SCAN_MS);
   }
 
   btnCheck.addEventListener("click", runCheck);
