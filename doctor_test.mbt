@@ -441,3 +441,23 @@ test "examples: correct config shape passes, typical errors are caught" {
   )
   assert_eq(errors.length(), 3)
 }
+
+///|
+test "report_json: counts, fields and escaping" {
+  let json = @vrp-lab-doctor.report_json(
+    (
+      #|vlan batch 10
+      #|interface GigabitEthernet0/0/1
+      #| port link-type access
+      #| port default vlan 30
+      #|
+    ),
+  )
+  assert_true(json.contains("\"errors\":1"))
+  assert_true(json.contains("\"warnings\":0"))
+  assert_true(json.contains("\"line\":4"))
+  assert_true(json.contains("\"severity\":\"error\""))
+  assert_true(json.contains("VLAN 30"))
+  let clean = @vrp-lab-doctor.report_json("vlan batch 10\n")
+  assert_eq(clean, "{\"errors\":0,\"warnings\":0,\"diagnostics\":[]}")
+}

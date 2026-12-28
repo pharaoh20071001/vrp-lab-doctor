@@ -1202,3 +1202,54 @@ pub fn example_config() -> String {
 pub fn example_report() -> String {
   report(example_config())
 }
+
+///|
+/// JSON 字符串转义：引号、反斜杠和控制字符。
+fn json_escape(text : String) -> String {
+  let out = StringBuilder()
+  for c in text {
+    match c {
+      '"' => out.write_string("\\\"")
+      '\\' => out.write_string("\\\\")
+      '\n' => out.write_string("\\n")
+      '\r' => out.write_string("\\r")
+      '\t' => out.write_string("\\t")
+      _ => out.write_char(c)
+    }
+  }
+  out.to_string()
+}
+
+///|
+/// 诊断列表的 JSON 输出，方便接编辑器、教学平台或脚本：
+/// {"errors":1,"warnings":0,"diagnostics":[{"line":4,"severity":"error",
+/// "message":"...","fix":"..."}]}
+pub fn report_json(text : String) -> String {
+  let diagnostics = check_config(text)
+  let mut errors = 0
+  let mut warnings = 0
+  for diag in diagnostics {
+    match diag.severity {
+      Error => errors += 1
+      Warning => warnings += 1
+    }
+  }
+  let out = StringBuilder()
+  out.write_string("{\"errors\":\{errors},\"warnings\":\{warnings},")
+  out.write_string("\"diagnostics\":[")
+  for i in 0..<diagnostics.length() {
+    if i > 0 {
+      out.write_string(",")
+    }
+    let diag = diagnostics[i]
+    let severity = match diag.severity {
+      Error => "error"
+      Warning => "warning"
+    }
+    out.write_string(
+      "{\"line\":\{diag.line},\"severity\":\"\{severity}\",\"message\":\"\{json_escape(diag.message)}\",\"fix\":\"\{json_escape(diag.fix)}\"}",
+    )
+  }
+  out.write_string("]}")
+  out.to_string()
+}
