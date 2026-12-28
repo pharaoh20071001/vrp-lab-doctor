@@ -71,6 +71,19 @@ pub(all) struct StaticRoute {
 }
 
 ///|
+/// 一个 DHCP 地址池（ip pool 视图）。
+#derive(Debug)
+pub(all) struct DhcpPool {
+  name : String
+  line : Int32
+  mut network_value : Int64
+  mut prefix : Int32
+  mut gateway_text : String
+  mut gateway_value : Int64
+  mut gateway_line : Int32
+}
+
+///|
 /// 整段配置解析结果：建过的 VLAN + 所有接口块 + OSPF 宣告。
 #derive(Debug)
 pub(all) struct ParsedConfig {
@@ -81,6 +94,9 @@ pub(all) struct ParsedConfig {
   static_routes : Array[StaticRoute]
   acls_defined : Array[String]
   acl_refs : Array[(String, String, Int32)]
+  dhcp_enabled : Bool
+  dhcp_pools : Array[DhcpPool]
+  dhcp_global_ifaces : Array[(String, Int32)]
 }
 
 // ---------- 基础字符串工具 ----------
@@ -467,6 +483,10 @@ pub fn parse_config(text : String) -> ParsedConfig {
   let static_routes : Array[StaticRoute] = []
   let acls_defined : Array[String] = []
   let acl_refs : Array[(String, String, Int32)] = []
+  let mut dhcp_enabled = false
+  let dhcp_pools : Array[DhcpPool] = []
+  let dhcp_global_ifaces : Array[(String, Int32)] = []
+  let mut current_pool = -1
   let lines = split_lines(text)
   let mut current = -1
   let mut in_ospf = false
@@ -482,6 +502,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
       current = -1
       in_ospf = false
       current_area = ""
+      current_pool = -1
       continue
     }
     if head == "ospf" && current < 0 {
@@ -563,6 +584,69 @@ pub fn parse_config(text : String) -> ParsedConfig {
       }
       current = -1
       in_ospf = false
+      continue
+    }
+    if head == "dhcp" &&
+      tokens.length() >= 2 &&
+      lower_ascii(tokens[1]) == "enable" {
+      dhcp_enabled = true
+      continue
+    }
+    if head == "ip" &&
+      tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "pool" {
+      dhcp_pools.push({
+        name: tokens[2],
+        line: line_number,
+        network_value: -1,
+        prefix: -1,
+        gateway_text: "",
+        gateway_value: -1,
+        gateway_line: 0,
+      })
+      current_pool = dhcp_pools.length() - 1
+      current = -1
+      in_ospf = false
+      continue
+    }
+    if current_pool >= 0 && head == "network" && tokens.length() >= 3 {
+      let pool = dhcp_pools[current_pool]
+      match parse_ipv4(tokens[1]) {
+        Some(v) => pool.network_value = v
+        None => ()
+      }
+      // network 192.168.10.0 mask 255.255.255.0 / network 192.168.10.0 mask 24
+      let mask_index = if tokens.length() >= 4 &&
+        lower_ascii(tokens[2]) == "mask" {
+        3
+      } else {
+        2
+      }
+      if mask_index < tokens.length() {
+        if tokens[mask_index].contains(".") {
+          match mask_to_prefix(tokens[mask_index]) {
+            Some(v) => pool.prefix = v
+            None => ()
+          }
+        } else {
+          match parse_int(tokens[mask_index]) {
+            Some(v) => pool.prefix = v
+            None => ()
+          }
+        }
+      }
+      continue
+    }
+    if current_pool >= 0 &&
+      head == "gateway-list" &&
+      tokens.length() >= 2 {
+      let pool = dhcp_pools[current_pool]
+      pool.gateway_text = tokens[1]
+      pool.gateway_line = line_number
+      match parse_ipv4(tokens[1]) {
+        Some(v) => pool.gateway_value = v
+        None => ()
+      }
       continue
     }
     if head == "acl" && tokens.length() >= 2 {
@@ -685,6 +769,11 @@ pub fn parse_config(text : String) -> ParsedConfig {
           acl_refs.push((iface.name, tokens[ref_index], line_number))
         }
       }
+    } else if head == "dhcp" &&
+      tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "select" &&
+      lower_ascii(tokens[2]) == "global" {
+      dhcp_global_ifaces.push((iface.name, line_number))
     } else if head == "shutdown" {
       iface.shutdown = true
       iface.shutdown_line = line_number
@@ -695,7 +784,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
       iface.shutdown_line = 0
     }
   }
-  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, }
+  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, }
 }
 
 // ---------- 五类检查 ----------
@@ -1133,6 +1222,73 @@ fn check_acl_refs(
 }
 
 ///|
+/// 检查 i：DHCP 基础问题。
+/// - 接口 dhcp select global 但一个 ip pool 都没建（终端拿不到地址）
+/// - 没敲 dhcp enable 就配了 DHCP（服务根本没开）
+/// - 地址池网段和任何 Vlanif/接口网段都对不上
+/// - gateway-list 的网关不在地址池网段里
+fn check_dhcp(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for (iface_name, line) in config.dhcp_global_ifaces {
+    if config.dhcp_pools.length() == 0 {
+      diagnostics.push(
+        error_diag(
+          line,
+          "接口 \{iface_name} 配了 dhcp select global，但整段配置里一个 ip pool 地址池都没建。没有地址池，终端接进来也拿不到 IP。",
+          "先敲 ip pool 名字，进去配 network 网段和 gateway-list 网关",
+        ),
+      )
+    }
+    if !config.dhcp_enabled {
+      diagnostics.push(
+        warning_diag(
+          line,
+          "接口 \{iface_name} 配了 DHCP，但配置里没看到 dhcp enable，DHCP 服务没开的话地址发不出去。",
+          "在 system-view 敲 dhcp enable",
+        ),
+      )
+    }
+  }
+  for pool in config.dhcp_pools {
+    if pool.network_value < 0 || pool.prefix < 0 {
+      continue
+    }
+    let pool_net = network_of(pool.network_value, pool.prefix)
+    let pool_end = pool_net + subnet_size(pool.prefix) - 1
+    if pool.gateway_value >= 0 &&
+      (pool.gateway_value < pool_net || pool.gateway_value > pool_end) {
+      diagnostics.push(
+        error_diag(
+          pool.gateway_line,
+          "地址池 \{pool.name} 的网关 \{pool.gateway_text} 不在地址池网段里。网关一般就是对应 Vlanif 的 IP，写错了终端拿到地址也上不了网。",
+          "把 gateway-list 改成这个网段里 Vlanif 的 IP",
+        ),
+      )
+    }
+    let mut matched = false
+    for iface in config.interfaces {
+      if iface.ip_value >= 0 && iface.prefix >= 0 && iface.mask_valid {
+        let net = network_of(iface.ip_value, iface.prefix)
+        if net == pool_net && iface.prefix == pool.prefix {
+          matched = true
+        }
+      }
+    }
+    if !matched {
+      diagnostics.push(
+        warning_diag(
+          pool.line,
+          "地址池 \{pool.name} 的网段和本机任何 Vlanif/接口的网段都对不上。地址池要和终端所在 VLAN 的网关网段一致，不然发出去的地址用不了。",
+          "对照 Vlanif 的 IP 改地址池 network，如 Vlanif10 是 192.168.10.1/24，地址池就写 network 192.168.10.0 mask 255.255.255.0",
+        ),
+      )
+    }
+  }
+}
+
+///|
 /// 对整段配置做全部检查，结果按行号排序（同行错误排在提醒前面）。
 pub fn check_config(text : String) -> Array[Diagnostic] {
   let config = parse_config(text)
@@ -1145,6 +1301,7 @@ pub fn check_config(text : String) -> Array[Diagnostic] {
   check_ospf(config, diagnostics)
   check_static_routes(config, diagnostics)
   check_acl_refs(config, diagnostics)
+  check_dhcp(config, diagnostics)
   sort_diagnostics(diagnostics)
   diagnostics
 }

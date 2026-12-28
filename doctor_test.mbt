@@ -486,3 +486,54 @@ test "acl: traffic-filter referencing undefined acl is an error" {
   assert_eq(errors.length(), 1)
   assert_true(errors[0].message.contains("ACL 3000"))
 }
+
+///|
+test "dhcp: pool matching vlanif with gateway passes" {
+  let text =
+    #|dhcp enable
+    #|#
+    #|ip pool vlan10
+    #| network 192.168.10.0 mask 255.255.255.0
+    #| gateway-list 192.168.10.1
+    #|#
+    #|vlan batch 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #| dhcp select global
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "dhcp: select global without any pool is an error" {
+  let errors = errors_of(
+    (
+      #|dhcp enable
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #| dhcp select global
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("ip pool"))
+}
+
+///|
+test "dhcp: gateway outside pool and pool subnet mismatch" {
+  let diags = @vrp-lab-doctor.check_config(
+    (
+      #|dhcp enable
+      #|ip pool wrong
+      #| network 192.168.99.0 mask 24
+      #| gateway-list 192.168.10.1
+      #|#
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #|
+    ),
+  )
+  assert_eq(diags.length(), 2)
+}

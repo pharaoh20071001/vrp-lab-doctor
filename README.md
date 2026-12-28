@@ -26,6 +26,8 @@
 | 静态路由下一跳不可达 | 错误 | 下一跳不在本机任何直连网段里 |
 | 静态路由目标与直连重叠 | 提醒 | 目标网段和直连网段重叠，直连优先级更高，这条路由不会生效 |
 | ACL 引用未定义 | 错误 | `traffic-filter` 引用的 ACL 没用 `acl number/name` 定义过 |
+| DHCP 无地址池/网关写错 | 错误 | `dhcp select global` 但没建 `ip pool`；`gateway-list` 网关不在地址池网段里 |
+| DHCP 服务未开/网段对不上 | 提醒 | 没敲 `dhcp enable`；地址池网段和 Vlanif 网段不一致 |
 
 ## 排错流程
 
@@ -109,7 +111,6 @@ interface Vlanif20
 
 ## 计划
 
-- **DHCP 检查**：DHCP 地址池与 Vlanif 网段不一致
 - **Eth-Trunk 检查**：成员口缺失、单成员聚合、成员口误配 IP
 - **多设备拓扑对照**：贴入两台设备的配置，查 trunk 两端 allow-pass 不一致、access/trunk 模式对不上、两端网关不在同一网段
 - **实验意图对照**：先填实验要求（哪个 VLAN、网关是多少），再和实际配置逐项对
