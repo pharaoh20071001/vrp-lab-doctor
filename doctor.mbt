@@ -59,6 +59,15 @@ pub(all) struct InterfaceConfig {
   mut dhcp_select_relay : Bool
   mut dhcp_select_relay_line : Int32
   mut dhcp_relay_servers : Array[(String, Int32)]
+  mut dhcp_snooping_enable : Bool
+  mut dhcp_snooping_line : Int32
+  mut dhcp_snooping_trust : Bool
+  mut port_security_enable : Bool
+  mut port_security_line : Int32
+  mut port_security_max_mac : Int32
+  mut port_security_max_mac_line : Int32
+  mut port_security_sticky : Bool
+  mut port_security_sticky_line : Int32
 }
 
 ///|
@@ -176,6 +185,12 @@ pub(all) struct ParsedConfig {
   ip_prefixes_defined : Array[(String, Int32)]
   route_policy_refs : Array[(String, Int32)]
   ip_prefix_refs : Array[(String, Int32)]
+  dhcp_snooping_global : Bool
+  dhcp_snooping_global_line : Int32
+  stelnet_line : Int32
+  ssh_users : Array[(String, Int32)]
+  rsa_key_line : Int32
+  vty_protocols : Array[(String, Int32)]
 }
 
 // ---------- 基础字符串工具 ----------
@@ -490,6 +505,15 @@ fn new_interface(name : String, line : Int32) -> InterfaceConfig {
     dhcp_select_relay: false,
     dhcp_select_relay_line: 0,
     dhcp_relay_servers: [],
+    dhcp_snooping_enable: false,
+    dhcp_snooping_line: 0,
+    dhcp_snooping_trust: false,
+    port_security_enable: false,
+    port_security_line: 0,
+    port_security_max_mac: -1,
+    port_security_max_mac_line: 0,
+    port_security_sticky: false,
+    port_security_sticky_line: 0,
   }
 }
 
@@ -598,7 +622,16 @@ pub fn parse_config(text : String) -> ParsedConfig {
   let ip_prefixes_defined : Array[(String, Int32)] = []
   let route_policy_refs : Array[(String, Int32)] = []
   let ip_prefix_refs : Array[(String, Int32)] = []
+  let mut dhcp_snooping_global = false
+  let mut dhcp_snooping_global_line = 0
+  let mut stelnet_line = 0
+  let ssh_users : Array[(String, Int32)] = []
+  let mut rsa_key_line = 0
+  let vty_protocols : Array[(String, Int32)] = []
   let mut in_vty = false
+  // 接口名二分查找索引（按小写名排序）：大配置几千行时避免逐个线性扫接口表
+  let sorted_iface_names : Array[String] = []
+  let sorted_iface_index : Array[Int32] = []
   let lines = split_lines(text)
   let mut current = -1
   let mut in_ospf = false
@@ -899,6 +932,51 @@ pub fn parse_config(text : String) -> ParsedConfig {
       dhcp_enabled = true
       continue
     }
+    if current < 0 && head == "dhcp" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "snooping" &&
+      lower_ascii(tokens[2]) == "enable" {
+      dhcp_snooping_global = true
+      dhcp_snooping_global_line = line_number
+      continue
+    }
+    if current < 0 && head == "undo" && tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "dhcp" &&
+      lower_ascii(tokens[2]) == "snooping" &&
+      lower_ascii(tokens[3]) == "enable" {
+      dhcp_snooping_global = false
+      dhcp_snooping_global_line = 0
+      continue
+    }
+    if !indented && head == "stelnet" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "server" &&
+      lower_ascii(tokens[2]) == "enable" {
+      stelnet_line = line_number
+      current = -1
+      in_vty = false
+      continue
+    }
+    if !indented && head == "undo" && tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "stelnet" &&
+      lower_ascii(tokens[2]) == "server" &&
+      lower_ascii(tokens[3]) == "enable" {
+      stelnet_line = 0
+      continue
+    }
+    if !indented && head == "ssh" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "user" {
+      // 只记用户名与行号（报告里用），认证细节不保存
+      ssh_users.push((tokens[2], line_number))
+      current = -1
+      in_vty = false
+      continue
+    }
+    if !indented && head == "rsa" && tokens.length() >= 2 &&
+      lower_ascii(tokens[1]) == "local-key-pair" {
+      rsa_key_line = line_number
+      current = -1
+      in_vty = false
+      continue
+    }
     if head == "ip" &&
       tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "pool" {
@@ -1069,6 +1147,11 @@ pub fn parse_config(text : String) -> ParsedConfig {
       vty_auth_modes.push((lower_ascii(tokens[1]), line_number))
       continue
     }
+    if in_vty && head == "protocol" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "inbound" {
+      vty_protocols.push((lower_ascii(tokens[2]), line_number))
+      continue
+    }
     if head == "local-user" && tokens.length() >= 2 {
       // 只数个数：用户名和密码都不保存、不出现在报告里。
       local_user_count += 1
@@ -1079,17 +1162,25 @@ pub fn parse_config(text : String) -> ParsedConfig {
       in_ospf = false
       in_bgp = false
       let name = tokens[1]
-      let mut found = -1
-      for i in 0..<interfaces.length() {
-        if lower_ascii(interfaces[i].name) == lower_ascii(name) {
-          found = i
+      let lower_name = lower_ascii(name)
+      let mut lo = 0
+      let mut hi = sorted_iface_names.length()
+      while lo < hi {
+        let mid = (lo + hi) / 2
+        if sorted_iface_names[mid] < lower_name {
+          lo = mid + 1
+        } else {
+          hi = mid
         }
       }
-      if found >= 0 {
-        current = found
+      if lo < sorted_iface_names.length() &&
+        sorted_iface_names[lo] == lower_name {
+        current = sorted_iface_index[lo]
       } else {
         interfaces.push(new_interface(name, line_number))
         current = interfaces.length() - 1
+        sorted_iface_names.insert(lo, lower_name)
+        sorted_iface_index.insert(lo, current)
       }
       continue
     }
@@ -1291,6 +1382,42 @@ pub fn parse_config(text : String) -> ParsedConfig {
         }
         None => ()
       }
+    } else if head == "dhcp" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "snooping" &&
+      lower_ascii(tokens[2]) == "enable" {
+      iface.dhcp_snooping_enable = true
+      iface.dhcp_snooping_line = line_number
+    } else if head == "dhcp" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "snooping" &&
+      lower_ascii(tokens[2]) == "trust" {
+      iface.dhcp_snooping_trust = true
+    } else if head == "undo" && tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "dhcp" &&
+      lower_ascii(tokens[2]) == "snooping" &&
+      lower_ascii(tokens[3]) == "enable" {
+      iface.dhcp_snooping_enable = false
+      iface.dhcp_snooping_line = 0
+    } else if head == "port-security" && tokens.length() >= 2 &&
+      lower_ascii(tokens[1]) == "enable" {
+      iface.port_security_enable = true
+      iface.port_security_line = line_number
+    } else if head == "port-security" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "max-mac-num" {
+      match parse_int(tokens[2]) {
+        Some(v) => {
+          iface.port_security_max_mac = v
+          iface.port_security_max_mac_line = line_number
+        }
+        None => {
+          iface.port_security_max_mac = 0
+          iface.port_security_max_mac_line = line_number
+        }
+      }
+    } else if head == "port-security" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "mac-address" &&
+      lower_ascii(tokens[2]) == "sticky" {
+      iface.port_security_sticky = true
+      iface.port_security_sticky_line = line_number
     } else if head == "shutdown" {
       iface.shutdown = true
       iface.shutdown_line = line_number
@@ -1320,7 +1447,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
       iface.dhcp_relay_servers = kept
     }
   }
-  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, vrrp_entries, stp_priorities, nat_groups, nat_outbounds, snmp_default_communities, telnet_line, vty_auth_modes, local_user_count, route_policies_defined, route_policies_with_node, ip_prefixes_defined, route_policy_refs, ip_prefix_refs, }
+  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, vrrp_entries, stp_priorities, nat_groups, nat_outbounds, snmp_default_communities, telnet_line, vty_auth_modes, local_user_count, route_policies_defined, route_policies_with_node, ip_prefixes_defined, route_policy_refs, ip_prefix_refs, dhcp_snooping_global, dhcp_snooping_global_line, stelnet_line, ssh_users, rsa_key_line, vty_protocols, }
 }
 
 // ---------- 五类检查 ----------
@@ -2538,6 +2665,123 @@ fn check_route_policy(
   }
 }
 
+
+///|
+/// 检查 t：DHCP Snooping 与端口安全完整性（接入层防私接/防伪 DHCP）。
+/// - 接口开了 dhcp snooping enable，全局却没 dhcp snooping enable（不生效）
+/// - 全局开了 snooping，却没有一个接口配 dhcp snooping trust
+///   （上行口不信任，合法 DHCP 服务器的应答也会被丢，终端拿不到 IP）
+/// - port-security max-mac-num / sticky 配了却没 port-security enable（不生效）
+/// - max-mac-num 小于 1（写错，端口学不到任何 MAC）
+fn check_snooping_port_security(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  let mut any_trust = false
+  for iface in config.interfaces {
+    if iface.dhcp_snooping_trust {
+      any_trust = true
+    }
+    if iface.dhcp_snooping_enable && !config.dhcp_snooping_global {
+      diagnostics.push(
+        error_diag(
+          iface.dhcp_snooping_line,
+          "接口 \{iface.name} 配了 dhcp snooping enable，但 system-view 里没敲全局 dhcp snooping enable，接口上的 snooping 不生效，私接的假 DHCP 服务器照样能给终端发错 IP。",
+          "在 system-view 补敲 dhcp snooping enable，再回接口确认 dhcp snooping enable",
+        ),
+      )
+    }
+    if iface.port_security_max_mac >= 0 && iface.port_security_max_mac < 1 {
+      diagnostics.push(
+        error_diag(
+          iface.port_security_max_mac_line,
+          "接口 \{iface.name} 的 port-security max-mac-num 是 \{iface.port_security_max_mac}，小于 1 等于不许学任何 MAC，正常终端接上也通不了，多半是数字写错了。",
+          "把 port-security max-mac-num 改成实验要求的正整数，如 port-security max-mac-num 2",
+        ),
+      )
+    } else if iface.port_security_max_mac >= 1 &&
+      !iface.port_security_enable {
+      diagnostics.push(
+        warning_diag(
+          iface.port_security_max_mac_line,
+          "接口 \{iface.name} 配了 port-security max-mac-num \{iface.port_security_max_mac}，但没配 port-security enable，端口安全没启用，MAC 数量限制不生效，私接小交换机也拦不住。",
+          "在接口视图补敲 port-security enable，或删掉不用的 max-mac-num",
+        ),
+      )
+    }
+    if iface.port_security_sticky && !iface.port_security_enable {
+      diagnostics.push(
+        warning_diag(
+          iface.port_security_sticky_line,
+          "接口 \{iface.name} 配了 port-security mac-address sticky（粘性 MAC），但没配 port-security enable，粘性学习不生效，重启后学到的 MAC 全丢。",
+          "在接口视图补敲 port-security enable，或删掉不用的 sticky 配置",
+        ),
+      )
+    }
+  }
+  if config.dhcp_snooping_global && !any_trust {
+    diagnostics.push(
+      warning_diag(
+        config.dhcp_snooping_global_line,
+        "全局开了 dhcp snooping enable，但没有一个接口配 dhcp snooping trust。连 DHCP 服务器的上行口不设信任，合法服务器的应答报文也会被当成伪造的丢掉，终端全都拿不到 IP。",
+        "在连 DHCP 服务器/上行方向的接口视图敲 dhcp snooping trust，用户口不要配 trust",
+      ),
+    )
+  }
+}
+
+///|
+/// 检查 u：SSH 远程登录完整性（与检查 p 的免认证/AAA 互补，盯 SSH 本身）。
+/// - VTY 只允许 ssh（protocol inbound ssh）却没 stelnet server enable（连不上）
+/// - 开了 stelnet server enable 却没建 ssh user（没账号可登录，只提醒）
+/// - 建了 ssh user 却没开 stelnet server enable（配置白配，只提醒）
+/// - 开了 SSH 却没生成 RSA 密钥对 rsa local-key-pair create（只提醒）
+fn check_ssh_login(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for (protocol, line) in config.vty_protocols {
+    if protocol == "ssh" && config.stelnet_line == 0 {
+      diagnostics.push(
+        error_diag(
+          line,
+          "VTY 设成了只允许 SSH 登录（protocol inbound ssh），但整段配置里没敲 stelnet server enable，SSH 服务根本没开，远程谁都连不进来，只能接 console 线。",
+          "在 system-view 敲 stelnet server enable，并确认已建 ssh user 和 RSA 密钥对",
+        ),
+      )
+    }
+  }
+  if config.stelnet_line > 0 && config.ssh_users.length() == 0 {
+    diagnostics.push(
+      warning_diag(
+        config.stelnet_line,
+        "开了 SSH 服务（stelnet server enable），但没看到 ssh user 配置。SSH 登录要先有 ssh user 指定认证方式，只开服务没建用户，远程登录会卡在认证这一步。",
+        "敲 ssh user 你的用户名 authentication-type password，并在 aaa 视图建同名 local-user（service-type ssh）",
+      ),
+    )
+  }
+  if config.stelnet_line == 0 {
+    for (name, line) in config.ssh_users {
+      diagnostics.push(
+        warning_diag(
+          line,
+          "建了 ssh user \{name}，但没敲 stelnet server enable，SSH 服务没开，这个用户配置暂时不生效，远程还是连不进来。",
+          "在 system-view 补敲 stelnet server enable，或删掉不用的 ssh user",
+        ),
+      )
+    }
+  }
+  if config.stelnet_line > 0 && config.rsa_key_line == 0 {
+    diagnostics.push(
+      warning_diag(
+        config.stelnet_line,
+        "开了 SSH 服务，但配置里没看到 rsa local-key-pair create。SSH 服务端需要 RSA 密钥对，没生成密钥时服务可能起不来或首次登录异常。",
+        "在 system-view 敲 rsa local-key-pair create 生成密钥对（按提示选密钥长度）",
+      ),
+    )
+  }
+}
+
 ///|
 /// 对整段配置做全部检查，结果按行号排序（同行错误排在提醒前面）。
 pub fn check_config(text : String) -> Array[Diagnostic] {
@@ -2562,6 +2806,8 @@ pub fn check_config(text : String) -> Array[Diagnostic] {
   check_mtu(config, diagnostics)
   check_dhcp_relay(config, diagnostics)
   check_route_policy(config, diagnostics)
+  check_snooping_port_security(config, diagnostics)
+  check_ssh_login(config, diagnostics)
   sort_diagnostics(diagnostics)
   diagnostics
 }
@@ -3273,7 +3519,7 @@ pub fn intent_json(config_text : String, intent_text : String) -> String {
 ///|
 /// 工具版本号。
 pub fn version() -> String {
-  "0.5.0"
+  "0.6.0"
 }
 
 ///|

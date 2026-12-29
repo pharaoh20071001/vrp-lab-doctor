@@ -11,7 +11,7 @@ fn main {
     if arg == "--help" || arg == "-h" {
       println(@doctor.cli_usage())
       @env.exit(0)
-    } else if arg == "--version" {
+    } else if arg == "--version" || arg == "-v" {
       println(@doctor.version())
       @env.exit(0)
     } else if arg == "--json" {
@@ -20,6 +20,11 @@ fn main {
       color = true
     } else if arg == "--demo" {
       demo = true
+    } else if arg.length() >= 2 && arg[0] == '-' && arg[1] == '-' {
+      // 不认识的 --选项 是参数错误，不要当成配置文本体检
+      println("不认识的选项：\{arg}\n")
+      println(@doctor.cli_usage())
+      @env.exit(2)
     } else {
       parts.push(arg)
     }

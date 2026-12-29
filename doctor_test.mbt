@@ -1006,7 +1006,7 @@ test "cli helpers: exit code, colored report, version, usage" {
   assert_true(
     @vrp-lab-doctor.report_colored("vlan batch 10\n").contains("体检通过"),
   )
-  assert_eq(@vrp-lab-doctor.version(), "0.5.0")
+  assert_eq(@vrp-lab-doctor.version(), "0.6.0")
   assert_true(@vrp-lab-doctor.cli_usage().contains("--demo"))
 }
 
@@ -1223,7 +1223,9 @@ test "check p: custom community and undo telnet pass" {
     #|snmp-agent community read not-the-default
     #|telnet server enable
     #|undo telnet server enable
+    #|rsa local-key-pair create
     #|stelnet server enable
+    #|ssh user labadmin authentication-type password
     #|
   assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
 }
@@ -1268,6 +1270,9 @@ test "check p: vty aaa with local-user passes, console none not reported" {
     #|user-interface vty 0 4
     #| authentication-mode aaa
     #| protocol inbound ssh
+    #|rsa local-key-pair create
+    #|stelnet server enable
+    #|ssh user labadmin authentication-type password
     #|
   assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
 }
@@ -1672,6 +1677,162 @@ test "intent_json: shape, counts and clean match" {
 }
 
 ///|
-test "version is 0.5.0" {
-  assert_eq(@vrp-lab-doctor.version(), "0.5.0")
+test "version is 0.6.0" {
+  assert_eq(@vrp-lab-doctor.version(), "0.6.0")
+}
+
+///|
+test "check t: interface snooping without global enable is error" {
+  let text =
+    #|interface GigabitEthernet0/0/1
+    #| port link-type access
+    #| dhcp snooping enable
+    #|
+  assert_eq(errors_of(text).length(), 1)
+  assert_true(errors_of(text)[0].message.contains("全局"))
+}
+
+///|
+test "check t: global snooping without trust port warns, with trust clean" {
+  let no_trust =
+    #|dhcp snooping enable
+    #|interface GigabitEthernet0/0/1
+    #| dhcp snooping enable
+    #|
+  assert_eq(warnings_of(no_trust).length(), 1)
+  let clean =
+    #|dhcp snooping enable
+    #|interface GigabitEthernet0/0/1
+    #| dhcp snooping enable
+    #|interface GigabitEthernet0/0/24
+    #| dhcp snooping trust
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(clean).length(), 0)
+}
+
+///|
+test "check t: port-security max-mac and sticky without enable warn" {
+  let text =
+    #|interface GigabitEthernet0/0/1
+    #| port-security max-mac-num 2
+    #| port-security mac-address sticky
+    #|
+  assert_eq(warnings_of(text).length(), 2)
+  let clean =
+    #|interface GigabitEthernet0/0/1
+    #| port-security enable
+    #| port-security max-mac-num 2
+    #| port-security mac-address sticky
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(clean).length(), 0)
+}
+
+///|
+test "check t: port-security max-mac-num zero is error" {
+  let text =
+    #|interface GigabitEthernet0/0/1
+    #| port-security enable
+    #| port-security max-mac-num 0
+    #|
+  assert_eq(errors_of(text).length(), 1)
+}
+
+///|
+test "check u: vty ssh only without stelnet server is error" {
+  let text =
+    #|user-interface vty 0 4
+    #| authentication-mode aaa
+    #| protocol inbound ssh
+    #|aaa
+    #| local-user labadmin password cipher labpass
+    #| local-user labadmin service-type ssh
+    #|
+  assert_eq(errors_of(text).length(), 1)
+  assert_true(errors_of(text)[0].message.contains("stelnet"))
+}
+
+///|
+test "check u: complete ssh login config is clean" {
+  let text =
+    #|rsa local-key-pair create
+    #|stelnet server enable
+    #|ssh user labadmin authentication-type password
+    #|user-interface vty 0 4
+    #| authentication-mode aaa
+    #| protocol inbound ssh
+    #|aaa
+    #| local-user labadmin password cipher labpass
+    #| local-user labadmin service-type ssh
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "check u: stelnet without ssh user and rsa key warns twice" {
+  let text = "stelnet server enable\n"
+  assert_eq(warnings_of(text).length(), 2)
+}
+
+///|
+test "robustness: empty, comments only and garbage do not crash" {
+  assert_eq(@vrp-lab-doctor.check_config("").length(), 0)
+  assert_eq(@vrp-lab-doctor.check_config("#\n# 只有注释\nreturn\n").length(), 0)
+  let garbage = "!!!@@@###\n这不是配置 abc def\ninterface\nip address\nvlan batch\n\u{0}\u{1} binary-ish\n"
+  let _ = @vrp-lab-doctor.check_config(garbage)
+  assert_true(@vrp-lab-doctor.report(garbage).contains("体检报告"))
+  assert_true(@vrp-lab-doctor.report("").contains("体检通过"))
+}
+
+///|
+test "robustness: truncated and mutated configs never crash" {
+  // 确定性伪随机截断/改字符，模拟学生贴一半、贴乱码
+  let base = @vrp-lab-doctor.example_config()
+  let chars : Array[Char] = []
+  for c in base {
+    chars.push(c)
+  }
+  let mut seed = 12345
+  for _round in 0..<60 {
+    seed = (seed * 1103515245 + 12345) % 1000003
+    let cut = seed % (chars.length() + 1)
+    let out = StringBuilder()
+    for i in 0..<cut {
+      if i % 37 == 13 {
+        out.write_char('X')
+      } else {
+        out.write_char(chars[i])
+      }
+    }
+    let _ = @vrp-lab-doctor.check_config(out.to_string())
+    let _ = @vrp-lab-doctor.report_json(out.to_string())
+  }
+}
+
+///|
+test "robustness: overlong line and many blank lines" {
+  let out = StringBuilder()
+  for _i in 0..<20000 {
+    out.write_char('a')
+  }
+  out.write_string("\n")
+  for _i in 0..<3000 {
+    out.write_string("\n")
+  }
+  out.write_string("vlan batch 10\n")
+  assert_eq(@vrp-lab-doctor.check_config(out.to_string()).length(), 0)
+}
+
+///|
+test "performance shape: 5000-line config completes with right result" {
+  let out = StringBuilder()
+  out.write_string("vlan batch 10\n")
+  for i in 0..<1250 {
+    out.write_string("interface GigabitEthernet0/0/\{i % 48 + 1}\n")
+    out.write_string(" port link-type access\n")
+    out.write_string(" port default vlan 10\n")
+    out.write_string("#\n")
+  }
+  // 1 + 1250*4 = 5001 行；接口名重复聚合，配置本身无错
+  assert_eq(@vrp-lab-doctor.check_config(out.to_string()).length(), 0)
+  assert_eq(@vrp-lab-doctor.exit_code_of(out.to_string()), 0)
 }
