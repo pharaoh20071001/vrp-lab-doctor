@@ -998,6 +998,262 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
   }
+
+  /* ================= home-first rework =================
+     One job per screen: home explains + invites, tool pages show the
+     tool immediately. Editor metrics (--code-*) and --scan-duration
+     above are untouched. */
+  .wrap{max-width:1120px}
+  .topbar{padding:18px 2px 6px}
+  .pill.local{display:none}
+  @media (min-width:721px){.pill.local{display:inline-flex}}
+
+  /* nav: slim on desktop, floating bottom capsule on phones so the
+     first screen is product + demo + button, not navigation */
+  .board-nav{margin:10px 0 18px}
+  .board-nav button{padding:10px 14px;font-size:13.5px}
+  @media (max-width:720px){
+    body{padding-bottom:96px}
+    .board-nav{
+      position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+      top:auto;z-index:40;margin:0;padding:5px;
+      background:rgba(255,255,255,.78);
+    }
+    .board-nav button{flex:none;padding:10px 13px;font-size:13px}
+    .toast{bottom:104px}
+  }
+
+  /* ---------- home hero ---------- */
+  .home-hero{
+    position:relative;overflow:hidden;border-radius:32px;
+    padding:clamp(30px,5vw,54px) clamp(22px,5vw,56px);
+    background:
+      radial-gradient(560px 320px at 92% -10%,rgba(45,212,191,.35),transparent 65%),
+      radial-gradient(480px 300px at -8% 110%,rgba(147,197,253,.34),transparent 65%),
+      linear-gradient(150deg,rgba(255,255,255,.82),rgba(255,255,255,.46));
+    border:1px solid var(--glass-border);
+    box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.95);
+    backdrop-filter:blur(26px) saturate(170%);
+    -webkit-backdrop-filter:blur(26px) saturate(170%);
+  }
+  .home-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(22px,4vw,44px);align-items:center}
+  .home-eyebrow{
+    display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;
+    font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--accent-deep);
+    background:rgba(255,255,255,.72);border:1px solid var(--hairline);
+    box-shadow:inset 0 1px 0 #fff;
+  }
+  .home-eyebrow .dot{width:7px;height:7px;border-radius:50%;background:#12b76a;box-shadow:0 0 0 3px rgba(18,183,106,.18)}
+  .home-hero h1{
+    margin:18px 0 0;font-size:clamp(34px,5.6vw,54px);line-height:1.12;
+    font-weight:800;letter-spacing:-.025em;
+  }
+  .home-hero h1 .accent{
+    background:linear-gradient(92deg,#0a7c6c,#0d9488 55%,#14b8a6);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .home-sub{margin:16px 0 0;font-size:16.5px;line-height:1.75;color:var(--ink-2);max-width:460px}
+  .home-sub b{color:var(--ink);font-weight:700}
+  .home-cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:28px}
+  .btn-hero{
+    appearance:none;border:0;cursor:pointer;font-family:inherit;
+    display:inline-flex;align-items:center;gap:10px;
+    padding:18px 34px;border-radius:999px;font-size:17px;font-weight:750;color:#f2fffb;
+    background:linear-gradient(160deg,#0d9488,#0a7c6c 60%,#075e52);
+    box-shadow:0 20px 38px -14px rgba(10,124,108,.7),inset 0 1px 0 rgba(255,255,255,.45);
+    transition:transform .25s var(--ease),filter .25s,box-shadow .25s;
+  }
+  .btn-hero svg{width:19px;height:19px;transition:transform .3s var(--ease)}
+  .btn-hero:hover{transform:translateY(-2px) scale(1.02);filter:brightness(1.06);
+    box-shadow:0 26px 44px -16px rgba(10,124,108,.75),inset 0 1px 0 rgba(255,255,255,.45)}
+  .btn-hero:hover svg{transform:translateX(3px)}
+  .btn-hero:active{transform:scale(.97)}
+  .home-cta-note{font-size:13px;color:var(--muted);font-weight:600}
+
+  /* looping mini demo: scan line sweeps, error line lights, fix pops */
+  .demo{
+    position:relative;border-radius:22px;overflow:hidden;
+    background:linear-gradient(180deg,#131a1f,#0e1418);
+    border:1px solid rgba(255,255,255,.55);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 30px 56px -24px rgba(10,25,22,.6);
+    animation:demoFloat 6s ease-in-out infinite;
+  }
+  @keyframes demoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .demo-bar{
+    display:flex;align-items:center;gap:7px;padding:11px 15px;
+    border-bottom:1px solid rgba(255,255,255,.07);color:#8fa39c;font-size:12px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  .demo-bar .d{width:10px;height:10px;border-radius:50%}
+  .demo-bar .fname{margin-left:6px;color:#c4d4ce;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .demo-bar .lang{margin-left:auto;flex:none;letter-spacing:.14em;font-size:10.5px;font-weight:700;color:#5f736c}
+  .demo-body{position:relative;padding:16px 18px 18px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:13px;line-height:2.05;color:#d9e4e0;white-space:pre;overflow:hidden}
+  .demo-body .ln{color:#54655f;display:inline-block;width:22px;text-align:right;margin-right:14px;user-select:none}
+  .demo-body .kw{color:#7ee2cf}
+  .demo-err{
+    display:block;margin:0 -18px;padding:0 18px;border-radius:0;
+    animation:demoErr 4.8s ease-in-out infinite;
+  }
+  @keyframes demoErr{
+    0%,38%{background:transparent;box-shadow:inset 3px 0 0 transparent}
+    48%,88%{background:rgba(217,58,43,.16);box-shadow:inset 3px 0 0 #ff6b57}
+    100%{background:transparent;box-shadow:inset 3px 0 0 transparent}
+  }
+  .demo-scan{
+    position:absolute;left:0;right:0;top:0;height:64px;pointer-events:none;
+    background:linear-gradient(180deg,transparent,rgba(94,234,212,.22) 82%,rgba(153,246,228,.45));
+    border-bottom:2px solid rgba(94,234,212,.95);
+    filter:drop-shadow(0 2px 10px rgba(45,212,191,.55));
+    animation:demoScan 4.8s ease-in-out infinite;
+  }
+  @keyframes demoScan{
+    0%{opacity:0;transform:translateY(-70px)}
+    8%{opacity:1}
+    42%{opacity:1;transform:translateY(190px)}
+    52%,100%{opacity:0;transform:translateY(230px)}
+  }
+  .demo-fix{
+    display:flex;align-items:center;gap:9px;margin:14px 18px 18px;padding:12px 15px;
+    border-radius:14px;font-size:13px;line-height:1.6;color:#0b3d34;font-weight:650;
+    background:linear-gradient(150deg,rgba(204,251,241,.95),rgba(167,243,208,.85));
+    box-shadow:inset 0 1px 0 #fff,0 14px 28px -16px rgba(10,124,108,.7);
+    animation:demoFix 4.8s var(--ease) infinite;
+  }
+  .demo-fix svg{width:17px;height:17px;flex:none;color:var(--accent-deep)}
+  .demo-fix code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700}
+  @keyframes demoFix{
+    0%,46%{opacity:0;transform:translateY(12px) scale(.98)}
+    58%,88%{opacity:1;transform:translateY(0) scale(1)}
+    100%{opacity:0;transform:translateY(6px) scale(.99)}
+  }
+
+  /* ---------- explore cards ---------- */
+  .explore-head{margin:34px 4px 16px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .explore-head h2{margin:0;font-size:21px;font-weight:780;letter-spacing:-.015em}
+  .explore-head span{font-size:13.5px;color:var(--muted);font-weight:600}
+  .explore-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .explore-card{
+    position:relative;overflow:hidden;text-align:left;cursor:pointer;font-family:inherit;
+    appearance:none;border:1px solid var(--glass-border);border-radius:26px;
+    padding:24px 22px 20px;min-height:168px;
+    display:flex;flex-direction:column;gap:0;
+    background:linear-gradient(155deg,var(--card-a),var(--card-b));
+    box-shadow:0 22px 42px -22px var(--card-shadow),inset 0 1px 0 rgba(255,255,255,.9);
+    transition:transform .35s var(--ease),box-shadow .35s var(--ease);
+    animation:cardIn .7s var(--ease) both;animation-delay:calc(var(--i) * 70ms);
+  }
+  @keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .explore-card::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(300px 180px at 110% -20%,rgba(255,255,255,.65),transparent 60%);
+  }
+  .explore-card:hover{transform:translateY(-5px) scale(1.012);
+    box-shadow:0 32px 54px -24px var(--card-shadow),inset 0 1px 0 rgba(255,255,255,.95)}
+  .explore-card:active{transform:scale(.975)}
+  .explore-card .x-icon{
+    width:52px;height:52px;border-radius:17px;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(145deg,var(--card-icon-a),var(--card-icon-b));
+    box-shadow:0 14px 26px -10px var(--card-shadow),inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .explore-card .x-icon svg{width:26px;height:26px}
+  .explore-card .x-name{margin-top:16px;font-size:19px;font-weight:780;letter-spacing:-.01em;color:var(--ink)}
+  .explore-card .x-line{margin-top:5px;font-size:13.5px;line-height:1.65;color:var(--ink-2);font-weight:550}
+  .explore-card .x-go{
+    margin-top:auto;padding-top:16px;display:flex;align-items:center;gap:5px;
+    font-size:13px;font-weight:750;color:var(--card-icon-b);
+  }
+  .explore-card .x-go svg{width:14px;height:14px;transition:transform .3s var(--ease)}
+  .explore-card:hover .x-go svg{transform:translateX(4px)}
+  .xc-check{--card-a:rgba(204,251,241,.85);--card-b:rgba(255,255,255,.5);--card-icon-a:#14b8a6;--card-icon-b:#075e52;--card-shadow:rgba(10,124,108,.55)}
+  .xc-topology{--card-a:rgba(219,234,254,.9);--card-b:rgba(255,255,255,.5);--card-icon-a:#60a5fa;--card-icon-b:#1d4ed8;--card-shadow:rgba(37,99,235,.5)}
+  .xc-intent{--card-a:rgba(237,233,254,.92);--card-b:rgba(255,255,255,.5);--card-icon-a:#a78bfa;--card-icon-b:#6d28d9;--card-shadow:rgba(124,58,237,.5)}
+  .xc-rules{--card-a:rgba(254,243,199,.92);--card-b:rgba(255,255,255,.5);--card-icon-a:#fbbf24;--card-icon-b:#b45309;--card-shadow:rgba(217,119,6,.5)}
+  .xc-scenarios{--card-a:rgba(252,231,243,.92);--card-b:rgba(255,255,255,.5);--card-icon-a:#f472b6;--card-icon-b:#be185d;--card-shadow:rgba(219,39,119,.48)}
+  .xc-troubleshoot{--card-a:rgba(255,237,213,.94);--card-b:rgba(255,255,255,.5);--card-icon-a:#fb923c;--card-icon-b:#c2410c;--card-shadow:rgba(234,88,12,.5)}
+
+  /* ---------- home stat band ---------- */
+  .stat-band{
+    margin-top:22px;display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,54px);
+    flex-wrap:wrap;padding:20px 24px;border-radius:24px;text-align:center;
+    background:var(--glass);border:1px solid var(--glass-border);
+    box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.85);
+    backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);
+  }
+  .stat b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat b .accent{color:var(--accent)}
+  .stat span{font-size:12.5px;color:var(--muted);font-weight:650;letter-spacing:.04em}
+
+  /* ---------- tool pages: compact title row only ---------- */
+  .tool-head{display:flex;align-items:center;gap:13px;margin:2px 2px 16px;flex-wrap:wrap}
+  .tool-head .t-icon{
+    width:44px;height:44px;border-radius:15px;flex:none;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(145deg,var(--card-icon-a,#14b8a6),var(--card-icon-b,#075e52));
+    box-shadow:0 12px 24px -10px var(--card-shadow,rgba(10,124,108,.55)),inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .tool-head .t-icon svg{width:22px;height:22px}
+  .tool-head h2{margin:0;font-size:22px;font-weight:780;letter-spacing:-.015em;line-height:1.2}
+  .tool-head p{margin:2px 0 0;font-size:13.5px;color:var(--muted);font-weight:550}
+  .tool-head .back-home{
+    margin-left:auto;appearance:none;cursor:pointer;font-family:inherit;
+    display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;
+    font-size:13px;font-weight:700;color:var(--ink-2);
+    background:rgba(255,255,255,.62);border:1px solid var(--hairline);
+    box-shadow:inset 0 1px 0 #fff;transition:transform .2s,background .2s;
+  }
+  .tool-head .back-home svg{width:14px;height:14px;transform:rotate(180deg)}
+  .tool-head .back-home:hover{background:rgba(255,255,255,.9);transform:translateY(-1px)}
+  .tool-head .back-home:active{transform:scale(.96)}
+
+  /* result panels stay out of the way until there is a result */
+  .awaiting{display:none!important}
+  .reveal{animation:boardIn .55s var(--ease) both}
+  #board-check main{grid-template-columns:1fr}
+  #board-check main.has-result{grid-template-columns:1.04fr .96fr}
+  @media (max-width:920px){#board-check main.has-result{grid-template-columns:1fr}}
+  .editor-body{height:min(480px,58vh)}
+  .kbd-hint{display:none}
+  @media (min-width:721px){.kbd-hint{display:inline}}
+  .history-panel .fold-toggle{margin:0;width:100%;border-radius:0;padding:16px 18px;background:transparent}
+  .history-panel .fold-toggle:hover{background:rgba(255,255,255,.45)}
+
+  .version-badge{
+    position:fixed;right:14px;bottom:14px;z-index:35;pointer-events:none;
+    padding:6px 12px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.03em;
+    color:var(--ink-2);background:rgba(255,255,255,.66);border:1px solid var(--hairline);
+    box-shadow:inset 0 1px 0 #fff,0 10px 24px -14px rgba(23,45,40,.45);
+    backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+  }
+  @media (max-width:720px){.version-badge{bottom:calc(84px + env(safe-area-inset-bottom))}}
+
+  @media (max-width:920px){
+    .home-grid{grid-template-columns:1fr}
+    .explore-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:720px){
+    .home-hero{padding:28px 20px 24px;border-radius:28px}
+    .home-hero h1{font-size:36px;margin-top:14px}
+    .home-sub{font-size:15.5px}
+    .btn-hero{width:100%;justify-content:center;padding:17px 24px}
+    .home-cta-note{width:100%;text-align:center}
+    .demo-body{font-size:12px;line-height:1.95}
+    .explore-grid{grid-template-columns:1fr 1fr;gap:12px}
+    .explore-card{padding:18px 16px 16px;min-height:150px;border-radius:22px}
+    .explore-card .x-icon{width:44px;height:44px;border-radius:14px}
+    .explore-card .x-icon svg{width:22px;height:22px}
+    .explore-card .x-name{font-size:16.5px;margin-top:12px}
+    .explore-card .x-line{font-size:12.5px}
+    .stat b{font-size:22px}
+    .tool-head h2{font-size:20px}
+    .tool-head .back-home{padding:9px 13px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .demo,.demo-scan,.demo-err,.demo-fix,.explore-card{animation:none!important}
+    .demo-fix{opacity:1;transform:none}
+    .demo-err{background:rgba(217,58,43,.16);box-shadow:inset 3px 0 0 #ff6b57}
+  }
+
 </style>
 </head>
 <body>
@@ -1005,6 +1261,9 @@
 <!-- inline SVG icon set (no emoji, no external assets) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 9.8V20h11V9.8"/><path d="M10 20v-5h4v5"/>
+    </symbol>
     <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
       <path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>
     </symbol>
@@ -1089,14 +1348,12 @@
     <span class="pill mono" id="version">v—</span>
   </div>
 
-  <header class="hero">
-    <h1>配置敲完不通？<br>贴进来，<span class="accent">逐行体检</span>。</h1>
-    <p>贴上配置，告诉你<b>哪一行错了、怎么改</b>。不知道该用哪个板块？看下面按问题选。</p>
-  </header>
+  
 
   <nav class="board-nav" id="board-nav" aria-label="功能板块">
     <div class="seg-thumb" id="nav-thumb"></div>
-    <button type="button" data-board="check" aria-pressed="true"><svg><use href="#i-pulse"/></svg>体检</button>
+    <button type="button" data-board="home" aria-pressed="true"><svg><use href="#i-home"/></svg>首页</button>
+    <button type="button" data-board="check" aria-pressed="false"><svg><use href="#i-pulse"/></svg>体检</button>
     <button type="button" data-board="topology" aria-pressed="false"><svg><use href="#i-columns"/></svg>双机对比</button>
     <button type="button" data-board="intent" aria-pressed="false"><svg><use href="#i-target"/></svg>实验意图</button>
     <button type="button" data-board="rules" aria-pressed="false"><svg><use href="#i-book"/></svg>规则库</button>
@@ -1104,28 +1361,49 @@
     <button type="button" data-board="troubleshoot" aria-pressed="false"><svg><use href="#i-wrench"/></svg>排错速查</button>
   </nav>
 
-  <section class="board active" id="board-check">
-    <div class="guide" aria-label="按问题选板块">
-      <div class="guide-head"><h3>不知道用哪个？</h3><span>按你现在的问题点一张卡，直接跳过去</span></div>
-      <div class="guide-grid">
-        <button type="button" class="guide-card" data-go="check"><span class="g-icon"><svg><use href="#i-pulse"/></svg></span><span><span class="g-q">一台设备配置不通</span><span class="g-go">去体检<svg><use href="#i-arrow"/></svg></span></span></button>
-        <button type="button" class="guide-card" data-go="topology"><span class="g-icon"><svg><use href="#i-columns"/></svg></span><span><span class="g-q">两台设备连不通</span><span class="g-go">去双机对比<svg><use href="#i-arrow"/></svg></span></span></button>
-        <button type="button" class="guide-card" data-go="intent"><span class="g-icon"><svg><use href="#i-target"/></svg></span><span><span class="g-q">想验证实验目标做到没</span><span class="g-go">去实验意图<svg><use href="#i-arrow"/></svg></span></span></button>
-        <button type="button" class="guide-card" data-go="rules"><span class="g-icon"><svg><use href="#i-book"/></svg></span><span><span class="g-q">想学常见错误长什么样</span><span class="g-go">去规则库<svg><use href="#i-arrow"/></svg></span></span></button>
-        <button type="button" class="guide-card" data-go="scenarios"><span class="g-icon"><svg><use href="#i-map"/></svg></span><span><span class="g-q">没配置，想先练一练</span><span class="g-go">去实验场景<svg><use href="#i-arrow"/></svg></span></span></button>
-        <button type="button" class="guide-card" data-go="troubleshoot"><span class="g-icon"><svg><use href="#i-wrench"/></svg></span><span><span class="g-q">ping 不通，没头绪</span><span class="g-go">去排错速查<svg><use href="#i-arrow"/></svg></span></span></button>
+  <section class="board active" id="board-home">
+    <div class="home-hero">
+      <div class="home-grid">
+        <div>
+          <h1>配置敲完不通？<br>贴进来，<span class="accent">逐行体检</span>。</h1>
+          <p class="home-sub">贴入华为配置，<b>逐行告诉你哪错了、怎么改</b>。</p>
+          <div class="home-cta">
+            <button type="button" class="btn-hero" data-go="check">开始体检<svg><use href="#i-arrow"/></svg></button>
+            <span class="home-cta-note">纯本地 · 不上传</span>
+          </div>
+        </div>
+        <div class="demo" aria-hidden="true">
+          <div class="demo-bar"><span class="d" style="background:#ff6b57"></span><span class="d" style="background:#f5b93f"></span><span class="d" style="background:#2dd4bf"></span><span class="fname">current-configuration.cfg</span><span class="lang">HUAWEI VRP</span></div>
+          <div class="demo-body"><span class="demo-scan"></span><span class="ln">1</span><span class="kw">vlan batch</span> 10 20
+<span class="ln">2</span><span class="kw">interface</span> GigabitEthernet0/0/1
+<span class="demo-err"><span class="ln">3</span> <span class="kw">port default vlan</span> 30</span><span class="ln">4</span><span class="kw">interface</span> Vlanif10
+<span class="ln">5</span> <span class="kw">ip address</span> 192.168.10.1 24</div>
+          <div class="demo-fix"><svg><use href="#i-alert"/></svg><span>第 3 行：VLAN 30 没建就用了，先敲 <code>vlan 30</code></span></div>
+        </div>
       </div>
     </div>
-    <div class="board-intro">
-      <div class="intro-icon"><svg><use href="#i-pulse"/></svg></div>
-      <div class="intro-text">
-        <h2>单机<span class="accent">体检</span></h2>
-        <p>一台设备配置不通？贴进来，<b>逐行告诉你哪错了、怎么改</b>。</p>
-        <div class="intro-flow"><span class="flow-step"><i>1</i>贴入配置</span><span class="flow-arrow"><svg><use href="#i-arrow"/></svg></span><span class="flow-step"><i>2</i>点开始体检</span><span class="flow-arrow"><svg><use href="#i-arrow"/></svg></span><span class="flow-step"><i>3</i>照着修复命令改</span></div>
-      </div>
-      <div class="intro-cta"><button type="button" class="btn-primary" data-scroll-to="editor-wrap">开始体检<svg><use href="#i-arrow"/></svg></button></div>
+
+    <div class="explore-head"><h2>想干什么，点一张卡</h2></div>
+    <div class="explore-grid">
+      <button type="button" class="explore-card xc-check" style="--i:0" data-go="check"><span class="x-icon"><svg><use href="#i-pulse"/></svg></span><span class="x-name">体检</span><span class="x-line">一台不通，逐行查</span><span class="x-go"><svg><use href="#i-arrow"/></svg></span></button>
+      <button type="button" class="explore-card xc-topology" style="--i:1" data-go="topology"><span class="x-icon"><svg><use href="#i-columns"/></svg></span><span class="x-name">双机对比</span><span class="x-line">两台连不通查对不上</span><span class="x-go"><svg><use href="#i-arrow"/></svg></span></button>
+      <button type="button" class="explore-card xc-intent" style="--i:2" data-go="intent"><span class="x-icon"><svg><use href="#i-target"/></svg></span><span class="x-name">实验意图</span><span class="x-line">查实验要求做到没</span><span class="x-go"><svg><use href="#i-arrow"/></svg></span></button>
+      <button type="button" class="explore-card xc-rules" style="--i:3" data-go="rules"><span class="x-icon"><svg><use href="#i-book"/></svg></span><span class="x-name">规则库</span><span class="x-line">21 类常见错误</span><span class="x-go"><svg><use href="#i-arrow"/></svg></span></button>
+      <button type="button" class="explore-card xc-scenarios" style="--i:4" data-go="scenarios"><span class="x-icon"><svg><use href="#i-map"/></svg></span><span class="x-name">实验场景</span><span class="x-line">一键载入练手</span><span class="x-go"><svg><use href="#i-arrow"/></svg></span></button>
+      <button type="button" class="explore-card xc-troubleshoot" style="--i:5" data-go="troubleshoot"><span class="x-icon"><svg><use href="#i-wrench"/></svg></span><span class="x-name">排错速查</span><span class="x-line">ping 不通照清单查</span><span class="x-go"><svg><use href="#i-arrow"/></svg></span></button>
     </div>
-  <main>
+
+    <div class="stat-band">
+      <div class="stat"><b><span class="count-up" data-count="21">0</span><span class="accent"> 类检查</span></b></div>
+      <div class="stat"><b><span class="count-up" data-count="110">0</span><span class="accent"> 测试全过</span></b></div>
+      <div class="stat"><b>离线<span class="accent">可用</span></b></div>
+    </div>
+  </section>
+
+  <section class="board" id="board-check">
+    
+    <div class="tool-head xc-check"><span class="t-icon"><svg><use href="#i-pulse"/></svg></span><div><h2>体检</h2><p>一台设备配置不通？贴进来逐行查。</p></div><button type="button" class="back-home" data-go="home"><svg><use href="#i-arrow"/></svg>首页</button></div>
+  <main id="check-main">
     <section class="panel" aria-label="配置输入">
       <div class="panel-head">
         <span class="no">1</span>
@@ -1169,7 +1447,7 @@
       </div>
     </section>
 
-    <section class="panel" aria-label="体检报告">
+    <section class="panel awaiting" id="report-panel" aria-label="体检报告">
       <div class="panel-head">
         <span class="no">2</span>
         <h2>体检报告</h2>
@@ -1190,27 +1468,20 @@
       </div>
     </section>
   </main>
-    <section class="panel history-panel" aria-label="最近体检">
-      <div class="panel-head">
-        <span class="no"><svg width="13" height="13"><use href="#i-clock"/></svg></span>
-        <h2>最近体检</h2>
-        <span class="meta">只存在这台设备的浏览器里 · 最多 5 次</span>
-        <button class="btn-ghost small" id="btn-history-clear" type="button"><svg><use href="#i-trash"/></svg>清空历史</button>
-      </div>
-      <div class="history-list" id="history-list"></div>
+    <section class="panel history-panel fold" aria-label="最近体检">
+      <button type="button" class="fold-toggle" data-fold aria-expanded="false"><svg width="15" height="15"><use href="#i-clock"/></svg>最近体检<span class="chev"><svg><use href="#i-chev"/></svg></span></button>
+      <div class="fold-body"><div class="fold-inner">
+        <div class="toolbar" style="padding:4px 14px 10px">
+          <span class="kbd-hint" style="display:inline">只存在这台设备的浏览器里 · 最多 5 次</span>
+          <button class="btn-ghost small" id="btn-history-clear" type="button" style="margin-left:auto"><svg><use href="#i-trash"/></svg>清空历史</button>
+        </div>
+        <div class="history-list" id="history-list"></div>
+      </div></div>
     </section>
   </section>
 
   <section class="board" id="board-topology">
-    <div class="board-intro">
-      <div class="intro-icon"><svg><use href="#i-columns"/></svg></div>
-      <div class="intro-text">
-        <h2>双机<span class="accent">对比</span></h2>
-        <p>两台设备连不通？把两份配置贴进来，<b>看它们哪里对不上</b>。</p>
-        <div class="intro-flow"><span class="flow-step"><i>1</i>贴设备 A 配置</span><span class="flow-arrow"><svg><use href="#i-arrow"/></svg></span><span class="flow-step"><i>2</i>贴设备 B 配置</span><span class="flow-arrow"><svg><use href="#i-arrow"/></svg></span><span class="flow-step"><i>3</i>看哪里对不上</span></div>
-      </div>
-      <div class="intro-cta"><button type="button" class="btn-primary" data-scroll-to="btn-topology">开始对比<svg><use href="#i-arrow"/></svg></button></div>
-    </div>
+    <div class="tool-head xc-topology"><span class="t-icon"><svg><use href="#i-columns"/></svg></span><div><h2>双机对比</h2><p>两份配置贴进来，看哪里对不上。</p></div><button type="button" class="back-home" data-go="home"><svg><use href="#i-arrow"/></svg>首页</button></div>
     <div class="fold fold-strip">
       <button type="button" class="fold-toggle" data-fold aria-expanded="false"><svg width="15" height="15"><use href="#i-info"/></svg>预填示例里埋了什么坑？<span class="chev"><svg><use href="#i-chev"/></svg></span></button>
       <div class="fold-body"><div class="fold-inner">
@@ -1253,23 +1524,14 @@
     <div class="toolbar center" style="padding:18px 0 0">
       <button class="btn-primary" id="btn-topology" type="button"><svg><use href="#i-columns"/></svg>开始对比</button>
     </div>
-    <section class="panel result-panel" aria-label="双机对比结果">
+    <section class="panel result-panel awaiting" id="topo-report-panel" aria-label="双机对比结果">
       <div class="panel-head"><span class="no"><svg width="13" height="13"><use href="#i-check"/></svg></span><h2>对比结果</h2><span class="meta" id="topo-meta"></span></div>
       <div class="result-body" id="topo-result"></div>
     </section>
   </section>
 
   <section class="board" id="board-intent">
-    <div class="board-intro">
-      <div class="intro-icon"><svg><use href="#i-target"/></svg></div>
-      <div class="intro-text">
-        <h2>实验<span class="accent">意图</span>对照</h2>
-        <p>实验有明确要求？写下目标，<b>查你的配置做到了没有</b>。</p>
-        <div class="intro-flow"><span class="flow-step"><i>1</i>贴你的配置</span><span class="flow-arrow"><svg><use href="#i-arrow"/></svg></span><span class="flow-step"><i>2</i>一行一条写要求</span><span class="flow-arrow"><svg><use href="#i-arrow"/></svg></span><span class="flow-step"><i>3</i>看差在哪</span></div>
-      </div>
-      <div class="intro-cta"><button type="button" class="btn-primary" data-scroll-to="btn-intent">对照意图<svg><use href="#i-arrow"/></svg></button></div>
-    </div>
-    <p class="hint-line">右边要求<b>一行一条</b>，预填示例故意和配置差了两处。不会写格式？点下面「怎么填」。</p>
+    <div class="tool-head xc-intent"><span class="t-icon"><svg><use href="#i-target"/></svg></span><div><h2>实验意图</h2><p>写下要求，查配置做到没有。</p></div><button type="button" class="back-home" data-go="home"><svg><use href="#i-arrow"/></svg>首页</button></div>
     <div class="board-grid wide-left">
       <section class="panel" aria-label="待对照配置">
         <div class="panel-head"><span class="no">1</span><h2>你的配置</h2><span class="meta">示例：VLAN 互通</span></div>
@@ -1317,22 +1579,14 @@
         </section>
       </div>
     </div>
-    <section class="panel result-panel" aria-label="意图对照结果">
+    <section class="panel result-panel awaiting" id="intent-report-panel" aria-label="意图对照结果">
       <div class="panel-head"><span class="no"><svg width="13" height="13"><use href="#i-check"/></svg></span><h2>对照结果</h2><span class="meta" id="intent-meta"></span></div>
       <div class="result-body" id="intent-result"></div>
     </section>
   </section>
 
   <section class="board" id="board-rules">
-    <div class="board-intro">
-      <div class="intro-icon"><svg><use href="#i-book"/></svg></div>
-      <div class="intro-text">
-        <h2>规则<span class="accent">库</span></h2>
-        <p>想知道体检到底查什么？<b>21 类常见错误</b>，一类一张卡慢慢看。</p>
-        <div class="intro-flow"><span class="flow-step"><i>1</i>搜或筛选</span><span class="flow-arrow"><svg><use href="#i-arrow"/></svg></span><span class="flow-step"><i>2</i>点开一张卡</span><span class="flow-arrow"><svg><use href="#i-arrow"/></svg></span><span class="flow-step"><i>3</i>载入错例看报警</span></div>
-      </div>
-      <div class="intro-cta"><button type="button" class="btn-primary" data-scroll-to="rule-search">搜规则<svg><use href="#i-arrow"/></svg></button></div>
-    </div>
+    <div class="tool-head xc-rules"><span class="t-icon"><svg><use href="#i-book"/></svg></span><div><h2>规则库</h2><p>21 类常见错误，点开慢慢看。</p></div><button type="button" class="back-home" data-go="home"><svg><use href="#i-arrow"/></svg>首页</button></div>
     <div class="board-tools">
       <div class="search-box">
         <svg><use href="#i-search"/></svg>
@@ -1352,28 +1606,12 @@
   </section>
 
   <section class="board" id="board-scenarios">
-    <div class="board-intro">
-      <div class="intro-icon"><svg><use href="#i-map"/></svg></div>
-      <div class="intro-text">
-        <h2>实验<span class="accent">场景</span></h2>
-        <p>手头没配置？挑个常见实验，<b>一键载入参考配置</b>练手。</p>
-        <div class="intro-flow"><span class="flow-step"><i>1</i>挑一个场景</span><span class="flow-arrow"><svg><use href="#i-arrow"/></svg></span><span class="flow-step"><i>2</i>一键载入</span><span class="flow-arrow"><svg><use href="#i-arrow"/></svg></span><span class="flow-step"><i>3</i>看全绿长什么样</span></div>
-      </div>
-      <div class="intro-cta"><button type="button" class="btn-primary" data-scroll-to="scenario-grid">选个场景<svg><use href="#i-arrow"/></svg></button></div>
-    </div>
+    <div class="tool-head xc-scenarios"><span class="t-icon"><svg><use href="#i-map"/></svg></span><div><h2>实验场景</h2><p>挑一个，一键载入练手。</p></div><button type="button" class="back-home" data-go="home"><svg><use href="#i-arrow"/></svg>首页</button></div>
     <div class="card-grid" id="scenario-grid"></div>
   </section>
 
   <section class="board" id="board-troubleshoot">
-    <div class="board-intro">
-      <div class="intro-icon"><svg><use href="#i-wrench"/></svg></div>
-      <div class="intro-text">
-        <h2>排错<span class="accent">速查</span></h2>
-        <p>ping 不通没头绪？<b>照清单一步步查</b>，命令随手复制。</p>
-        <div class="intro-flow"><span class="flow-step"><i>1</i>从第一步查起</span><span class="flow-arrow"><svg><use href="#i-arrow"/></svg></span><span class="flow-step"><i>2</i>查完一步勾一步</span><span class="flow-arrow"><svg><use href="#i-arrow"/></svg></span><span class="flow-step"><i>3</i>命令点一下复制</span></div>
-      </div>
-      <div class="intro-cta"><button type="button" class="btn-primary" data-scroll-to="check-list">开始排查<svg><use href="#i-arrow"/></svg></button></div>
-    </div>
+    <div class="tool-head xc-troubleshoot"><span class="t-icon"><svg><use href="#i-wrench"/></svg></span><div><h2>排错速查</h2><p>照清单查，命令随手复制。</p></div><button type="button" class="back-home" data-go="home"><svg><use href="#i-arrow"/></svg>首页</button></div>
     <div class="board-grid">
       <section class="panel" aria-label="ping 不通排查清单">
         <div class="panel-head">
@@ -1409,9 +1647,11 @@
   </section>
 
   <footer>
-    <span class="f-item"><svg><use href="#i-shield"/></svg>MoonBit 核心 · 纯本地运行 · 离线可用</span>
+    <span class="f-item"><svg><use href="#i-shield"/></svg>MoonBit 核心 · 纯本地 · 离线可用</span>
   </footer>
 </div>
+
+<div class="version-badge">0.6.0 · 新版首页</div>
 
 <div class="toast" id="toast"><svg><use href="#i-check"/></svg><span id="toast-text">已复制</span></div>
 
@@ -1527,6 +1767,45 @@
   }
   $("version").textContent = "v" + api.version();
   renderEmpty();
+
+  /* result panels appear only once there is something to show */
+  function revealPanel(id) {
+    var el = $(id);
+    if (!el) return;
+    if (el.classList.contains("awaiting")) {
+      el.classList.remove("awaiting");
+      el.classList.add("reveal");
+    }
+    if (id === "report-panel") {
+      var main = $("check-main");
+      if (main) main.classList.add("has-result");
+    }
+  }
+  function hideReport() {
+    var el = $("report-panel");
+    if (el) el.classList.add("awaiting");
+    var main = $("check-main");
+    if (main) main.classList.remove("has-result");
+  }
+  /* home stat numbers count up once */
+  (function countUp() {
+    var els = document.querySelectorAll(".count-up");
+    Array.prototype.forEach.call(els, function (el) {
+      var target = parseInt(el.getAttribute("data-count"), 10) || 0;
+      if (reduceMotion || !window.requestAnimationFrame) {
+        el.textContent = target;
+        return;
+      }
+      var start = null;
+      function tick(ts) {
+        if (!start) start = ts;
+        var p = Math.min(1, (ts - start) / 900);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  })();
 
   /* ---------- gutter / current line ---------- */
   function caretLine() {
@@ -1785,6 +2064,7 @@
     if (checking) return;
     var text = ta.value;
     if (!text.trim()) {
+      revealPanel("report-panel");
       result.innerHTML = emptyState("左边还是空的",
         "先贴一段配置进来，或者点上面的示例，马上能看到报告长什么样。");
       btnCopy.disabled = true;
@@ -1801,6 +2081,7 @@
     try {
       data = JSON.parse(api.checkJson(text));
     } catch (e) {
+      revealPanel("report-panel");
       result.innerHTML = emptyState("体检时出了点问题",
         String(e && e.message ? e.message : e));
       return;
@@ -1823,6 +2104,7 @@
       btnCopyFix.disabled = false;
       btnDownload.disabled = false;
       reportMeta.textContent = data.errors + " 错误 · " + data.warnings + " 提醒";
+      revealPanel("report-panel");
       renderReport(data);
       saveHistory(data);
     }, reduceMotion ? 0 : SCAN_MS);
@@ -1843,6 +2125,7 @@
     reportMeta.textContent = "";
     clearSegSelection();
     renderEmpty();
+    hideReport();
     renderGutter();
     ta.focus();
   });
@@ -1916,7 +2199,7 @@
   var boardNav = $("board-nav"), navThumb = $("nav-thumb");
   var navButtons = Array.prototype.slice.call(
     boardNav.querySelectorAll("button[data-board]"));
-  var currentBoard = "check";
+  var currentBoard = "home";
   function moveNavThumb(btn) {
     if (!btn) { navThumb.style.opacity = "0"; return; }
     navThumb.style.width = btn.offsetWidth + "px";
@@ -1930,7 +2213,7 @@
       b.setAttribute("aria-pressed", on ? "true" : "false");
       if (on) moveNavThumb(b);
     });
-    ["check", "topology", "intent", "rules", "scenarios", "troubleshoot"]
+    ["home", "check", "topology", "intent", "rules", "scenarios", "troubleshoot"]
       .forEach(function (key) {
         var el = $("board-" + key);
         if (!el) return;
@@ -1943,11 +2226,7 @@
         }
       });
     if (!keepScroll && window.scrollTo) {
-      var navTop = boardNav.getBoundingClientRect
-        ? boardNav.getBoundingClientRect().top +
-          (window.pageYOffset || 0) - 10
-        : 0;
-      window.scrollTo({ top: Math.max(0, navTop),
+      window.scrollTo({ top: 0,
         behavior: reduceMotion ? "auto" : "smooth" });
     }
   }
@@ -2261,6 +2540,7 @@ return
   boardEmpty(topoResult, "还没开始对比",
     "两边配置贴好（示例已预填），点「开始对比」，看两台设备对不对得上。");
   $("btn-topology").addEventListener("click", function () {
+    revealPanel("topo-report-panel");
     if (!topoA.value.trim() || !topoB.value.trim()) {
       boardEmpty(topoResult, "有一边还是空的",
         "设备 A 和设备 B 的配置都要贴进来，才能查 VLAN、网关和 IP 对不对得上。");
@@ -2332,6 +2612,7 @@ return
   boardEmpty(intentResult, "还没开始对照",
     "左边是配置、右边是实验要求（示例已预填，故意差了两处），点「对照意图」看差在哪。");
   $("btn-intent").addEventListener("click", function () {
+    revealPanel("intent-report-panel");
     if (!intentConfig.value.trim() || !intentText.value.trim()) {
       boardEmpty(intentResult, "有一边还是空的",
         "配置和实验要求都要填：右边一行一条，格式看下面的说明卡。");
