@@ -1328,7 +1328,7 @@
       <div class="intro-icon"><svg><use href="#i-book"/></svg></div>
       <div class="intro-text">
         <h2>规则<span class="accent">库</span></h2>
-        <p>想知道体检到底查什么？<b>19 类常见错误</b>，一类一张卡慢慢看。</p>
+        <p>想知道体检到底查什么？<b>21 类常见错误</b>，一类一张卡慢慢看。</p>
         <div class="intro-flow"><span class="flow-step"><i>1</i>搜或筛选</span><span class="flow-arrow"><svg><use href="#i-arrow"/></svg></span><span class="flow-step"><i>2</i>点开一张卡</span><span class="flow-arrow"><svg><use href="#i-arrow"/></svg></span><span class="flow-step"><i>3</i>载入错例看报警</span></div>
       </div>
       <div class="intro-cta"><button type="button" class="btn-primary" data-scroll-to="rule-search">搜规则<svg><use href="#i-arrow"/></svg></button></div>
@@ -2686,7 +2686,57 @@ return
 #
 bgp 65001
  peer 10.0.12.2 as-number 65002
- peer 10.0.12.2 route-policy IMPORT-POLICY import` }
+ peer 10.0.12.2 route-policy IMPORT-POLICY import` },
+    { id: "snooping-port-security", cat: "service", name: "DHCP Snooping 与端口安全",
+      desc: "接口开了 snooping 全局却没开，或上行口没设 trust，合法 DHCP 应答也会被丢；端口安全只配 max-mac-num 没 enable 同样不生效。",
+      keywords: "dhcp snooping trust port-security 端口安全 max-mac sticky 私接",
+      wrong: `sysname SW-Access
+#
+vlan batch 10
+#
+interface GigabitEthernet0/0/1
+ port link-type access
+ port default vlan 10
+ dhcp snooping enable
+ port-security max-mac-num 2
+#
+return
+`,
+      correct: `dhcp snooping enable
+#
+interface GigabitEthernet0/0/1
+ dhcp snooping enable
+ port-security enable
+ port-security max-mac-num 2
+#
+interface GigabitEthernet0/0/24
+ dhcp snooping trust` },
+    { id: "ssh-login", cat: "service", name: "SSH 远程登录完整性",
+      desc: "VTY 只允许 ssh 却没开 stelnet server enable，谁都连不进来；开了服务没建 ssh user、没生成 RSA 密钥对也会卡在认证。",
+      keywords: "ssh stelnet vty protocol inbound ssh user rsa 远程登录",
+      wrong: `sysname SW-Core
+#
+aaa
+ local-user labadmin password cipher labpass
+ local-user labadmin service-type ssh
+#
+user-interface vty 0 4
+ authentication-mode aaa
+ protocol inbound ssh
+#
+return
+`,
+      correct: `rsa local-key-pair create
+stelnet server enable
+ssh user labadmin authentication-type password
+#
+aaa
+ local-user labadmin password cipher labpass
+ local-user labadmin service-type ssh
+#
+user-interface vty 0 4
+ authentication-mode aaa
+ protocol inbound ssh` }
   ];
   var ruleGrid = $("rule-grid"), ruleSearch = $("rule-search");
   var ruleFilter = $("rule-filter"), ruleFilterThumb = $("rule-filter-thumb");
