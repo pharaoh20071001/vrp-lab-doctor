@@ -1,0 +1,5 @@
+# mooncakes.io 发布包瘦身：网页产物与构建缓存不进包（GitHub 仓库里仍保留）
+_build/
+.github/
+web/
+docs/
