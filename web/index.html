@@ -1004,14 +1004,21 @@
      tool immediately. Editor metrics (--code-*) and --scan-duration
      above are untouched. */
   .wrap{max-width:1120px}
-  .topbar{padding:18px 2px 6px}
+  /* symmetric padding + fixed heights: logo, brand and pills share one
+     vertical centre line (asymmetric 18px/6px padding made it look tilted) */
+  .topbar{align-items:center;min-height:58px;padding:10px 14px 10px 12px}
+  .brand{display:flex;flex-direction:column;justify-content:center;line-height:1.15}
+  .brand small{line-height:1.25}
+  .topbar .pill{height:28px;padding:0 12px;line-height:1;align-self:center}
+  .topbar .pill .dot{flex:none}
   .pill.local{display:none}
   @media (min-width:721px){.pill.local{display:inline-flex}}
+  @media (max-width:720px){.topbar{min-height:54px;padding:8px 10px;gap:10px}}
 
   /* nav: slim on desktop, floating bottom capsule on phones so the
      first screen is product + demo + button, not navigation */
-  .board-nav{margin:10px 0 18px}
-  .board-nav button{padding:10px 14px;font-size:13.5px}
+  .board-nav{margin:14px 0 18px}
+  .board-nav button{padding:10px 14px;font-size:13.5px;line-height:1}
   @media (max-width:720px){
     body{padding-bottom:96px}
     .board-nav{
