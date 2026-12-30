@@ -1,0 +1,1007 @@
+// ---------- 配置解析 ----------
+
+///|
+/// `Vlanif10` / `vlanif10` 取出 10，普通接口返回 -1。
+fn vlanif_id_of(name : String) -> Int32 {
+  let lower = lower_ascii(name)
+  let prefix = "vlanif"
+  if lower.length() <= prefix.length() {
+    return -1
+  }
+  let chars = chars_of(lower)
+  let prefix_chars = chars_of(prefix)
+  for i in 0..<prefix.length() {
+    if chars[i] != prefix_chars[i] {
+      return -1
+    }
+  }
+  let rest = StringBuilder()
+  for i in prefix.length()..<chars.length() {
+    rest.write_char(chars[i])
+  }
+  match parse_int(rest.to_string()) {
+    Some(id) => id
+    None => -1
+  }
+}
+
+///|
+fn new_interface(name : String, line : Int32) -> InterfaceConfig {
+  {
+    name,
+    line,
+    link_type: "",
+    default_vlan: -1,
+    default_vlan_line: 0,
+    pvid_vlan: -1,
+    pvid_line: 0,
+    allow_pass: [],
+    allow_pass_line: 0,
+    allow_all: false,
+    ip_text: "",
+    ip_value: -1,
+    prefix: -1,
+    mask_valid: true,
+    ip_line: 0,
+    shutdown: false,
+    shutdown_line: 0,
+    vlanif_id: vlanif_id_of(name),
+    description: "",
+    description_line: 0,
+    eth_trunk_id: -1,
+    trunk_members: [],
+    dot1q_vid: -1,
+    dot1q_line: 0,
+    arp_broadcast: false,
+    mtu: -1,
+    mtu_line: 0,
+    tcp_mss: -1,
+    tcp_mss_line: 0,
+    dhcp_select_relay: false,
+    dhcp_select_relay_line: 0,
+    dhcp_relay_servers: [],
+    dhcp_snooping_enable: false,
+    dhcp_snooping_line: 0,
+    dhcp_snooping_trust: false,
+    port_security_enable: false,
+    port_security_line: 0,
+    port_security_max_mac: -1,
+    port_security_max_mac_line: 0,
+    port_security_sticky: false,
+    port_security_sticky_line: 0,
+  }
+}
+
+///|
+/// 解析 `ip address` 一行，支持三种写法：
+/// `ip address 192.168.10.1 255.255.255.0`、`ip address 192.168.10.1 24`、
+/// `ip address 192.168.10.1/24`。
+fn parse_ip_address(
+  iface : InterfaceConfig,
+  tokens : Array[String],
+  line_number : Int32,
+) -> Unit {
+  if tokens.length() < 3 {
+    return
+  }
+  let mut ip_text = tokens[2]
+  let mut prefix = -1
+  let mut mask_valid = true
+  // 192.168.10.1/24 写法
+  let slash_parts : Array[String] = []
+  let mut current = StringBuilder()
+  for c in tokens[2] {
+    if c == '/' {
+      slash_parts.push(current.to_string())
+      current = StringBuilder()
+    } else {
+      current.write_char(c)
+    }
+  }
+  slash_parts.push(current.to_string())
+  if slash_parts.length() == 2 {
+    ip_text = slash_parts[0]
+    match parse_int(slash_parts[1]) {
+      Some(p) => if p >= 0 && p <= 32 { prefix = p } else { mask_valid = false }
+      None => mask_valid = false
+    }
+  } else if tokens.length() >= 4 {
+    let mask_token = tokens[3]
+    if mask_token.contains(".") {
+      match mask_to_prefix(mask_token) {
+        Some(p) => prefix = p
+        None => mask_valid = false
+      }
+    } else {
+      match parse_int(mask_token) {
+        Some(p) =>
+          if p >= 0 && p <= 32 {
+            prefix = p
+          } else {
+            mask_valid = false
+          }
+        None => mask_valid = false
+      }
+    }
+  } else {
+    mask_valid = false
+  }
+  match parse_ipv4(ip_text) {
+    Some(value) => {
+      iface.ip_text = ip_text
+      iface.ip_value = value
+      iface.prefix = prefix
+      iface.mask_valid = mask_valid
+      iface.ip_line = line_number
+    }
+    None => {
+      // IP 本身写错也记下来，检查时报出来
+      iface.ip_text = ip_text
+      iface.ip_value = -1
+      iface.prefix = prefix
+      iface.mask_valid = false
+      iface.ip_line = line_number
+    }
+  }
+}
+
+///|
+/// 解析整段 VRP 配置文本。认不出的行直接跳过，不报错、不中断。
+pub fn parse_config(text : String) -> ParsedConfig {
+  let vlans : Array[Int32] = []
+  let interfaces : Array[InterfaceConfig] = []
+  let ospf_networks : Array[OspfNetwork] = []
+  let ospf_interface_areas : Array[(String, String, Int32)] = []
+  let static_routes : Array[StaticRoute] = []
+  let acls_defined : Array[String] = []
+  let acl_refs : Array[(String, String, Int32)] = []
+  let mut dhcp_enabled = false
+  let dhcp_pools : Array[DhcpPool] = []
+  let dhcp_global_ifaces : Array[(String, Int32)] = []
+  let mut current_pool = -1
+  let mut bgp_local_as = -1
+  let mut bgp_line = 0
+  let bgp_peers : Array[BgpPeer] = []
+  let bgp_networks : Array[BgpNetwork] = []
+  let mut in_bgp = false
+  let vrrp_entries : Array[VrrpEntry] = []
+  let stp_priorities : Array[(String, Int32, Int32)] = []
+  let nat_groups : Array[NatGroup] = []
+  let nat_outbounds : Array[(String, String, String, Int32)] = []
+  let snmp_default_communities : Array[(String, Int32)] = []
+  let mut telnet_line = 0
+  let vty_auth_modes : Array[(String, Int32)] = []
+  let mut local_user_count = 0
+  let route_policies_defined : Array[(String, Int32)] = []
+  let route_policies_with_node : Array[String] = []
+  let ip_prefixes_defined : Array[(String, Int32)] = []
+  let route_policy_refs : Array[(String, Int32)] = []
+  let ip_prefix_refs : Array[(String, Int32)] = []
+  let mut dhcp_snooping_global = false
+  let mut dhcp_snooping_global_line = 0
+  let mut stelnet_line = 0
+  let ssh_users : Array[(String, Int32)] = []
+  let mut rsa_key_line = 0
+  let vty_protocols : Array[(String, Int32)] = []
+  let mut in_vty = false
+  // 接口名二分查找索引（按小写名排序）：大配置几千行时避免逐个线性扫接口表
+  let sorted_iface_names : Array[String] = []
+  let sorted_iface_index : Array[Int32] = []
+  let lines = split_lines(text)
+  let mut current = -1
+  let mut in_ospf = false
+  let mut current_area = ""
+  for index in 0..<lines.length() {
+    let line_number = index + 1
+    let tokens = split_tokens(lines[index])
+    if tokens.length() == 0 {
+      continue
+    }
+    let head = lower_ascii(tokens[0])
+    // VRP 子命令带缩进；顶格的 bgp/ospf/vlan/acl/stp/sysname 是新视图，
+    // 即使学生漏写 # 分隔也要认出来，不能被上一个接口块吞掉。
+    let raw_chars = chars_of(lines[index])
+    let indented = raw_chars.length() > 0 &&
+      (raw_chars[0] == ' ' || raw_chars[0] == '\t')
+    if !indented &&
+      (head == "bgp" || head == "ospf" || head == "vlan" || head == "acl" ||
+        head == "stp" || head == "sysname" || head == "aaa" ||
+        head == "user-interface") {
+      current = -1
+      current_pool = -1
+      if head != "bgp" {
+        in_bgp = false
+      }
+      if head != "ospf" {
+        in_ospf = false
+        current_area = ""
+      }
+    }
+    if head == "#" || head == "return" || head == "quit" {
+      current = -1
+      in_vty = false
+      in_ospf = false
+      current_area = ""
+      current_pool = -1
+      in_bgp = false
+      continue
+    }
+    // 路由策略定义行本身不是引用，先认定义再扫引用，
+    // 免得把 route-policy 名字 permit node 10 误当成引用了自己。
+    // 定义是新视图，顶格出现时不能被上一个接口块吞掉。
+    if head == "route-policy" && tokens.length() >= 2 {
+      let name = tokens[1]
+      let mut known = false
+      for (defined_name, _) in route_policies_defined {
+        if defined_name == name {
+          known = true
+        }
+      }
+      if !known {
+        route_policies_defined.push((name, line_number))
+      }
+      for i in 0..<(tokens.length() - 1) {
+        if lower_ascii(tokens[i]) == "node" &&
+          !contains_str(route_policies_with_node, name) {
+          route_policies_with_node.push(name)
+        }
+      }
+      current = -1
+      current_pool = -1
+      in_vty = false
+      in_bgp = false
+      in_ospf = false
+      current_area = ""
+      continue
+    }
+    if head == "ip" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "ip-prefix" {
+      let name = tokens[2]
+      let mut known = false
+      for (defined_name, _) in ip_prefixes_defined {
+        if defined_name == name {
+          known = true
+        }
+      }
+      if !known {
+        ip_prefixes_defined.push((name, line_number))
+      }
+      current = -1
+      current_pool = -1
+      in_vty = false
+      in_bgp = false
+      in_ospf = false
+      current_area = ""
+      continue
+    }
+    // 路由策略引用：import-route ... route-policy 名字、
+    // peer X route-policy 名字 import/export、
+    // filter-policy ip-prefix 名字 import/export、
+    // route-policy 节点内 if-match ip-prefix 名字，形式都是
+    // 「关键字 + 名字」，宽容扫一遍即可；描述、undo、display 行不算引用。
+    // 只记录不 continue，后面的 peer 等解析还要继续处理这一行。
+    if head != "description" && head != "undo" && head != "display" &&
+      head != "sysname" {
+      for i in 0..<(tokens.length() - 1) {
+        let key = lower_ascii(tokens[i])
+        if key == "route-policy" || key == "ip-prefix" {
+          let ref_name = tokens[i + 1]
+          let ref_lower = lower_ascii(ref_name)
+          if ref_lower != "import" && ref_lower != "export" &&
+            ref_lower != "permit" && ref_lower != "deny" &&
+            ref_lower != "node" {
+            if key == "route-policy" {
+              route_policy_refs.push((ref_name, line_number))
+            } else {
+              ip_prefix_refs.push((ref_name, line_number))
+            }
+          }
+        }
+      }
+    }
+    if head == "bgp" && current < 0 {
+      in_bgp = true
+      bgp_line = line_number
+      if tokens.length() >= 2 {
+        match parse_int(tokens[1]) {
+          Some(v) => bgp_local_as = v
+          None => ()
+        }
+      }
+      continue
+    }
+    if in_bgp && head == "peer" && tokens.length() >= 2 {
+      match parse_ipv4(tokens[1]) {
+        Some(peer_value) => {
+          let mut found = -1
+          for i in 0..<bgp_peers.length() {
+            if bgp_peers[i].peer_value == peer_value {
+              found = i
+            }
+          }
+          if found < 0 {
+            bgp_peers.push({
+              peer_text: tokens[1],
+              peer_value,
+              line: line_number,
+              as_number: -1,
+              as_line: 0,
+              multihop: false,
+            })
+            found = bgp_peers.length() - 1
+          }
+          let peer = bgp_peers[found]
+          for i in 0..<(tokens.length() - 1) {
+            let key = lower_ascii(tokens[i])
+            if key == "as-number" {
+              match parse_int(tokens[i + 1]) {
+                Some(v) => {
+                  peer.as_number = v
+                  peer.as_line = line_number
+                }
+                None => ()
+              }
+            } else if key == "ebgp-max-hop" || key == "connect-interface" {
+              peer.multihop = true
+            }
+          }
+        }
+        None => ()
+      }
+      continue
+    }
+    if in_bgp && head == "network" && tokens.length() >= 2 {
+      // network 192.168.10.0 255.255.255.0 / network 192.168.10.0/24
+      let mut net_text = tokens[1]
+      let mut prefix = -1
+      if tokens[1].contains("/") {
+        let parts : Array[String] = []
+        let mut cur = StringBuilder()
+        for c in tokens[1] {
+          if c == '/' {
+            parts.push(cur.to_string())
+            cur = StringBuilder()
+          } else {
+            cur.write_char(c)
+          }
+        }
+        parts.push(cur.to_string())
+        if parts.length() == 2 {
+          net_text = parts[0]
+          match parse_int(parts[1]) {
+            Some(v) => prefix = v
+            None => ()
+          }
+        }
+      } else if tokens.length() >= 3 {
+        if tokens[2].contains(".") {
+          match mask_to_prefix(tokens[2]) {
+            Some(v) => prefix = v
+            None => ()
+          }
+        } else {
+          match parse_int(tokens[2]) {
+            Some(v) => prefix = v
+            None => ()
+          }
+        }
+      }
+      match parse_ipv4(net_text) {
+        Some(v) =>
+          if prefix >= 0 && prefix <= 32 {
+            bgp_networks.push({
+              network_text: net_text,
+              network_value: v,
+              prefix,
+              line: line_number,
+            })
+          }
+        None => ()
+      }
+      continue
+    }
+    if head == "ospf" && current < 0 {
+      in_ospf = true
+      current_area = ""
+      continue
+    }
+    if in_ospf && head == "area" && tokens.length() >= 2 {
+      current_area = tokens[1]
+      continue
+    }
+    if in_ospf && head == "network" && tokens.length() >= 3 {
+      match (parse_ipv4(tokens[1]), parse_ipv4(tokens[2])) {
+        (Some(network), Some(wildcard)) =>
+          ospf_networks.push({
+            network_text: tokens[1],
+            network_value: network,
+            wildcard_value: wildcard,
+            area_text: current_area,
+            line: line_number,
+          })
+        _ => ()
+      }
+      continue
+    }
+    if head == "ip" &&
+      tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "route-static" {
+      // ip route-static 目标 掩码 下一跳 [优先级]，也认 目标/前缀 下一跳
+      let mut dest_text = tokens[2]
+      let mut prefix = -1
+      let mut nexthop_index = 4
+      if tokens[2].contains("/") {
+        let parts : Array[String] = []
+        let mut cur = StringBuilder()
+        for c in tokens[2] {
+          if c == '/' {
+            parts.push(cur.to_string())
+            cur = StringBuilder()
+          } else {
+            cur.write_char(c)
+          }
+        }
+        parts.push(cur.to_string())
+        if parts.length() == 2 {
+          dest_text = parts[0]
+          match parse_int(parts[1]) {
+            Some(v) => prefix = v
+            None => ()
+          }
+          nexthop_index = 3
+        }
+      } else if tokens[3].contains(".") {
+        match mask_to_prefix(tokens[3]) {
+          Some(v) => prefix = v
+          None => ()
+        }
+      } else {
+        match parse_int(tokens[3]) {
+          Some(v) => prefix = v
+          None => ()
+        }
+      }
+      if nexthop_index < tokens.length() {
+        match (parse_ipv4(dest_text), parse_ipv4(tokens[nexthop_index])) {
+          (Some(dest), Some(nexthop)) =>
+            if prefix >= 0 && prefix <= 32 {
+              static_routes.push({
+                dest_text,
+                dest_value: dest,
+                prefix,
+                nexthop_text: tokens[nexthop_index],
+                nexthop_value: nexthop,
+                line: line_number,
+              })
+            }
+          _ => ()
+        }
+      }
+      current = -1
+      in_ospf = false
+      continue
+    }
+    if head == "dhcp" &&
+      tokens.length() >= 2 &&
+      lower_ascii(tokens[1]) == "enable" {
+      dhcp_enabled = true
+      continue
+    }
+    if current < 0 && head == "dhcp" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "snooping" &&
+      lower_ascii(tokens[2]) == "enable" {
+      dhcp_snooping_global = true
+      dhcp_snooping_global_line = line_number
+      continue
+    }
+    if current < 0 && head == "undo" && tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "dhcp" &&
+      lower_ascii(tokens[2]) == "snooping" &&
+      lower_ascii(tokens[3]) == "enable" {
+      dhcp_snooping_global = false
+      dhcp_snooping_global_line = 0
+      continue
+    }
+    if !indented && head == "stelnet" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "server" &&
+      lower_ascii(tokens[2]) == "enable" {
+      stelnet_line = line_number
+      current = -1
+      in_vty = false
+      continue
+    }
+    if !indented && head == "undo" && tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "stelnet" &&
+      lower_ascii(tokens[2]) == "server" &&
+      lower_ascii(tokens[3]) == "enable" {
+      stelnet_line = 0
+      continue
+    }
+    if !indented && head == "ssh" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "user" {
+      // 只记用户名与行号（报告里用），认证细节不保存
+      ssh_users.push((tokens[2], line_number))
+      current = -1
+      in_vty = false
+      continue
+    }
+    if !indented && head == "rsa" && tokens.length() >= 2 &&
+      lower_ascii(tokens[1]) == "local-key-pair" {
+      rsa_key_line = line_number
+      current = -1
+      in_vty = false
+      continue
+    }
+    if head == "ip" &&
+      tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "pool" {
+      dhcp_pools.push({
+        name: tokens[2],
+        line: line_number,
+        network_value: -1,
+        prefix: -1,
+        gateway_text: "",
+        gateway_value: -1,
+        gateway_line: 0,
+      })
+      current_pool = dhcp_pools.length() - 1
+      current = -1
+      in_ospf = false
+      continue
+    }
+    if current_pool >= 0 && head == "network" && tokens.length() >= 3 {
+      let pool = dhcp_pools[current_pool]
+      match parse_ipv4(tokens[1]) {
+        Some(v) => pool.network_value = v
+        None => ()
+      }
+      // network 192.168.10.0 mask 255.255.255.0 / network 192.168.10.0 mask 24
+      let mask_index = if tokens.length() >= 4 &&
+        lower_ascii(tokens[2]) == "mask" {
+        3
+      } else {
+        2
+      }
+      if mask_index < tokens.length() {
+        if tokens[mask_index].contains(".") {
+          match mask_to_prefix(tokens[mask_index]) {
+            Some(v) => pool.prefix = v
+            None => ()
+          }
+        } else {
+          match parse_int(tokens[mask_index]) {
+            Some(v) => pool.prefix = v
+            None => ()
+          }
+        }
+      }
+      continue
+    }
+    if current_pool >= 0 &&
+      head == "gateway-list" &&
+      tokens.length() >= 2 {
+      let pool = dhcp_pools[current_pool]
+      pool.gateway_text = tokens[1]
+      pool.gateway_line = line_number
+      match parse_ipv4(tokens[1]) {
+        Some(v) => pool.gateway_value = v
+        None => ()
+      }
+      continue
+    }
+    if head == "acl" && tokens.length() >= 2 {
+      // acl number 2000 / acl 2000 / acl name XXX
+      let second = lower_ascii(tokens[1])
+      if (second == "number" || second == "name") && tokens.length() >= 3 {
+        if !contains_str(acls_defined, tokens[2]) {
+          acls_defined.push(tokens[2])
+        }
+      } else if second != "number" && second != "name" {
+        if !contains_str(acls_defined, tokens[1]) {
+          acls_defined.push(tokens[1])
+        }
+      }
+      current = -1
+      in_ospf = false
+      continue
+    }
+    if head == "vlan" && tokens.length() >= 2 {
+      if lower_ascii(tokens[1]) == "batch" {
+        for vlan in parse_vlan_list(tokens, 2) {
+          if !contains_int(vlans, vlan) {
+            vlans.push(vlan)
+          }
+        }
+      } else {
+        match parse_int(tokens[1]) {
+          Some(vlan) =>
+            if vlan >= 1 && vlan <= 4094 && !contains_int(vlans, vlan) {
+              vlans.push(vlan)
+            }
+          None => ()
+        }
+      }
+      current = -1
+      in_ospf = false
+      continue
+    }
+    if head == "stp" && current < 0 && tokens.length() >= 3 {
+      // stp priority 4096 / stp instance 1 priority 8192 / stp root primary
+      if lower_ascii(tokens[1]) == "priority" {
+        match parse_int(tokens[2]) {
+          Some(v) => stp_priorities.push(("根桥", v, line_number))
+          None => ()
+        }
+      } else if lower_ascii(tokens[1]) == "instance" &&
+        tokens.length() >= 5 &&
+        lower_ascii(tokens[3]) == "priority" {
+        match parse_int(tokens[4]) {
+          Some(v) =>
+            stp_priorities.push(("实例 \{tokens[2]}", v, line_number))
+          None => ()
+        }
+      }
+      continue
+    }
+    if head == "nat" && current < 0 && tokens.length() >= 5 &&
+      lower_ascii(tokens[1]) == "address-group" {
+      // nat address-group 1 202.1.1.10 202.1.1.20
+      match (parse_ipv4(tokens[3]), parse_ipv4(tokens[4])) {
+        (Some(start_v), Some(end_v)) =>
+          nat_groups.push({
+            id: tokens[2],
+            start_text: tokens[3],
+            start_value: start_v,
+            end_text: tokens[4],
+            end_value: end_v,
+            line: line_number,
+          })
+        _ => ()
+      }
+      continue
+    }
+    if !indented && head == "snmp-agent" {
+      // snmp-agent community read public：只记是不是默认 community，
+      // 非默认的 community 值是口令，不保存、不出现在报告里。
+      for i in 0..<(tokens.length() - 2) {
+        if lower_ascii(tokens[i]) == "community" {
+          let kind = lower_ascii(tokens[i + 1])
+          let value = lower_ascii(tokens[i + 2])
+          if (kind == "read" || kind == "write") &&
+            (value == "public" || value == "private") {
+            snmp_default_communities.push((kind, line_number))
+          }
+        }
+      }
+      current = -1
+      in_vty = false
+      continue
+    }
+    if !indented && head == "telnet" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "server" &&
+      lower_ascii(tokens[2]) == "enable" {
+      telnet_line = line_number
+      current = -1
+      in_vty = false
+      continue
+    }
+    if !indented && head == "undo" && tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "telnet" &&
+      lower_ascii(tokens[2]) == "server" &&
+      lower_ascii(tokens[3]) == "enable" {
+      telnet_line = 0
+      continue
+    }
+    if !indented && head == "user-interface" && tokens.length() >= 2 {
+      // 只盯 VTY（远程登录），console 口免认证是常见实验写法，不报。
+      in_vty = lower_ascii(tokens[1]) == "vty"
+      current = -1
+      continue
+    }
+    if in_vty && head == "authentication-mode" && tokens.length() >= 2 {
+      vty_auth_modes.push((lower_ascii(tokens[1]), line_number))
+      continue
+    }
+    if in_vty && head == "protocol" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "inbound" {
+      vty_protocols.push((lower_ascii(tokens[2]), line_number))
+      continue
+    }
+    if head == "local-user" && tokens.length() >= 2 {
+      // 只数个数：用户名和密码都不保存、不出现在报告里。
+      local_user_count += 1
+      continue
+    }
+    if head == "interface" && tokens.length() >= 2 {
+      in_vty = false
+      in_ospf = false
+      in_bgp = false
+      let name = tokens[1]
+      let lower_name = lower_ascii(name)
+      let mut lo = 0
+      let mut hi = sorted_iface_names.length()
+      while lo < hi {
+        let mid = (lo + hi) / 2
+        if sorted_iface_names[mid] < lower_name {
+          lo = mid + 1
+        } else {
+          hi = mid
+        }
+      }
+      if lo < sorted_iface_names.length() &&
+        sorted_iface_names[lo] == lower_name {
+        current = sorted_iface_index[lo]
+      } else {
+        interfaces.push(new_interface(name, line_number))
+        current = interfaces.length() - 1
+        sorted_iface_names.insert(lo, lower_name)
+        sorted_iface_index.insert(lo, current)
+      }
+      continue
+    }
+    if current < 0 {
+      continue
+    }
+    let iface = interfaces[current]
+    if head == "port" && tokens.length() >= 3 {
+      let second = lower_ascii(tokens[1])
+      if second == "link-type" {
+        iface.link_type = lower_ascii(tokens[2])
+      } else if second == "default" &&
+        lower_ascii(tokens[2]) == "vlan" &&
+        tokens.length() >= 4 {
+        match parse_int(tokens[3]) {
+          Some(vlan) => {
+            iface.default_vlan = vlan
+            iface.default_vlan_line = line_number
+          }
+          None => ()
+        }
+      } else if second == "trunk" && tokens.length() >= 4 {
+        let third = lower_ascii(tokens[2])
+        if third == "allow-pass" && lower_ascii(tokens[3]) == "vlan" {
+          if tokens.length() >= 5 && lower_ascii(tokens[4]) == "all" {
+            iface.allow_all = true
+          } else {
+            for vlan in parse_vlan_list(tokens, 4) {
+              if !contains_int(iface.allow_pass, vlan) {
+                iface.allow_pass.push(vlan)
+              }
+            }
+          }
+          iface.allow_pass_line = line_number
+        } else if third == "pvid" &&
+          lower_ascii(tokens[3]) == "vlan" &&
+          tokens.length() >= 5 {
+          match parse_int(tokens[4]) {
+            Some(vlan) => {
+              iface.pvid_vlan = vlan
+              iface.pvid_line = line_number
+            }
+            None => ()
+          }
+        }
+      }
+    } else if head == "ip" &&
+      tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "address" {
+      parse_ip_address(iface, tokens, line_number)
+    } else if head == "ospf" &&
+      tokens.length() >= 2 &&
+      lower_ascii(tokens[1]) == "enable" {
+      for i in 0..<(tokens.length() - 1) {
+        if lower_ascii(tokens[i]) == "area" {
+          ospf_interface_areas.push((iface.name, tokens[i + 1], line_number))
+        }
+      }
+    } else if head == "traffic-filter" {
+      // traffic-filter inbound acl 2000 / traffic-filter inbound acl name XXX
+      for i in 0..<(tokens.length() - 1) {
+        if lower_ascii(tokens[i]) == "acl" {
+          let mut ref_index = i + 1
+          if lower_ascii(tokens[ref_index]) == "name" &&
+            ref_index + 1 < tokens.length() {
+            ref_index += 1
+          }
+          acl_refs.push((iface.name, tokens[ref_index], line_number))
+        }
+      }
+    } else if head == "dhcp" &&
+      tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "select" &&
+      lower_ascii(tokens[2]) == "global" {
+      dhcp_global_ifaces.push((iface.name, line_number))
+    } else if head == "dhcp" &&
+      tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "select" &&
+      lower_ascii(tokens[2]) == "relay" {
+      iface.dhcp_select_relay = true
+      iface.dhcp_select_relay_line = line_number
+    } else if head == "dhcp" &&
+      tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "relay" &&
+      lower_ascii(tokens[2]) == "server-ip" {
+      // 服务器 IP 原样记下，写错的也要留给检查时报出来
+      iface.dhcp_relay_servers.push((tokens[3], line_number))
+    } else if head == "description" && tokens.length() >= 2 {
+      let parts = StringBuilder()
+      for i in 1..<tokens.length() {
+        if i > 1 {
+          parts.write_string(" ")
+        }
+        parts.write_string(tokens[i])
+      }
+      iface.description = parts.to_string()
+      iface.description_line = line_number
+    } else if head == "eth-trunk" && tokens.length() >= 2 {
+      match parse_int(tokens[1]) {
+        Some(id) => iface.eth_trunk_id = id
+        None => ()
+      }
+    } else if head == "trunkport" && tokens.length() >= 2 {
+      if !contains_str(iface.trunk_members, tokens[1]) {
+        iface.trunk_members.push(tokens[1])
+      }
+    } else if head == "vrrp" && tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "vrid" {
+      match parse_int(tokens[2]) {
+        Some(vrid) => {
+          let mut found = -1
+          for i in 0..<vrrp_entries.length() {
+            if vrrp_entries[i].iface_name == iface.name &&
+              vrrp_entries[i].vrid == vrid {
+              found = i
+            }
+          }
+          if found < 0 {
+            vrrp_entries.push({
+              iface_name: iface.name,
+              vrid,
+              line: line_number,
+              virtual_ip_text: "",
+              virtual_ip_value: -1,
+              virtual_ip_line: 0,
+              priority: -1,
+              priority_line: 0,
+            })
+            found = vrrp_entries.length() - 1
+          }
+          let entry = vrrp_entries[found]
+          let key = lower_ascii(tokens[3])
+          if key == "virtual-ip" && tokens.length() >= 5 {
+            entry.virtual_ip_text = tokens[4]
+            entry.virtual_ip_line = line_number
+            match parse_ipv4(tokens[4]) {
+              Some(v) => entry.virtual_ip_value = v
+              None => entry.virtual_ip_value = -1
+            }
+          } else if key == "priority" && tokens.length() >= 5 {
+            match parse_int(tokens[4]) {
+              Some(v) => {
+                entry.priority = v
+                entry.priority_line = line_number
+              }
+              None => ()
+            }
+          }
+        }
+        None => ()
+      }
+    } else if head == "stp" && tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "port" &&
+      lower_ascii(tokens[2]) == "priority" {
+      match parse_int(tokens[3]) {
+        Some(v) =>
+          stp_priorities.push(("接口 \{iface.name} 端口", v, line_number))
+        None => ()
+      }
+    } else if head == "nat" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "outbound" {
+      // nat outbound 2000 [address-group 1]
+      let mut group_id = ""
+      for i in 0..<(tokens.length() - 1) {
+        if lower_ascii(tokens[i]) == "address-group" {
+          group_id = tokens[i + 1]
+        }
+      }
+      nat_outbounds.push((iface.name, tokens[2], group_id, line_number))
+    } else if head == "dot1q" && tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "termination" &&
+      (lower_ascii(tokens[2]) == "vid" || lower_ascii(tokens[2]) == "vlan") {
+      // dot1q termination vid 10（单臂路由子接口终结的 VLAN）
+      match parse_int(tokens[3]) {
+        Some(vid) => {
+          iface.dot1q_vid = vid
+          iface.dot1q_line = line_number
+        }
+        None => ()
+      }
+    } else if head == "arp" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "broadcast" &&
+      lower_ascii(tokens[2]) == "enable" {
+      iface.arp_broadcast = true
+    } else if head == "mtu" && tokens.length() >= 2 {
+      match parse_int(tokens[1]) {
+        Some(v) => {
+          iface.mtu = v
+          iface.mtu_line = line_number
+        }
+        None => ()
+      }
+    } else if head == "tcp" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "adjust-mss" {
+      match parse_int(tokens[2]) {
+        Some(v) => {
+          iface.tcp_mss = v
+          iface.tcp_mss_line = line_number
+        }
+        None => ()
+      }
+    } else if head == "dhcp" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "snooping" &&
+      lower_ascii(tokens[2]) == "enable" {
+      iface.dhcp_snooping_enable = true
+      iface.dhcp_snooping_line = line_number
+    } else if head == "dhcp" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "snooping" &&
+      lower_ascii(tokens[2]) == "trust" {
+      iface.dhcp_snooping_trust = true
+    } else if head == "undo" && tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "dhcp" &&
+      lower_ascii(tokens[2]) == "snooping" &&
+      lower_ascii(tokens[3]) == "enable" {
+      iface.dhcp_snooping_enable = false
+      iface.dhcp_snooping_line = 0
+    } else if head == "port-security" && tokens.length() >= 2 &&
+      lower_ascii(tokens[1]) == "enable" {
+      iface.port_security_enable = true
+      iface.port_security_line = line_number
+    } else if head == "port-security" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "max-mac-num" {
+      match parse_int(tokens[2]) {
+        Some(v) => {
+          iface.port_security_max_mac = v
+          iface.port_security_max_mac_line = line_number
+        }
+        None => {
+          iface.port_security_max_mac = 0
+          iface.port_security_max_mac_line = line_number
+        }
+      }
+    } else if head == "port-security" && tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "mac-address" &&
+      lower_ascii(tokens[2]) == "sticky" {
+      iface.port_security_sticky = true
+      iface.port_security_sticky_line = line_number
+    } else if head == "shutdown" {
+      iface.shutdown = true
+      iface.shutdown_line = line_number
+    } else if head == "undo" &&
+      tokens.length() >= 2 &&
+      lower_ascii(tokens[1]) == "shutdown" {
+      iface.shutdown = false
+      iface.shutdown_line = 0
+    } else if head == "undo" &&
+      tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "dhcp" &&
+      lower_ascii(tokens[2]) == "select" &&
+      lower_ascii(tokens[3]) == "relay" {
+      iface.dhcp_select_relay = false
+      iface.dhcp_select_relay_line = 0
+    } else if head == "undo" &&
+      tokens.length() >= 5 &&
+      lower_ascii(tokens[1]) == "dhcp" &&
+      lower_ascii(tokens[2]) == "relay" &&
+      lower_ascii(tokens[3]) == "server-ip" {
+      let kept : Array[(String, Int32)] = []
+      for (server_text, server_line) in iface.dhcp_relay_servers {
+        if server_text != tokens[4] {
+          kept.push((server_text, server_line))
+        }
+      }
+      iface.dhcp_relay_servers = kept
+    }
+  }
+  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, vrrp_entries, stp_priorities, nat_groups, nat_outbounds, snmp_default_communities, telnet_line, vty_auth_modes, local_user_count, route_policies_defined, route_policies_with_node, ip_prefixes_defined, route_policy_refs, ip_prefix_refs, dhcp_snooping_global, dhcp_snooping_global_line, stelnet_line, ssh_users, rsa_key_line, vty_protocols, }
+}
+

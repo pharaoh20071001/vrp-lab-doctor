@@ -22,6 +22,8 @@ pub fn example_report() -> String
 
 pub fn exit_code_of(String) -> Int32
 
+pub fn intent_json(String, String) -> String
+
 pub fn intent_report(String, String) -> String
 
 pub fn parse_config(String) -> ParsedConfig
@@ -33,6 +35,8 @@ pub fn report(String) -> String
 pub fn report_colored(String) -> String
 
 pub fn report_json(String) -> String
+
+pub fn topology_json(String, String) -> String
 
 pub fn topology_report(String, String) -> String
 
@@ -102,6 +106,25 @@ pub(all) struct InterfaceConfig {
   mut description_line : Int32
   mut eth_trunk_id : Int32
   mut trunk_members : Array[String]
+  mut dot1q_vid : Int32
+  mut dot1q_line : Int32
+  mut arp_broadcast : Bool
+  mut mtu : Int32
+  mut mtu_line : Int32
+  mut tcp_mss : Int32
+  mut tcp_mss_line : Int32
+  mut dhcp_select_relay : Bool
+  mut dhcp_select_relay_line : Int32
+  mut dhcp_relay_servers : Array[(String, Int32)]
+  mut dhcp_snooping_enable : Bool
+  mut dhcp_snooping_line : Int32
+  mut dhcp_snooping_trust : Bool
+  mut port_security_enable : Bool
+  mut port_security_line : Int32
+  mut port_security_max_mac : Int32
+  mut port_security_max_mac_line : Int32
+  mut port_security_sticky : Bool
+  mut port_security_sticky_line : Int32
 }
 
 #derive(@debug.Debug)
@@ -152,6 +175,21 @@ pub(all) struct ParsedConfig {
   stp_priorities : Array[(String, Int32, Int32)]
   nat_groups : Array[NatGroup]
   nat_outbounds : Array[(String, String, String, Int32)]
+  snmp_default_communities : Array[(String, Int32)]
+  telnet_line : Int32
+  vty_auth_modes : Array[(String, Int32)]
+  local_user_count : Int32
+  route_policies_defined : Array[(String, Int32)]
+  route_policies_with_node : Array[String]
+  ip_prefixes_defined : Array[(String, Int32)]
+  route_policy_refs : Array[(String, Int32)]
+  ip_prefix_refs : Array[(String, Int32)]
+  dhcp_snooping_global : Bool
+  dhcp_snooping_global_line : Int32
+  stelnet_line : Int32
+  ssh_users : Array[(String, Int32)]
+  rsa_key_line : Int32
+  vty_protocols : Array[(String, Int32)]
 }
 
 #derive(Eq, @debug.Debug)

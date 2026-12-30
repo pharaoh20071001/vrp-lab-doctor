@@ -49,11 +49,24 @@ vrp-lab-doctor 把这一步自动化：贴入 `display current-configuration` �
 
 用浏览器打开仓库里的 [`web/index.html`](web/index.html) 即可——双击文件，不需要联网、不需要安装任何东西。顶部胶囊导航切换六大板块，手机上自动上下布局、导航可横滑。
 
-检查逻辑不是另写一份 JS：`cmd/web` 把 MoonBit 核心函数挂到浏览器全局对象，编译产物就是 `web/doctor.js`，与命令行版是同一份 `doctor.mbt` 代码。所有计算都在浏览器本地完成。
+检查逻辑不是另写一份 JS：`cmd/web` 把 MoonBit 核心函数挂到浏览器全局对象，编译产物就是 `web/doctor.js`，与命令行版是同一份 MoonBit 核心代码。所有计算都在浏览器本地完成。
 
 ### 方式二：命令行 / 作为库
 
-需要 [MoonBit 工具链](https://www.moonbitlang.com)（`moon` 命令）。
+需要 [MoonBit 工具链](https://www.moonbitlang.com)（`moon` 命令，`moonc` 版本不低于 1.0.0-rc3）。Linux / macOS 安装：
+
+```bash
+curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+export PATH="$HOME/.moon/bin:$PATH"
+moon version --all   # 确认 moonc >= v1.0.0-rc3
+```
+
+Windows 安装方式见 [MoonBit 官网下载页](https://www.moonbitlang.com/download)。装好后克隆仓库：
+
+```bash
+git clone https://github.com/pharaoh20071001/vrp-lab-doctor.git
+cd vrp-lab-doctor
+```
 
 ```bash
 # 跑内置示例：一段埋了常见坑的配置 + 体检报告
@@ -157,9 +170,11 @@ println(@doctor.intent_report(text, intent_text)) // 实验意图对照
 ```text
                      ┌─▶ 网页版 web/index.html（MoonBit 编译为 JS，离线双击打开）
 MoonBit 核心 ────────┤
-doctor.mbt           ├─▶ 命令行 cmd/cli（--demo / --json / --color / 退出码）
-（解析 + 检查 + 报告） └─▶ 作为库调用（report / report_json / check_config …）
+（根目录 *.mbt）     ├─▶ 命令行 cmd/cli（--demo / --json / --color / 退出码）
+                     └─▶ 作为库调用（report / report_json / check_config …）
 ```
+
+核心源码按职责拆分（同一包）：`types.mbt`（诊断与解析结果类型）、`util.mbt`（字符串/IP 工具）、`parse.mbt`（VRP 配置容错解析）、`checks.mbt`（21 类单机检查）、`topology.mbt`（双机拓扑与互联口对照）、`intent.mbt`（实验意图对照）、`report.mbt`（中文/彩色/JSON 报告与 CLI 辅助）；`doctor_test.mbt` 为 110 个测试。入口在 `cmd/cli`、`cmd/demo`、`cmd/web`。
 
 核心内部流水线：
 
@@ -179,7 +194,7 @@ doctor.mbt           ├─▶ 命令行 cmd/cli（--demo / --json / --color / �
                 └─▶ exit_code_of              脚本退出码
 ```
 
-网页版与命令行版共用同一份 `doctor.mbt`，不存在两套规则漂移的问题；改了检查规则后，重新编译网页核心并更新 `web/doctor.js` 即可（见 [CONTRIBUTING.md](CONTRIBUTING.md)）。
+网页版与命令行版共用同一份 MoonBit 核心，不存在两套规则漂移的问题；改了检查规则后，重新编译网页核心并更新 `web/doctor.js` 即可（见 [CONTRIBUTING.md](CONTRIBUTING.md)）。
 
 ## 边界说明
 
