@@ -184,7 +184,9 @@ pub fn report_colored(text : String) -> String {
   let out = StringBuilder()
   out.write_string("\u{1b}[1m华为实验配置体检报告\u{1b}[0m\n")
   if diagnostics.length() == 0 {
-    out.write_string("\u{1b}[32m✅ 体检通过，没发现问题。\u{1b}[0m\n")
+    out.write_string(
+      "\u{1b}[32m✅ 体检通过，没发现问题。\u{1b}[0m\n",
+    )
     return out.to_string()
   }
   out.write_string("发现 \{errors} 个错误、\{warnings} 个提醒：\n")
@@ -211,15 +213,20 @@ pub fn cli_usage() -> String {
     #|vrp-lab-doctor 华为实验配置体检
     #|
     #|用法：
-    #|  moon run cmd/cli -- --demo            跑内置示例配置
-    #|  moon run cmd/cli -- "配置文本"        体检一段配置（多行用引号包住）
-    #|  moon run cmd/cli -- --json "配置"     输出 JSON 诊断
-    #|  moon run cmd/cli -- --color "配置"    彩色报告
-    #|  moon run cmd/cli -- --help            本帮助
-    #|  moon run cmd/cli -- --version         版本号
+    #|  moon run cmd/cli -- --demo                          跑内置示例配置
+    #|  moon run cmd/cli -- --file examples/correct.cfg     体检一个配置文件
+    #|  moon run cmd/cli -- --file=examples/correct.cfg     同上（等号写法）
+    #|  moon run cmd/cli -- examples/correct.cfg            同上（单个 .cfg 路径）
+    #|  cat 配置.cfg | moon run cmd/cli -- -                从标准输入读配置
+    #|  cat 配置.cfg | moon run cmd/cli -- --stdin          同上
+    #|  moon run cmd/cli -- "配置文本"                      体检一段配置（多行用引号包住）
+    #|  moon run cmd/cli -- --json --file 配置.cfg          输出 JSON 诊断
+    #|  moon run cmd/cli -- --color "配置"                  彩色报告
+    #|  moon run cmd/cli -- --help                          本帮助
+    #|  moon run cmd/cli -- --version                       版本号
     #|
     #|退出码：0 没错误，1 有错误，2 参数不对。
-    #|说明：MoonBit 同步标准库没有文件/stdin 读取 API，配置文本走参数传入；
+    #|说明：--file/--stdin 可与 --json/--color 组合；配置来源只能选一个。
     #|      作为库使用时直接把文件内容读成 String 调 report/check_config。
     #|
   text
