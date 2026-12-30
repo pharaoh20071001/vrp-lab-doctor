@@ -100,22 +100,10 @@ fn json_escape(text : String) -> String {
 }
 
 ///|
-/// 诊断列表的 JSON 输出，方便接编辑器、教学平台或脚本：
-/// {"errors":1,"warnings":0,"diagnostics":[{"line":4,"severity":"error",
-/// "message":"...","fix":"..."}]}
-/// 单机体检、拓扑对比、意图对照共用同一形状。
-fn diagnostics_json(diagnostics : Array[Diagnostic]) -> String {
-  let mut errors = 0
-  let mut warnings = 0
-  for diag in diagnostics {
-    match diag.severity {
-      Error => errors += 1
-      Warning => warnings += 1
-    }
-  }
+/// 诊断数组的 JSON 片段，单机/拓扑/意图共用。
+fn diagnostics_array_json(diagnostics : Array[Diagnostic]) -> String {
   let out = StringBuilder()
-  out.write_string("{\"errors\":\{errors},\"warnings\":\{warnings},")
-  out.write_string("\"diagnostics\":[")
+  out.write_string("[")
   for i in 0..<diagnostics.length() {
     if i > 0 {
       out.write_string(",")
@@ -129,8 +117,30 @@ fn diagnostics_json(diagnostics : Array[Diagnostic]) -> String {
       "{\"line\":\{diag.line},\"severity\":\"\{severity}\",\"message\":\"\{json_escape(diag.message)}\",\"fix\":\"\{json_escape(diag.fix)}\"}",
     )
   }
-  out.write_string("]}")
+  out.write_string("]")
   out.to_string()
+}
+
+///|
+fn count_severities(diagnostics : Array[Diagnostic]) -> (Int32, Int32) {
+  let mut errors = 0
+  let mut warnings = 0
+  for diag in diagnostics {
+    match diag.severity {
+      Error => errors += 1
+      Warning => warnings += 1
+    }
+  }
+  (errors, warnings)
+}
+
+///|
+/// 诊断列表的 JSON 输出，方便接编辑器、教学平台或脚本：
+/// {"errors":1,"warnings":0,"diagnostics":[{"line":4,"severity":"error",
+/// "message":"...","fix":"..."}]}
+fn diagnostics_json(diagnostics : Array[Diagnostic]) -> String {
+  let (errors, warnings) = count_severities(diagnostics)
+  "{\"errors\":\{errors},\"warnings\":\{warnings},\"diagnostics\":\{diagnostics_array_json(diagnostics)}}"
 }
 
 ///|
@@ -140,21 +150,77 @@ pub fn report_json(text : String) -> String {
 }
 
 ///|
-/// 两台设备拓扑对比的 JSON 输出，形状与 report_json 相同。
+/// 两台设备拓扑对比的 JSON 输出：诊断形状与 report_json 相同，
+/// 另带 summary 分类汇总 [{"category":"VLAN与Trunk","errors":0,"warnings":1}]。
 pub fn topology_json(a_text : String, b_text : String) -> String {
-  diagnostics_json(check_topology(a_text, b_text))
+  let tagged = check_topology_categorized(a_text, b_text)
+  let diagnostics : Array[Diagnostic] = []
+  for (_, diag) in tagged {
+    diagnostics.push(diag)
+  }
+  sort_diagnostics(diagnostics)
+  let (errors, warnings) = count_severities(diagnostics)
+  let summary = StringBuilder()
+  summary.write_string("[")
+  let rows = summary_of_tagged(tagged)
+  for i in 0..<rows.length() {
+    let (category, cat_errors, cat_warnings) = rows[i]
+    if i > 0 {
+      summary.write_string(",")
+    }
+    summary.write_string(
+      "{\"category\":\"\{json_escape(category)}\",\"errors\":\{cat_errors},\"warnings\":\{cat_warnings}}",
+    )
+  }
+  summary.write_string("]")
+  "{\"errors\":\{errors},\"warnings\":\{warnings},\"summary\":\{summary.to_string()},\"diagnostics\":\{diagnostics_array_json(diagnostics)}}"
 }
 
 ///|
-/// 实验意图对照的 JSON 输出，形状与 report_json 相同。
+/// 实验意图对照的 JSON 输出：诊断形状与 report_json 相同，另带 score
+/// 达成情况 {"total":8,"achieved":6,"percent":75,
+/// "categories":[{"name":"VLAN","achieved":2,"total":3}],"unmet":["..."]}。
 pub fn intent_json(config_text : String, intent_text : String) -> String {
-  diagnostics_json(check_intent(config_text, parse_intent(intent_text)))
+  let intent = parse_intent(intent_text)
+  let items = intent_items(config_text, intent)
+  let diagnostics : Array[Diagnostic] = []
+  for (_, _, diag) in items {
+    match diag {
+      Some(d) => diagnostics.push(d)
+      None => ()
+    }
+  }
+  sort_diagnostics(diagnostics)
+  let (errors, warnings) = count_severities(diagnostics)
+  let score = score_of_items(items)
+  let categories = StringBuilder()
+  categories.write_string("[")
+  for i in 0..<score.categories.length() {
+    let (name, cat_achieved, cat_total) = score.categories[i]
+    if i > 0 {
+      categories.write_string(",")
+    }
+    categories.write_string(
+      "{\"name\":\"\{json_escape(name)}\",\"achieved\":\{cat_achieved},\"total\":\{cat_total}}",
+    )
+  }
+  categories.write_string("]")
+  let unmet = StringBuilder()
+  unmet.write_string("[")
+  for i in 0..<score.unmet.length() {
+    if i > 0 {
+      unmet.write_string(",")
+    }
+    unmet.write_string("\"\{json_escape(score.unmet[i])}\"")
+  }
+  unmet.write_string("]")
+  "{\"errors\":\{errors},\"warnings\":\{warnings},\"score\":{\"total\":\{score.total},\"achieved\":\{score.achieved},\"percent\":\{score.percent},\"categories\":\{categories.to_string()},\"unmet\":\{unmet.to_string()}},\"diagnostics\":\{diagnostics_array_json(diagnostics)}}"
 }
 
 ///|
 /// 工具版本号。
 pub fn version() -> String {
-  "0.7.0"
+  "0.8.0"
 }
 
 ///|

@@ -112,6 +112,33 @@ test "README 示例：exit_code_of 给脚本用" {
 }
 ```
 
+## 双机分类汇总与意图达成率
+
+`topology_summary` 把双机对比结果按分类计数；`intent_score` 给实验
+意图的达成率、分类达成与未达成清单：
+
+```mbt check
+///|
+test "README 示例：topology_summary 与 intent_score" {
+  let summary = @vrp-lab-doctor.topology_summary(
+    "vlan batch 10 20\n", "vlan batch 10\n",
+  )
+  assert_eq(summary.length(), 1)
+  assert_eq(summary[0].0, "VLAN与Trunk")
+  assert_eq(summary[0].2, 1)
+  let score = @vrp-lab-doctor.intent_score(
+    "vlan batch 10\ninterface Vlanif10\n ip address 192.168.10.1 24\n",
+    @vrp-lab-doctor.parse_intent(
+      "vlan 10\nvlan 20\ngateway 10 192.168.10.1/24\n",
+    ),
+  )
+  assert_eq(score.total, 3)
+  assert_eq(score.achieved, 2)
+  assert_eq(score.percent, 66)
+  assert_eq(score.unmet.length(), 1)
+}
+```
+
 更多入口（双机对比 `check_topology` / `topology_report`、实验意图对照
 `intent_report`、彩色报告 `report_colored` 等）见
 [README.md](README.md) 的「主要入口一览」。

@@ -11,6 +11,28 @@ fn chars_of(text : String) -> Array[Char] {
 
 ///|
 fn trim(text : String) -> String {
+  // 快路径：首尾都不是空白就原样返回，parse_int 每调一次都走这里
+  let mut first = 'x'
+  let mut last = 'x'
+  let mut seen = false
+  for c in text {
+    if !seen {
+      first = c
+      seen = true
+    }
+    last = c
+  }
+  if !seen ||
+    (
+      first != ' ' &&
+      first != '\t' &&
+      first != '\r' &&
+      last != ' ' &&
+      last != '\t' &&
+      last != '\r'
+    ) {
+    return text
+  }
   let chars = chars_of(text)
   let mut start = 0
   let mut finish = chars.length()
@@ -36,15 +58,26 @@ fn trim(text : String) -> String {
 ///|
 /// ASCII 转小写，命令匹配用（接口名本身保留原样展示）。
 fn lower_ascii(text : String) -> String {
+  // 快路径：没有大写字母就原样返回（绝大多数命令 token 都是小写，
+  // 解析每行要 lower 很多次，避免反复拼字符串）
+  let mut has_upper = false
+  for c in text {
+    if c >= 'A' && c <= 'Z' {
+      has_upper = true
+    }
+  }
+  if !has_upper {
+    return text
+  }
   let upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-  let lower = "abcdefghijklmnopqrstuvwxyz"
+  let lower_chars = chars_of("abcdefghijklmnopqrstuvwxyz")
   let out = StringBuilder()
   for c in text {
     let mut replaced = c
     let mut i = 0
     for u in upper {
       if c == u {
-        replaced = chars_of(lower)[i]
+        replaced = lower_chars[i]
       }
       i += 1
     }
@@ -55,13 +88,25 @@ fn lower_ascii(text : String) -> String {
 
 ///|
 fn split_lines(text : String) -> Array[String] {
+  // \n、\r\n、单独 \r 都算换行（Windows 记事本/老设备导出都见过），
+  // \r\n 只算一行，保证行号和编辑器里看到的一致。
   let lines : Array[String] = []
   let mut current = StringBuilder()
+  let mut after_cr = false
   for c in text {
-    if c == '\n' {
+    if c == '\r' {
       lines.push(current.to_string())
       current = StringBuilder()
+      after_cr = true
+    } else if c == '\n' {
+      if after_cr {
+        after_cr = false
+      } else {
+        lines.push(current.to_string())
+        current = StringBuilder()
+      }
     } else {
+      after_cr = false
       current.write_char(c)
     }
   }
@@ -76,7 +121,7 @@ fn split_tokens(line : String) -> Array[String] {
   let mut current = StringBuilder()
   let mut in_token = false
   for c in line {
-    if c == ' ' || c == '\t' || c == '\r' {
+    if c == ' ' || c == '\t' || c == '\r' || c == '\u{feff}' {
       if in_token {
         tokens.push(current.to_string())
         current = StringBuilder()
@@ -117,7 +162,11 @@ fn parse_int(text : String) -> Int32? {
   for c in trim(text) {
     match digit_value(c) {
       Some(digit) => {
-        value = value * 10 + digit
+        // 超长数字饱和封顶，不让 Int32 溢出翻成负数（畸形输入如
+        // vlan batch 99999999999999 要报「编号超范围」，不能报负数）。
+        if value <= 99999999 {
+          value = value * 10 + digit
+        }
         seen_digit = true
       }
       None => return None
@@ -145,14 +194,14 @@ fn contains_int(values : Array[Int32], target : Int32) -> Bool {
 fn parse_vlan_list(tokens : Array[String], start : Int32) -> Array[Int32] {
   let result : Array[Int32] = []
   let mut i = start
-  while i < tokens.length() {
+  while i < tokens.length() && result.length() < 4094 {
     let token = lower_ascii(tokens[i])
     if token == "to" && i + 1 < tokens.length() && result.length() > 0 {
       match parse_int(tokens[i + 1]) {
         Some(end_vlan) => {
           let begin_vlan = result[result.length() - 1]
           let mut v = begin_vlan + 1
-          while v <= end_vlan && v <= 4094 {
+          while v <= end_vlan && v <= 4094 && result.length() < 4094 {
             if !contains_int(result, v) {
               result.push(v)
             }
@@ -239,11 +288,63 @@ fn mask_to_prefix(mask_text : String) -> Int32? {
 ///|
 /// 网段大小（地址个数），prefix 为 0..32。
 fn subnet_size(prefix : Int32) -> Int64 {
-  1L << (32 - prefix).to_int()
+  // 前缀钳到 0..32：畸形输入（/99、负数）不让移位量越界，结果仍确定。
+  let clamped = if prefix < 0 { 0 } else if prefix > 32 { 32 } else { prefix }
+  1L << (32 - clamped).to_int()
 }
 
 ///|
 fn network_of(ip : Int64, prefix : Int32) -> Int64 {
   let size = subnet_size(prefix)
   ip - ip % size
+}
+
+///|
+/// 按 Int64 键稳定归并排序下标数组（原地）：大配置里重复 IP/网段重叠
+/// 这类两两配对检查先排序再扫描，避免接口数平方级循环。
+fn sort_indices_by(keys : Array[Int64], indices : Array[Int32]) -> Unit {
+  let n = indices.length()
+  if n < 2 {
+    return
+  }
+  let buffer : Array[Int32] = []
+  for index in indices {
+    buffer.push(index)
+  }
+  let mut width = 1
+  while width < n {
+    let mut start = 0
+    while start < n {
+      let mid = if start + width < n { start + width } else { n }
+      let end = if start + 2 * width < n { start + 2 * width } else { n }
+      let mut i = start
+      let mut j = mid
+      let mut k = start
+      while i < mid && j < end {
+        if keys[indices[j]] < keys[indices[i]] {
+          buffer[k] = indices[j]
+          j += 1
+        } else {
+          buffer[k] = indices[i]
+          i += 1
+        }
+        k += 1
+      }
+      while i < mid {
+        buffer[k] = indices[i]
+        i += 1
+        k += 1
+      }
+      while j < end {
+        buffer[k] = indices[j]
+        j += 1
+        k += 1
+      }
+      for t in start..<end {
+        indices[t] = buffer[t]
+      }
+      start += 2 * width
+    }
+    width *= 2
+  }
 }

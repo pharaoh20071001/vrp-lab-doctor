@@ -1,4 +1,4 @@
-// ---------- 单机检查（25 类） ----------
+// ---------- 单机检查（38 类） ----------
 
 ///|
 fn error_diag(line : Int32, message : String, fix : String) -> Diagnostic {
@@ -49,8 +49,21 @@ fn check_uncreated_vlans(
     if iface.vlanif_id > 0 {
       refs.push((iface.vlanif_id, iface.line, "三层接口 \{iface.name}"))
     }
+    for vlan in iface.hybrid_vlans {
+      refs.push(
+        (
+          vlan,
+          iface.hybrid_vlans_line,
+          "接口 \{iface.name} 的 port hybrid vlan",
+        ),
+      )
+    }
     for (vlan, line, where_used) in refs {
-      if vlan == 1 || contains_int(config.vlans, vlan) {
+      // 越界编号由检查 ac 报，这里不重复报「没建」
+      if vlan < 1 ||
+        vlan > 4094 ||
+        vlan == 1 ||
+        contains_int(config.vlans, vlan) {
         continue
       }
       let key = "\{line}:\{vlan}"
@@ -117,12 +130,28 @@ fn check_duplicate_ip(
   diagnostics : Array[Diagnostic],
 ) -> Unit {
   let ifaces = config.interfaces
+  // 按 IP 排序后同组两两报：接口多时避免平方级两两循环，
+  // 报的对和原来一样（后出现的接口对先出现的）。
+  let keys : Array[Int64] = []
+  let order : Array[Int32] = []
   for i in 0..<ifaces.length() {
-    if ifaces[i].ip_value < 0 {
-      continue
+    keys.push(ifaces[i].ip_value)
+    if ifaces[i].ip_value >= 0 {
+      order.push(i)
     }
-    for j in 0..<i {
-      if ifaces[j].ip_value == ifaces[i].ip_value {
+  }
+  sort_indices_by(keys, order)
+  let mut group_start = 0
+  while group_start < order.length() {
+    let mut group_end = group_start + 1
+    while group_end < order.length() &&
+          keys[order[group_end]] == keys[order[group_start]] {
+      group_end += 1
+    }
+    for q in group_start..<group_end {
+      for p in group_start..<q {
+        let i = order[q]
+        let j = order[p]
         diagnostics.push(
           error_diag(
             ifaces[i].ip_line,
@@ -132,6 +161,7 @@ fn check_duplicate_ip(
         )
       }
     }
+    group_start = group_end
   }
 }
 
@@ -191,33 +221,56 @@ fn check_subnets(
       }
     }
   }
+  // 网段/广播地址先各算一遍，再按网段地址排序扫描重叠区间：
+  // 接口多时避免平方级两两循环（真重叠的对数本身是输出量，不算浪费）。
+  let nets : Array[Int64] = []
+  let bcasts : Array[Int64] = []
+  let order : Array[Int32] = []
   for i in 0..<ifaces.length() {
-    let a = ifaces[i]
-    if a.ip_value < 0 || a.prefix < 0 || !a.mask_valid {
-      continue
+    let iface = ifaces[i]
+    if iface.ip_value >= 0 && iface.prefix >= 0 && iface.mask_valid {
+      let net = network_of(iface.ip_value, iface.prefix)
+      nets.push(net)
+      bcasts.push(net + subnet_size(iface.prefix) - 1)
+      order.push(i)
+    } else {
+      nets.push(0)
+      bcasts.push(-1)
     }
-    for j in 0..<i {
-      let b = ifaces[j]
-      if b.ip_value < 0 || b.prefix < 0 || !b.mask_valid {
-        continue
+  }
+  sort_indices_by(nets, order)
+  let active : Array[Int32] = []
+  for pos in 0..<order.length() {
+    let current = order[pos]
+    // 剔除广播地址已经够不到当前网段的活跃区间
+    let kept : Array[Int32] = []
+    for other in active {
+      if bcasts[other] >= nets[current] {
+        kept.push(other)
       }
-      if a.ip_value == b.ip_value {
+    }
+    active.clear()
+    for other in kept {
+      active.push(other)
+    }
+    for other in active {
+      if ifaces[current].ip_value == ifaces[other].ip_value {
         continue // 重复 IP 已经在检查 c 报过，不重复报
       }
-      let a_net = network_of(a.ip_value, a.prefix)
-      let a_bcast = a_net + subnet_size(a.prefix) - 1
-      let b_net = network_of(b.ip_value, b.prefix)
-      let b_bcast = b_net + subnet_size(b.prefix) - 1
-      if a_net <= b_bcast && b_net <= a_bcast {
-        diagnostics.push(
-          error_diag(
-            a.ip_line,
-            "接口 \{a.name}（\{a.ip_text}/\{a.prefix}）和接口 \{b.name}（\{b.ip_text}/\{b.prefix}，第 \{b.ip_line} 行）的网段重叠了。同一台设备两个三层接口不能落在同一个网段，设备不知道包该往哪个口发，Vlanif 网关最容易栽在这。",
-            "把两个接口划到不同网段，如一个用 192.168.10.1/24、另一个用 192.168.20.1/24",
-          ),
-        )
-      }
+      // 诊断方向和原来一致：后出现的接口（下标大）报在前面
+      let i = if current > other { current } else { other }
+      let j = if current > other { other } else { current }
+      let a = ifaces[i]
+      let b = ifaces[j]
+      diagnostics.push(
+        error_diag(
+          a.ip_line,
+          "接口 \{a.name}（\{a.ip_text}/\{a.prefix}）和接口 \{b.name}（\{b.ip_text}/\{b.prefix}，第 \{b.ip_line} 行）的网段重叠了。同一台设备两个三层接口不能落在同一个网段，设备不知道包该往哪个口发，Vlanif 网关最容易栽在这。",
+          "把两个接口划到不同网段，如一个用 192.168.10.1/24、另一个用 192.168.20.1/24",
+        ),
+      )
     }
+    active.push(current)
   }
 }
 
@@ -627,6 +680,7 @@ fn check_bgp(config : ParsedConfig, diagnostics : Array[Diagnostic]) -> Unit {
       continue
     }
     let is_ebgp = config.bgp_local_as > 0 &&
+      peer.as_number > 0 &&
       peer.as_number != config.bgp_local_as
     if is_ebgp && !peer.multihop {
       let mut connected = false
@@ -1561,6 +1615,783 @@ fn check_dhcp_excluded(
 }
 
 ///|
+/// 检查 z：trunk 的 PVID 没在 allow-pass 里放行。
+/// pvid 是不带标签帧进 trunk 时归属的 VLAN；allow-pass 里没它，
+/// 这类帧到 trunk 口就被丢。只在 allow-pass 非空时判：一条都没有时
+/// 检查 e 已提醒；pvid 为默认 VLAN 1 时默认放行，不报；allow all 不报。
+fn check_trunk_pvid_allowed(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for iface in config.interfaces {
+    if iface.link_type != "trunk" ||
+      iface.allow_all ||
+      iface.pvid_vlan <= 1 ||
+      iface.allow_pass.length() == 0 ||
+      contains_int(iface.allow_pass, iface.pvid_vlan) {
+      continue
+    }
+    diagnostics.push(
+      error_diag(
+        iface.pvid_line,
+        "接口 \{iface.name} 的 port trunk pvid 是 VLAN \{iface.pvid_vlan}，但 port trunk allow-pass 里没放行这个 VLAN。不带标签的帧进这个 trunk 口会被归到 VLAN \{iface.pvid_vlan}，然后因为没放行被丢掉，终端网关 ping 不通很可能卡在这。",
+        "二选一：进 interface \{iface.name} 敲 port trunk allow-pass vlan \{iface.pvid_vlan} 把它放行，或把 pvid 改成 allow-pass 里已有的 VLAN",
+      ),
+    )
+  }
+}
+
+///|
+/// 检查 aa：二层/三层端口模式矛盾。
+/// - 明确配了 port link-type access/trunk/hybrid 的二层口又配了 ip address：
+///   二层口不能直接配 IP，IP 要配在 Vlanif 上，或先 undo portswitch 切三层。
+/// - undo portswitch 的三层口又配了 port default vlan / allow-pass / pvid /
+///   hybrid VLAN：三层口不认二层 VLAN 命令。
+/// 没写 link-type 的口不猜（路由器物理口配 IP 是正常写法）。
+fn check_port_mode_conflicts(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for iface in config.interfaces {
+    let is_l2 = iface.link_type == "access" ||
+      iface.link_type == "trunk" ||
+      iface.link_type == "hybrid"
+    if is_l2 && iface.ip_text != "" && iface.vlanif_id < 0 {
+      diagnostics.push(
+        error_diag(
+          iface.ip_line,
+          "接口 \{iface.name} 是二层口（port link-type \{iface.link_type}），却直接配了 ip address \{iface.ip_text}。二层口不能直接配 IP，这条命令设备会拒绝或不生效，这个地址 ping 不通。",
+          "二选一：IP 配到三层接口上（vlan batch 建 VLAN 后进 interface VlanifN 配 ip address）；这个口要当路由器口用就先敲 undo portswitch 再配 IP，并删掉 port link-type",
+        ),
+      )
+    }
+    if iface.portswitch_off &&
+      (
+        iface.default_vlan > 0 ||
+        iface.pvid_vlan > 0 ||
+        iface.allow_all ||
+        iface.allow_pass.length() > 0 ||
+        iface.hybrid_vlans.length() > 0
+      ) {
+      diagnostics.push(
+        error_diag(
+          iface.portswitch_off_line,
+          "接口 \{iface.name} 已经 undo portswitch 切成了三层口，却还配了 port default vlan / allow-pass / pvid 这类二层 VLAN 命令。三层口不认这些命令，VLAN 划分不会生效。",
+          "二选一：这个口当三层口就删掉 VLAN 命令、只配 ip address；要接终端/交换机就敲 portswitch 切回二层，再配 port link-type 和 VLAN",
+        ),
+      )
+    }
+  }
+}
+
+///|
+/// 检查 ab：Vlanif 配了 IP，但整段配置里没有任何成员口属于这个 VLAN。
+/// Vlanif 要 up 至少得有一个成员口（access 划入、trunk 放行、hybrid 带上）；
+/// 一个都没有时 Vlanif 是 down 的，网关 ping 不通。
+/// 只提醒：只贴了部分配置时成员口可能没贴进来。配置里连一个二层口
+/// 都没有时不报（多半是片段）；VLAN 1 默认所有 access 口都是成员，不报。
+fn check_vlanif_members(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  let mut has_l2_port = false
+  for iface in config.interfaces {
+    if iface.link_type == "access" ||
+      iface.link_type == "trunk" ||
+      iface.link_type == "hybrid" ||
+      iface.default_vlan > 0 ||
+      iface.allow_pass.length() > 0 ||
+      iface.hybrid_vlans.length() > 0 {
+      has_l2_port = true
+    }
+  }
+  if !has_l2_port {
+    return
+  }
+  for iface in config.interfaces {
+    if iface.vlanif_id <= 1 || iface.ip_text == "" {
+      continue
+    }
+    let mut has_member = false
+    for other in config.interfaces {
+      if other.default_vlan == iface.vlanif_id ||
+        contains_int(other.allow_pass, iface.vlanif_id) ||
+        contains_int(other.hybrid_vlans, iface.vlanif_id) ||
+        (other.link_type == "trunk" && other.allow_all) {
+        has_member = true
+      }
+    }
+    if !has_member {
+      diagnostics.push(
+        warning_diag(
+          iface.line,
+          "三层接口 \{iface.name} 配了 IP \{iface.ip_text}，但整段配置里没有任何接口属于 VLAN \{iface.vlanif_id}（没有 access 口划进来、trunk 口也没放行）。Vlanif 没有成员口时是 down 状态，终端把网关指到 \{iface.ip_text} 也 ping 不通。只贴了部分配置的话请忽略这条。",
+          "把接终端的口划进来：进接口敲 port link-type access 和 port default vlan \{iface.vlanif_id}；或在 trunk 口敲 port trunk allow-pass vlan \{iface.vlanif_id}",
+        ),
+      )
+    }
+  }
+}
+
+///|
+/// 检查 ac：VLAN 编号越界与范围写反。
+/// VLAN 编号只能是 1-4094；vlan batch 5000、port default vlan 0、
+/// vlan batch 20 to 10 这类写法设备会拒绝，整条命令不生效。
+/// 越界编号只在这里报，检查 a 不再重复报「没建」。
+fn check_vlan_id_range(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  let reported : Array[String] = []
+  let refs : Array[(Int32, Int32, String)] = []
+  for vlan_ref in config.vlan_id_refs {
+    refs.push(vlan_ref)
+  }
+  for iface in config.interfaces {
+    if iface.default_vlan >= 0 {
+      refs.push(
+        (
+          iface.default_vlan,
+          iface.default_vlan_line,
+          "接口 \{iface.name} 的 port default vlan",
+        ),
+      )
+    }
+    if iface.pvid_vlan >= 0 {
+      refs.push(
+        (
+          iface.pvid_vlan,
+          iface.pvid_line,
+          "接口 \{iface.name} 的 port trunk pvid vlan",
+        ),
+      )
+    }
+    if iface.vlanif_id >= 0 {
+      refs.push((iface.vlanif_id, iface.line, "三层接口 \{iface.name}"))
+    }
+  }
+  for (vlan, line, where_used) in refs {
+    if vlan >= 1 && vlan <= 4094 {
+      continue
+    }
+    let key = "\{line}:\{vlan}"
+    if contains_str(reported, key) {
+      continue
+    }
+    reported.push(key)
+    diagnostics.push(
+      error_diag(
+        line,
+        "\{where_used} 用的 VLAN 编号 \{vlan} 超出范围。VLAN 编号只能是 1-4094，写成 \{vlan} 设备会直接拒绝这条命令，后面的划分和放行全都不生效。",
+        "把编号改成实验拓扑里的 VLAN 号（1-4094），如 vlan batch 10 20",
+      ),
+    )
+  }
+  for (begin_vlan, end_vlan, line) in config.vlan_range_reversed {
+    diagnostics.push(
+      error_diag(
+        line,
+        "VLAN 范围 \{begin_vlan} to \{end_vlan} 写反了：to 后面要写比前面大的编号。这样写范围里的 VLAN 一个都建不出来/放行不了，后面引用它们全会出问题。",
+        "改成 \{end_vlan} to \{begin_vlan}，如 vlan batch \{end_vlan} to \{begin_vlan}",
+      ),
+    )
+  }
+}
+
+///|
+/// 检查 ad：Eth-Trunk 成员口一致性（与检查 j 的成员数量/描述互补）。
+/// - 成员口（及 Eth-Trunk 本身）明确写了不同的 port link-type：
+///   聚合成员模式不一致，成员加不进聚合或流量只走一边。
+///   没写 link-type 的成员不猜。
+/// - 成员口全部 shutdown：聚合口实际是 down 的。
+fn check_eth_trunk_members(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for iface in config.interfaces {
+    let trunk_id = eth_trunk_id_of(iface.name)
+    if trunk_id < 0 {
+      continue
+    }
+    let members : Array[InterfaceConfig] = []
+    for other in config.interfaces {
+      let mut is_member = other.eth_trunk_id == trunk_id
+      for member_name in iface.trunk_members {
+        if lower_ascii(other.name) == lower_ascii(member_name) {
+          is_member = true
+        }
+      }
+      if is_member && other.name != iface.name {
+        members.push(other)
+      }
+    }
+    if members.length() == 0 {
+      continue
+    }
+    let types : Array[String] = []
+    if iface.link_type != "" {
+      types.push(iface.link_type)
+    }
+    for member_iface in members {
+      if member_iface.link_type != "" &&
+        !contains_str(types, member_iface.link_type) {
+        types.push(member_iface.link_type)
+      }
+    }
+    if types.length() > 1 {
+      let parts = StringBuilder()
+      for i in 0..<types.length() {
+        if i > 0 {
+          parts.write_string("、")
+        }
+        parts.write_string(types[i])
+      }
+      diagnostics.push(
+        error_diag(
+          iface.line,
+          "Eth-Trunk\{trunk_id} 的成员口 link-type 不一致（出现了 \{parts.to_string()}）。聚合成员口模式必须和 Eth-Trunk 本身一致，模式对不上的成员加不进聚合，链路聚合等于没做，带宽和冗余都达不到实验要求。",
+          "把成员口和 Eth-Trunk 的 port link-type 改成一样，如都敲 port link-type trunk，VLAN 放行只在 Eth-Trunk 口上配",
+        ),
+      )
+    }
+    let mut all_shutdown = true
+    for member_iface in members {
+      if !member_iface.shutdown {
+        all_shutdown = false
+      }
+    }
+    if all_shutdown && !iface.shutdown {
+      diagnostics.push(
+        warning_diag(
+          iface.line,
+          "Eth-Trunk\{trunk_id} 的成员口全部处于 shutdown 状态。成员全关着，聚合口实际是 down 的，这条链路通不了。",
+          "进每个成员接口敲 undo shutdown，再用 display eth-trunk \{trunk_id} 确认成员都 up",
+        ),
+      )
+    }
+  }
+}
+
+///|
+/// 检查 ae：OSPF 接口参数写错。
+/// - ospf dr-priority 超出 0-255（0 表示不参加 DR 选举，是合法写法）
+/// - ospf cost 为 0 或超出 1-65535
+/// - ospf timer hello/dead 写 0，或 dead 小于等于 hello：
+///   邻居还没来得及发 hello 就被判超时，邻居关系反复震荡。
+/// hello/dead 只写一个时不和默认值比（不同网络类型默认值不同），不猜。
+fn check_ospf_interface_params(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for iface in config.interfaces {
+    if iface.ospf_dr_priority > 255 {
+      diagnostics.push(
+        error_diag(
+          iface.ospf_dr_priority_line,
+          "接口 \{iface.name} 的 ospf dr-priority \{iface.ospf_dr_priority} 超出范围 0-255。DR 优先级越大越优先当 DR，0 表示不参加选举；写成 \{iface.ospf_dr_priority} 设备会拒绝这条命令，DR 选举结果和实验预期对不上。",
+          "改成 ospf dr-priority 10 这种 0-255 的值，想当 DR 的设备写大一点",
+        ),
+      )
+    }
+    if iface.ospf_cost == 0 || iface.ospf_cost > 65535 {
+      diagnostics.push(
+        error_diag(
+          iface.ospf_cost_line,
+          "接口 \{iface.name} 的 ospf cost \{iface.ospf_cost} 写得不对，cost 只能是 1-65535。cost 是选路的代价，写 0 或超大值设备会拒绝，OSPF 选的路径会和实验预期不一样。",
+          "改成 ospf cost 10 这种 1-65535 的值，带宽越大 cost 越小",
+        ),
+      )
+    }
+    if iface.ospf_hello == 0 || iface.ospf_dead == 0 {
+      diagnostics.push(
+        error_diag(
+          iface.ospf_dead_line,
+          "接口 \{iface.name} 的 OSPF hello/dead 定时器写了 0。hello 是发问候包的间隔、dead 是判邻居失效的超时，都必须是正数，写 0 邻居关系建不起来。",
+          "改回默认值：ospf timer hello 10 和 ospf timer dead 40（两端要一致）",
+        ),
+      )
+    } else if iface.ospf_hello > 0 &&
+      iface.ospf_dead > 0 &&
+      iface.ospf_dead <= iface.ospf_hello {
+      diagnostics.push(
+        error_diag(
+          iface.ospf_dead_line,
+          "接口 \{iface.name} 的 ospf timer dead \{iface.ospf_dead} 小于等于 hello \{iface.ospf_hello}。dead 是「多久没收到 hello 就判邻居失效」，必须比 hello 大，不然邻居的问候包还没到就被判死，邻居关系反复建立又断开。",
+          "改成 ospf timer hello 10、ospf timer dead 40 这种 dead 约为 hello 4 倍的写法，两端一致",
+        ),
+      )
+    }
+  }
+}
+
+///|
+/// 检查 af：RIP 宣告网段与接口对不上。
+/// rip 视图的 network 只写主类网段（192.168.10.0 这类），宣告的网段里
+/// 没有任何接口 IP，这个接口就不会参与 RIP，路由学不到。
+/// 配了 rip 进程却既没 network、也没有接口 rip enable，只提醒。
+fn check_rip(config : ParsedConfig, diagnostics : Array[Diagnostic]) -> Unit {
+  for (net_text, net_value, line) in config.rip_networks {
+    if net_value < 0 {
+      diagnostics.push(
+        error_diag(
+          line,
+          "RIP 宣告的 network \{net_text} 不是合法的 IPv4 地址，这条宣告不生效，对应接口不会参与 RIP。",
+          "改成接口所在的主类网段，如接口是 192.168.10.1/24 就敲 network 192.168.10.0",
+        ),
+      )
+      continue
+    }
+    let first_octet = net_value / 16777216
+    let prefix = if first_octet >= 1 && first_octet <= 126 {
+      8
+    } else if first_octet >= 128 && first_octet <= 191 {
+      16
+    } else if first_octet >= 192 && first_octet <= 223 {
+      24
+    } else {
+      -1
+    }
+    if prefix < 0 {
+      diagnostics.push(
+        error_diag(
+          line,
+          "RIP 宣告的 network \{net_text} 是组播、广播或保留段地址，不能当宣告网段，这条宣告不生效。",
+          "改成接口所在的主类网段，如 network 192.168.10.0",
+        ),
+      )
+      continue
+    }
+    let announced = network_of(net_value, prefix)
+    let mut covered = false
+    for iface in config.interfaces {
+      if iface.ip_value >= 0 && network_of(iface.ip_value, prefix) == announced {
+        covered = true
+      }
+    }
+    if !covered {
+      diagnostics.push(
+        error_diag(
+          line,
+          "RIP 宣告的网段 \{net_text} 里没有任何接口的 IP。RIP 的 network 要写接口所在的主类网段，写错了这个接口不会参与 RIP，对端学不到这边的路由。",
+          "对照接口 IP 改，如接口是 192.168.10.1/24 就敲 network 192.168.10.0（RIP 只写主类网段，不写掩码）",
+        ),
+      )
+    }
+  }
+  if config.rip_line > 0 && config.rip_networks.length() == 0 {
+    let mut any_enabled = false
+    for iface in config.interfaces {
+      if iface.rip_enabled {
+        any_enabled = true
+      }
+    }
+    if !any_enabled {
+      diagnostics.push(
+        warning_diag(
+          config.rip_line,
+          "配了 RIP 进程，但既没写 network 宣告网段，也没有接口配 rip enable。RIP 不知道要在哪些接口上工作，路由一条都学不到、也发不出去。",
+          "在 rip 视图敲 network 接口所在主类网段，如 network 192.168.10.0；或进接口敲 rip enable",
+        ),
+      )
+    }
+  }
+}
+
+///|
+/// 检查 ag：GRE 隧道完整性。
+/// Tunnel 口配了 IP/协议却漏 source 或 destination，隧道起不来；
+/// destination 写成本机自己的 IP，隧道往自己身上打；
+/// source 写了不在本机的地址/不存在的接口，只提醒（可能是片段）。
+/// tunnel-protocol 明确写了非 gre 时不按 GRE 判。
+fn check_gre_tunnel(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for iface in config.interfaces {
+    let lower_name = lower_ascii(iface.name)
+    let is_tunnel = lower_name.length() > 6 &&
+      chars_of(lower_name)[0] == 't' &&
+      chars_of(lower_name)[1] == 'u' &&
+      chars_of(lower_name)[2] == 'n' &&
+      chars_of(lower_name)[3] == 'n' &&
+      chars_of(lower_name)[4] == 'e' &&
+      chars_of(lower_name)[5] == 'l'
+    if !is_tunnel {
+      continue
+    }
+    if iface.tunnel_protocol != "" && iface.tunnel_protocol != "gre" {
+      continue
+    }
+    let configured = iface.ip_text != "" ||
+      iface.tunnel_source_text != "" ||
+      iface.tunnel_destination_text != "" ||
+      iface.tunnel_protocol != ""
+    if !configured {
+      continue
+    }
+    if iface.tunnel_source_text == "" || iface.tunnel_destination_text == "" {
+      let missing = if iface.tunnel_source_text == "" &&
+        iface.tunnel_destination_text == "" {
+        "source 和 destination 都没写"
+      } else if iface.tunnel_source_text == "" {
+        "没写 source（隧道源地址）"
+      } else {
+        "没写 destination（对端隧道目的地址）"
+      }
+      diagnostics.push(
+        error_diag(
+          iface.line,
+          "隧道接口 \{iface.name} \{missing}。GRE 隧道靠 source/destination 这对公网地址把包封装送到对端，漏写一个隧道就起不来，隧道里配的私网路由全都不通。",
+          "进 interface \{iface.name} 补齐：tunnel-protocol gre、source 本机出口接口或其 IP、destination 对端出口 IP",
+        ),
+      )
+    }
+    if iface.tunnel_destination_text != "" {
+      match parse_ipv4(iface.tunnel_destination_text) {
+        None =>
+          diagnostics.push(
+            error_diag(
+              iface.tunnel_destination_line,
+              "隧道接口 \{iface.name} 的 destination \{iface.tunnel_destination_text} 不是合法的 IPv4 地址，隧道包不知道往哪发。",
+              "把 destination 改成对端出口接口的公网 IP，如 destination 202.1.1.2",
+            ),
+          )
+        Some(dest) =>
+          for other in config.interfaces {
+            if other.ip_value == dest {
+              diagnostics.push(
+                error_diag(
+                  iface.tunnel_destination_line,
+                  "隧道接口 \{iface.name} 的 destination \{iface.tunnel_destination_text} 是本机接口 \{other.name} 自己的 IP。destination 要写对端设备的出口 IP，写成本机地址隧道只会往自己身上打，永远通不了对端。",
+                  "把 destination 改成对端出口 IP，source 写本机出口，两台设备正好互换",
+                ),
+              )
+            }
+          }
+      }
+    }
+    if iface.tunnel_source_text != "" {
+      match parse_ipv4(iface.tunnel_source_text) {
+        Some(source) => {
+          let mut is_local = false
+          for other in config.interfaces {
+            if other.ip_value == source {
+              is_local = true
+            }
+          }
+          if !is_local {
+            diagnostics.push(
+              warning_diag(
+                iface.tunnel_source_line,
+                "隧道接口 \{iface.name} 的 source \{iface.tunnel_source_text} 不是本机任何接口的 IP。source 一般写本机出口接口的 IP，写错了隧道封装的源地址对端回不来。只贴了部分配置的话请忽略这条。",
+                "把 source 改成本机出口接口 IP，或直接写接口名如 source GigabitEthernet0/0/0",
+              ),
+            )
+          }
+        }
+        None => {
+          let mut found = false
+          for other in config.interfaces {
+            if lower_ascii(other.name) == lower_ascii(iface.tunnel_source_text) {
+              found = true
+            }
+          }
+          if !found {
+            diagnostics.push(
+              warning_diag(
+                iface.tunnel_source_line,
+                "隧道接口 \{iface.name} 的 source 接口 \{iface.tunnel_source_text} 在整段配置里不存在，接口名是不是抄错了？source 接口不存在隧道起不来。只贴了部分配置的话请忽略这条。",
+                "对照 display interface brief 把 source 改成真实存在的出口接口名",
+              ),
+            )
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
+/// 检查 ah：VRRP 组号、虚拟 IP 重复与 track 接口（与检查 l 的虚拟 IP
+/// 网段/优先级互补）。
+/// - vrid 超出 1-255
+/// - 两个 VRRP 组用了同一个虚拟 IP（终端网关指过去分不清谁应答）
+/// - track 的接口在配置里不存在（只提醒，可能是片段）
+fn check_vrrp_groups(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for i in 0..<config.vrrp_entries.length() {
+    let entry = config.vrrp_entries[i]
+    if entry.vrid < 1 || entry.vrid > 255 {
+      diagnostics.push(
+        error_diag(
+          entry.line,
+          "接口 \{entry.iface_name} 的 VRRP 组号 vrid \{entry.vrid} 超出范围 1-255，设备会拒绝这条命令，虚拟网关建不起来，终端网关无处可指。",
+          "把 vrid 改成 1-255，如 vrrp vrid 1 virtual-ip 192.168.10.254，两台设备同一组写同一个 vrid",
+        ),
+      )
+    }
+    if entry.virtual_ip_value >= 0 {
+      for j in 0..<i {
+        let other = config.vrrp_entries[j]
+        if other.virtual_ip_value == entry.virtual_ip_value {
+          diagnostics.push(
+            error_diag(
+              entry.virtual_ip_line,
+              "接口 \{entry.iface_name} 的 VRRP 虚拟 IP \{entry.virtual_ip_text} 和接口 \{other.iface_name} 的 VRRP 组（第 \{other.virtual_ip_line} 行）一模一样。同一台设备两个组共用一个虚拟 IP，终端 ARP 问网关时分不清谁应答，网关会时通时断。",
+              "给每个 VRRP 组一个独一无二的虚拟 IP，如一个用 .254、另一个用 .253",
+            ),
+          )
+        }
+      }
+    }
+    for (track_name, track_line) in entry.track_ifaces {
+      let mut found = false
+      for iface in config.interfaces {
+        if lower_ascii(iface.name) == lower_ascii(track_name) {
+          found = true
+        }
+      }
+      if !found {
+        diagnostics.push(
+          warning_diag(
+            track_line,
+            "接口 \{entry.iface_name} 的 VRRP track 盯的是接口 \{track_name}，但整段配置里没有这个接口，接口名是不是抄错了？track 盯错接口，上行链路断了主备也不会切换。只贴了部分配置的话请忽略这条。",
+            "把 track interface 改成真实存在的上行接口名，如 vrrp vrid \{entry.vrid} track interface GigabitEthernet0/0/1 reduced 20",
+          ),
+        )
+      }
+    }
+  }
+}
+
+///|
+/// 检查 ai：BGP 邻居引用与本机地址（与检查 k 的 AS 缺失/eBGP 直连互补）。
+/// - peer 的 connect-interface / update-source 接口在配置里不存在
+/// - peer 地址写成了本机接口 IP（和自己建邻居）
+/// - as-number 写 0（AS 号从 1 起）
+fn check_bgp_peer_refs(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for (peer_text, kind, iface_name, line) in config.bgp_peer_iface_refs {
+    let mut found = false
+    for iface in config.interfaces {
+      if lower_ascii(iface.name) == lower_ascii(iface_name) {
+        found = true
+      }
+    }
+    if !found {
+      diagnostics.push(
+        error_diag(
+          line,
+          "BGP 邻居 \{peer_text} 的 \{kind} 写的是接口 \{iface_name}，但整段配置里没有这个接口，接口名是不是抄错了？更新源接口不存在，邻居关系建不起来。",
+          "对照 display interface brief 把 \{kind} 改成真实存在的接口名，iBGP 常用 LoopBack 接口",
+        ),
+      )
+    }
+  }
+  for peer in config.bgp_peers {
+    if peer.as_number == 0 {
+      diagnostics.push(
+        error_diag(
+          peer.as_line,
+          "BGP 邻居 \{peer.peer_text} 的 as-number 写成了 0。AS 号从 1 开始，0 是保留的，写 0 邻居关系建不起来。",
+          "把 as-number 改成对端真实的 AS 号，如 peer \{peer.peer_text} as-number 200",
+        ),
+      )
+    }
+    for iface in config.interfaces {
+      if iface.ip_value >= 0 && iface.ip_value == peer.peer_value {
+        diagnostics.push(
+          error_diag(
+            peer.line,
+            "BGP 邻居 \{peer.peer_text} 是本机接口 \{iface.name} 自己的 IP。peer 要写对端设备的地址，写成本机地址等于和自己建邻居，永远建不起来。",
+            "把 peer 改成对端接口的 IP（iBGP 常用对端 LoopBack 地址）",
+          ),
+        )
+      }
+    }
+  }
+}
+
+///|
+/// 检查 aj：ACL 规则被前面的全匹配规则遮蔽。
+/// ACL 从上往下匹配、命中即停：前面有一条 permit/deny ip source any
+/// destination any，后面动作相反的规则永远轮不到，等于没写。
+/// 动作相同的后续规则只是冗余、不报。规则编号有写有没写时
+/// 生效顺序拿不准，整组跳过不猜。只提醒：也可能是故意留的兜底顺序。
+fn check_acl_shadowing(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  let acl_ids : Array[String] = []
+  for rule in config.acl_rules {
+    if !contains_str(acl_ids, rule.acl_id) {
+      acl_ids.push(rule.acl_id)
+    }
+  }
+  for acl_id in acl_ids {
+    let rules : Array[AclRule] = []
+    for rule in config.acl_rules {
+      if rule.acl_id == acl_id {
+        rules.push(rule)
+      }
+    }
+    let mut all_numbered = true
+    let mut any_numbered = false
+    for rule in rules {
+      if rule.rule_id >= 0 {
+        any_numbered = true
+      } else {
+        all_numbered = false
+      }
+    }
+    if any_numbered && !all_numbered {
+      continue
+    }
+    if all_numbered {
+      // 按规则编号排序（编号才是生效顺序），插入排序够用
+      for i in 1..<rules.length() {
+        let mut j = i
+        while j > 0 && rules[j].rule_id < rules[j - 1].rule_id {
+          let tmp = rules[j]
+          rules[j] = rules[j - 1]
+          rules[j - 1] = tmp
+          j -= 1
+        }
+      }
+    }
+    let mut shadow_action = ""
+    let mut shadow_line = 0
+    for rule in rules {
+      if shadow_action != "" && rule.action != shadow_action {
+        let acl_text = if acl_id == "" { "" } else { "ACL \{acl_id} 的" }
+        diagnostics.push(
+          warning_diag(
+            rule.line,
+            "\{acl_text}这条 \{rule.action} 规则被第 \{shadow_line} 行的全匹配 \{shadow_action} 规则遮蔽了。ACL 从上往下匹配、命中第一条就停，前面已经 \{shadow_action} 了所有地址，这条规则永远轮不到，等于没写。",
+            "把这条规则挪到全匹配规则前面（编号写小一点），或删掉/收窄前面那条全匹配规则",
+          ),
+        )
+      }
+      if rule.match_all && shadow_action == "" {
+        shadow_action = rule.action
+        shadow_line = rule.line
+      }
+    }
+  }
+}
+
+///|
+/// 检查 ak：NAT server 端口映射（与检查 n 的 outbound 互补）。
+/// - global/inside 端口超出 1-65535
+/// - inside 地址格式不对
+/// - inside 地址不在本机任何直连网段、也没有静态路由指过去（只提醒：
+///   服务器在更远的网段时靠路由也可达，确认路由存在即可）
+fn check_nat_server(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for server in config.nat_servers {
+    if server.global_port == 0 || server.global_port > 65535 {
+      diagnostics.push(
+        error_diag(
+          server.line,
+          "接口 \{server.iface_name} 的 nat server 全局端口 \{server.global_port} 超出范围 1-65535，外网用户连这个端口映射不到内网服务器。",
+          "把 global 后面的端口改成 1-65535，如 nat server protocol tcp global current-interface 8080 inside \{server.inside_text} 80",
+        ),
+      )
+    }
+    if server.inside_port == 0 || server.inside_port > 65535 {
+      diagnostics.push(
+        error_diag(
+          server.line,
+          "接口 \{server.iface_name} 的 nat server 内网端口 \{server.inside_port} 超出范围 1-65535，映射过去服务器也接不住。",
+          "把 inside 后面的端口改成服务器真实监听的端口，如 inside \{server.inside_text} 80",
+        ),
+      )
+    }
+    match parse_ipv4(server.inside_text) {
+      None =>
+        diagnostics.push(
+          error_diag(
+            server.line,
+            "接口 \{server.iface_name} 的 nat server 内网地址 \{server.inside_text} 不是合法的 IPv4 地址，映射指向了一个不存在的服务器。",
+            "把 inside 改成内网服务器的真实 IP，如 inside 192.168.10.10 80",
+          ),
+        )
+      Some(inside) => {
+        let mut reachable = false
+        for iface in config.interfaces {
+          if iface.ip_value >= 0 && iface.prefix >= 0 && iface.mask_valid {
+            let net = network_of(iface.ip_value, iface.prefix)
+            if inside >= net && inside < net + subnet_size(iface.prefix) {
+              reachable = true
+            }
+          }
+        }
+        for route in config.static_routes {
+          let net = network_of(route.dest_value, route.prefix)
+          if inside >= net && inside < net + subnet_size(route.prefix) {
+            reachable = true
+          }
+        }
+        if !reachable {
+          diagnostics.push(
+            warning_diag(
+              server.line,
+              "接口 \{server.iface_name} 的 nat server 映射到内网地址 \{server.inside_text}，但这个地址不在本机任何直连网段里，也没有静态路由指过去。映射建好了包也送不到服务器，外网访问还是不通，内网地址是不是写错了？",
+              "确认服务器 IP：改成内网网段里的地址，或先加一条到服务器网段的静态路由",
+            ),
+          )
+        }
+      }
+    }
+  }
+}
+
+///|
+/// 检查 al：STP 模式与边缘端口矛盾（与检查 m 的优先级步长互补）。
+/// - 明确 stp mode stp/rstp 却配了 stp instance：实例只在 MSTP 下生效。
+///   没写 mode 时默认 MSTP，配 instance 是正常写法，不报。
+/// - trunk 口配 stp edged-port enable：边缘端口是给接终端的口用的，
+///   配在交换机互联 trunk 上，收到 BPDU 时行为和实验预期相反。只提醒。
+fn check_stp_mode(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  if config.stp_mode == "stp" || config.stp_mode == "rstp" {
+    let reported : Array[String] = []
+    for (instance_id, line) in config.stp_instance_lines {
+      if contains_str(reported, instance_id) {
+        continue
+      }
+      reported.push(instance_id)
+      diagnostics.push(
+        error_diag(
+          line,
+          "STP 模式是 \{config.stp_mode}，却配了 stp instance \{instance_id}。instance（多实例）是 MSTP 模式才有的，当前模式下这条配置不生效，根桥和路径不会按实例走，实验结果和预期对不上。",
+          "二选一：要多实例就敲 stp mode mstp 并配 stp region-configuration；只要单生成树就删掉 stp instance 配置，改用 stp priority 指定根桥",
+        ),
+      )
+    }
+  }
+  for iface in config.interfaces {
+    if iface.stp_edged && iface.link_type == "trunk" {
+      diagnostics.push(
+        warning_diag(
+          iface.stp_edged_line,
+          "接口 \{iface.name} 是 trunk 口，却配了 stp edged-port enable（边缘端口）。边缘端口是给直接接终端的口用的，配在交换机互联的 trunk 上，生成树收敛行为会和实验预期相反，环路风险也变大。",
+          "删掉 trunk 口的 stp edged-port enable，只在接终端的 access 口上配边缘端口",
+        ),
+      )
+    }
+  }
+}
+
+///|
 /// 对整段配置做全部检查，结果按行号排序（同行错误排在提醒前面）。
 pub fn check_config(text : String) -> Array[Diagnostic] {
   let config = parse_config(text)
@@ -1590,21 +2421,70 @@ pub fn check_config(text : String) -> Array[Diagnostic] {
   check_acl_wildcards(config, diagnostics)
   check_ospf_router_id(config, diagnostics)
   check_dhcp_excluded(config, diagnostics)
+  check_trunk_pvid_allowed(config, diagnostics)
+  check_port_mode_conflicts(config, diagnostics)
+  check_vlanif_members(config, diagnostics)
+  check_vlan_id_range(config, diagnostics)
+  check_eth_trunk_members(config, diagnostics)
+  check_ospf_interface_params(config, diagnostics)
+  check_rip(config, diagnostics)
+  check_gre_tunnel(config, diagnostics)
+  check_vrrp_groups(config, diagnostics)
+  check_bgp_peer_refs(config, diagnostics)
+  check_acl_shadowing(config, diagnostics)
+  check_nat_server(config, diagnostics)
+  check_stp_mode(config, diagnostics)
   sort_diagnostics(diagnostics)
   diagnostics
 }
 
 ///|
 fn sort_diagnostics(diagnostics : Array[Diagnostic]) -> Unit {
+  // 归并排序（稳定）：诊断可能成千上万条（大量接口同网段时按对报），
+  // 插入排序 O(n^2) 会把网页卡死；归并 O(n log n) 且同行顺序不变。
   let n = diagnostics.length()
-  for i in 1..<n {
-    let mut j = i
-    while j > 0 && comes_before(diagnostics[j], diagnostics[j - 1]) {
-      let tmp = diagnostics[j]
-      diagnostics[j] = diagnostics[j - 1]
-      diagnostics[j - 1] = tmp
-      j -= 1
+  if n < 2 {
+    return
+  }
+  let buffer : Array[Diagnostic] = []
+  for diag in diagnostics {
+    buffer.push(diag)
+  }
+  let mut width = 1
+  while width < n {
+    let mut start = 0
+    while start < n {
+      let mid = if start + width < n { start + width } else { n }
+      let end = if start + 2 * width < n { start + 2 * width } else { n }
+      let mut i = start
+      let mut j = mid
+      let mut k = start
+      while i < mid && j < end {
+        if comes_before(diagnostics[j], diagnostics[i]) {
+          buffer[k] = diagnostics[j]
+          j += 1
+        } else {
+          buffer[k] = diagnostics[i]
+          i += 1
+        }
+        k += 1
+      }
+      while i < mid {
+        buffer[k] = diagnostics[i]
+        i += 1
+        k += 1
+      }
+      while j < end {
+        buffer[k] = diagnostics[j]
+        j += 1
+        k += 1
+      }
+      for t in start..<end {
+        diagnostics[t] = buffer[t]
+      }
+      start += 2 * width
     }
+    width *= 2
   }
 }
 

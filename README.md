@@ -1,10 +1,12 @@
 # 华为实验配置体检 vrp-lab-doctor
 
+[中文](README.md) | [English](README.en.md)
+
 **把 eNSP / 华为设备的 VRP 配置贴进来，逐行体检，用中文告诉你：第几行错了、为什么错、敲哪条命令改。**
 
 [![CI](https://github.com/pharaoh20071001/vrp-lab-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/pharaoh20071001/vrp-lab-doctor/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.7.0-0a7c6c)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/tests-126%20passed-brightgreen)](#测试)
+[![Version](https://img.shields.io/badge/version-0.8.0-0a7c6c)](CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/tests-166%20passed-brightgreen)](#测试)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![MoonBit](https://img.shields.io/badge/MoonBit-core-blue)](https://www.moonbitlang.com)
 [![mooncakes](https://img.shields.io/badge/mooncakes-pharaoh20071001%2Fvrp--lab--doctor-orange)](https://mooncakes.io/docs/pharaoh20071001/vrp-lab-doctor)
@@ -25,9 +27,9 @@ vrp-lab-doctor 把这一步自动化：贴入 `display current-configuration` �
 
 ## 功能亮点
 
-- **25 类单机检查**：覆盖 VLAN、接口状态、IP/网段、OSPF、静态路由、ACL、DHCP（含中继）、BGP、VRRP、STP、NAT、子接口、管理面安全、MTU/MSS、路由策略引用、DHCP Snooping/端口安全、SSH 登录、link-type 矛盾、ACL 通配符写反、OSPF router-id、DHCP 排除范围等实验高频问题（见[检查类别](#检查类别)）。
+- **38 类单机检查**：覆盖 VLAN、接口状态、IP/网段、OSPF、静态路由、ACL、DHCP（含中继）、BGP、VRRP、STP、NAT、子接口、管理面安全、MTU/MSS、路由策略引用、DHCP Snooping/端口安全、SSH 登录、link-type 矛盾、ACL 通配符写反、OSPF router-id、DHCP 排除范围、trunk PVID 未放行、二层/三层端口模式矛盾、Vlanif 无成员口、VLAN 编号越界、Eth-Trunk 成员一致性、OSPF 接口参数、RIP 宣告、GRE 隧道、VRRP 组号/虚拟 IP 重复、BGP 邻居引用、ACL 规则遮蔽、NAT server 映射、STP 模式矛盾等实验高频问题（见[检查类别](#检查类别)）。
 - **诊断能直接照着改**：每条都带原始行号、中文原因和修复命令；网页版可点诊断跳回对应行、逐条复制修复命令，或一键复制全部修复脚本、下载 Markdown 报告。
-- **不只查一台**：两台设备整机对比（VLAN 集合、网关网段、跨设备 IP 冲突）、互联口两端对照（access/trunk 模式、trunk 放行对称、PVID、直连网段、shutdown），以及按实验手册逐项对照的「实验意图」检查。
+- **不只查一台**：两台设备整机对比（VLAN 集合、单 trunk 放行对称、网关网段、跨设备 IP 冲突、OSPF router-id 跨机重复、BGP 对等与 AS、VRRP 同组虚拟 IP/优先级，结果按分类汇总）、互联口两端对照（access/trunk 模式、trunk 放行对称、PVID、直连网段、shutdown），以及按实验手册逐项对照的「实验意图」检查（给出达成率百分比、分类达成与未达成清单）。
 - **零安装网页版**：双击 `web/index.html` 即可离线使用，手机上也能看；最近 5 次体检保存在浏览器本地。
 - **也能接脚本**：命令行支持彩色报告、JSON 诊断和退出码（0 没错误 / 1 有错误 / 2 参数不对），可作为 MoonBit 库调用。
 - **克制不误报**：设计原则是「宁可降为提醒、不要误报正常配置」；拿不准的只报提醒，认不出的行跳过，畸形输入不中断检查。
@@ -51,8 +53,8 @@ vrp-lab-doctor 把这一步自动化：贴入 `display current-configuration` �
 | 板块 | 适合什么时候用 | 能做什么 |
 | --- | --- | --- |
 | **体检** | 一台设备配置不通 | 贴入或拖入 `.cfg` / `.txt` 配置（Ctrl / ⌘ + Enter 快速体检），看健康度评分与按「先改错误、再看提醒」分组的报告；错误行在行号栏标红，点诊断跳行；复制修复脚本、下载报告、恢复最近体检 |
-| **双机对比** | 两台设备连不通 | 两份配置分别贴入，对比 VLAN 集合、网关网段与跨设备 IP 冲突（预填两台交换机示例） |
-| **实验意图** | 想验证实验目标做到没 | 贴配置，再一行一条写实验要求（如 `vlan 10`、`gateway 10 192.168.10.1/24`、`trunk-allow 10 20`、`access 接口 vlan 10`），逐项对照差在哪 |
+| **双机对比** | 两台设备连不通 | 两份配置分别贴入，对比 VLAN/trunk 放行、网关网段、跨设备 IP、OSPF router-id、BGP 对等与 VRRP 同组，结果按分类汇总（预填两台交换机示例） |
+| **实验意图** | 想验证实验目标做到没 | 贴配置，再一行一条写实验要求（如 `vlan 10`、`gateway 10 192.168.10.1/24`、`trunk-allow 10 20`、`access 接口 vlan 10`），逐项对照差在哪，并给出达成率、分类达成与未达成清单 |
 | **规则库** | 想学常见错误长什么样 | 检查类别做成可搜索、可按分类筛选的卡片，每张含错例与正确写法，可一键把错例载入体检看它怎么报 |
 | **实验场景** | 没配置，想先练一练 | VLAN 互通、单臂路由、OSPF 邻居、DHCP 中继、ACL 访问控制、NAT 上网六个常见实验，预置参考配置一键载入（源文件在 [`examples/`](examples/README.md)） |
 | **排错速查** | ping 不通，没头绪 | ping 不通交互式排查清单（勾选推进度）+ 30 多条 VRP 常用命令速查（可搜索、点复制） |
@@ -133,9 +135,9 @@ println(@doctor.intent_report(text, intent_text)) // 实验意图对照
 | JSON 诊断 | `report_json` / `topology_json` / `intent_json` |
 | 彩色终端报告 | `report_colored` |
 | 退出码 | `exit_code_of` |
-| 两台设备拓扑对比 | `check_topology` / `topology_report` |
+| 两台设备拓扑对比 | `check_topology` / `topology_summary` / `topology_report` |
 | 互联口两端对照 | `check_link_pair` |
-| 实验意图对照 | `parse_intent` + `check_intent` / `intent_report` |
+| 实验意图对照 | `parse_intent` + `check_intent` / `intent_score` / `intent_report` |
 | 命令行 | `moon run cmd/cli`（`--demo` / `--file` / `--stdin` / `--json` / `--color` / `--help` / `--version`） |
 | 内置示例 | `moon run cmd/demo`、[`examples/`](examples/README.md) |
 
@@ -148,7 +150,7 @@ println(@doctor.intent_report(text, intent_text)) // 实验意图对照
 
 共检查 5 个接口、2 个已建 VLAN。
 
-❌ 发现 5 个错误、1 个提醒，按行号排好了：
+❌ 发现 5 个错误、3 个提醒，按行号排好了：
 
 - 第 12 行【错误】接口 GigabitEthernet0/0/2 的 port default vlan 用了 VLAN 30，但整段配置里没建这个 VLAN。VLAN 没建，接口划进去也不生效，ping 不通很可能就卡在这。
   改法：`system-view 后敲 vlan batch 30，再回来配接口`
@@ -164,7 +166,7 @@ println(@doctor.intent_report(text, intent_text)) // 实验意图对照
 
 ## 检查类别
 
-单机体检共 25 类。下表按网页版「规则库」的分类列出；每一类内部包含多条具体判断，级别分为【错误】（大概率导致不通或不生效）和【提醒】（值得核对，但不一定是错）。
+单机体检共 38 类。下表按网页版「规则库」的分类列出；每一类内部包含多条具体判断，级别分为【错误】（大概率导致不通或不生效）和【提醒】（值得核对，但不一定是错）。
 
 | 分类 | 检查类别 | 查什么 |
 | --- | --- | --- |
@@ -194,6 +196,19 @@ println(@doctor.intent_report(text, intent_text)) // 实验意图对照
 | 路由协议 | OSPF router-id | 配了 OSPF 进程却没写 `router-id`【提醒】；router-id 格式非法、0.0.0.0、组播/广播地址【错误】 |
 | 服务与安全 | ACL 通配符掩码写反 | ACL 规则通配符写成正掩码（如 `255.255.255.0` 应为 `0.0.0.255`），圈定的地址范围完全变样【错误】 |
 | 服务与安全 | DHCP 排除地址范围 | `excluded-ip-address` 起止写反或不在地址池网段内，排除不生效、可能把网关也分出去【错误】 |
+| 二层 | trunk PVID 未放行 | `port trunk pvid vlan` 的 VLAN 不在 `allow-pass` 列表里，不带标签的帧到 trunk 口被丢【错误】（pvid 为默认 VLAN 1、`allow-pass all`、一条 allow-pass 都没有时不重复报） |
+| 二层 | 二层 / 三层端口模式矛盾 | access/trunk/hybrid 二层口直接配 `ip address`【错误】；`undo portswitch` 三层口配 `port default vlan` / `allow-pass` / `pvid` 等二层命令【错误】（没写 link-type 不猜） |
+| 三层与网关 | Vlanif 无成员口 | Vlanif 配了 IP，但整段配置里没有 access 口划入、trunk 口放行或 hybrid 带上这个 VLAN，Vlanif 是 down 的【提醒】（只贴片段、连二层口都没有时不报） |
+| 二层 | VLAN 编号越界 / 范围写反 | VLAN 编号不在 1–4094（`vlan batch 5000`、`port default vlan 4095`）【错误】；范围写反（`vlan batch 20 to 10`）【错误】 |
+| 二层 | Eth-Trunk 成员一致性 | 成员口（及 Eth-Trunk 本身）明确写了不同的 `port link-type`【错误】；成员口全部 `shutdown`、聚合口实际 down【提醒】 |
+| 路由协议 | OSPF 接口参数 | `ospf dr-priority` 超出 0–255、`ospf cost` 为 0 或超出 1–65535【错误】；`ospf timer dead` 小于等于 `hello` 或写 0，邻居反复震荡【错误】（只写一个定时器不和默认值比） |
+| 路由协议 | RIP 宣告网段 | `network` 宣告的主类网段里没有任何接口 IP【错误】；宣告地址非法/组播段【错误】；配了 RIP 进程却既没 `network` 也没接口 `rip enable`【提醒】 |
+| 路由协议 | GRE 隧道完整性 | Tunnel 口漏 `source` 或 `destination`【错误】；`destination` 写成本机 IP 或格式非法【错误】；`source` 不是本机地址/接口不存在【提醒】 |
+| 三层与网关 | VRRP 组号 / 虚拟 IP 重复 | `vrid` 超出 1–255【错误】；两个 VRRP 组共用同一个虚拟 IP【错误】；`track interface` 的接口不存在【提醒】 |
+| 路由协议 | BGP 邻居引用 / 本机地址 | `peer` 地址写成本机接口 IP【错误】；`connect-interface` / `update-source` 接口不存在【错误】；`as-number` 写 0【错误】 |
+| 服务与安全 | ACL 规则遮蔽 | 全匹配 `permit/deny ip source any destination any` 后面动作相反的规则永远轮不到【提醒】（同动作冗余、编号有写有没写时不猜） |
+| 服务与安全 | NAT server 端口映射 | `nat server` 的 global/inside 端口超出 1–65535、inside 地址格式非法【错误】；inside 地址不在直连网段且无静态路由指过去【提醒】 |
+| 二层 | STP 模式 / 边缘端口矛盾 | 明确 `stp mode stp/rstp` 却配 `stp instance`（实例只在 MSTP 生效）【错误】；trunk 口配 `stp edged-port enable`【提醒】（没写 mode 默认 MSTP，配 instance 不报） |
 
 除单机检查外，还有三组跨配置对照：两台设备整机对比、互联口两端对照、实验意图对照（见[功能亮点](#功能亮点)）。
 
@@ -208,14 +223,14 @@ MoonBit 核心 ────────┤
                      └─▶ 作为库调用（report / report_json / check_config …）
 ```
 
-核心源码按职责拆分（同一包）：`types.mbt`（诊断与解析结果类型）、`util.mbt`（字符串/IP 工具）、`parse.mbt`（VRP 配置容错解析）、`checks.mbt`（25 类单机检查）、`topology.mbt`（双机拓扑与互联口对照）、`intent.mbt`（实验意图对照）、`report.mbt`（中文/彩色/JSON 报告与 CLI 辅助）；`doctor_test.mbt` 为 126 个测试。入口在 `cmd/cli`、`cmd/demo`、`cmd/web`。
+核心源码按职责拆分（同一包）：`types.mbt`（诊断与解析结果类型）、`util.mbt`（字符串/IP 工具）、`parse.mbt`（VRP 配置容错解析）、`checks.mbt`（38 类单机检查）、`topology.mbt`（双机拓扑与互联口对照）、`intent.mbt`（实验意图对照）、`report.mbt`（中文/彩色/JSON 报告与 CLI 辅助）；`doctor_test.mbt` 为 166 个测试。入口在 `cmd/cli`、`cmd/demo`、`cmd/web`。
 
 核心内部流水线：
 
 ```text
 配置文本 ──▶ parse_config（容错解析，保留行号，认不出的行跳过）
                 │
-                ├─▶ check_config        25 类单机检查
+                ├─▶ check_config        38 类单机检查
                 ├─▶ check_topology      两台设备整机对比
                 ├─▶ check_link_pair     互联口两端对照
                 └─▶ check_intent        实验意图对照
@@ -238,7 +253,9 @@ MoonBit 核心 ────────┤
 
 ## 测试
 
-126 个测试全部通过，覆盖每类检查的正/反例、多设备对比、意图对照、CLI 辅助函数，以及畸形输入鲁棒性（空输入、只有注释、乱码、确定性伪随机截断/改字符 60 轮、2 万字符超长行、3000 空行）与 5000 行大配置。实测网页核心（Node）体检 5000 行、1250 个不同接口的配置约 0.23 秒（接口名二分查找索引优化后，此前约 5 秒）。持续集成已启用：GitHub Actions 工作流 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) 在每次 push / pull request 时自动安装 MoonBit 工具链，依次跑 `moon check`（类型检查）、`moon build`（构建）、`moon test`（126 个测试），覆盖检查、构建、测试全流程；运行状态见本页顶部 CI 徽章与仓库 [Actions](https://github.com/pharaoh20071001/vrp-lab-doctor/actions) 页面。
+166 个测试全部通过，覆盖每类检查的正/反例、多设备对比、意图对照与达成率、CLI 辅助函数，以及畸形输入鲁棒性：空输入、只有注释、BOM/CR 换行、接口块内注释行、未闭合引号、控制字符、超长数字（饱和封顶不溢出成负数）、反复写满 VLAN 范围、2 万字符超长行、3000 空行、2000 个接口，并有固定种子确定性模糊测试——对种子配置做 1000 个变异（替换/插入/删除/截断，含乱码与控制字符）加 1000 份结构化乱码配置，断言不崩溃、诊断行号不越界、同一输入两次结果逐字一致。
+
+性能实测（本机 Node 跑网页核心 `web/doctor.js`，每项预热后多次取中位数，配置为每接口 4 行、IP 各不同网段）：5004 行 / 1250 个接口单机体检约 0.1 秒；20004 行 / 5000 个接口约 0.3–0.6 秒；两台各 5004 行双机对比约 0.1 秒、两台各 20004 行约 0.5 秒；5004 行意图对照约 0.02–0.07 秒。重复 IP、网段重叠、跨机 IP/Vlanif 配对均已改为排序/二分查找扫描，诊断排序为归并排序，接口数平方级的循环已消除。持续集成已启用：GitHub Actions 工作流 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) 在每次 push / pull request 时自动安装 MoonBit 工具链，依次跑 `moon check`（类型检查）、`moon build`（构建）、`moon test`（166 个测试），覆盖检查、构建、测试全流程；运行状态见本页顶部 CI 徽章与仓库 [Actions](https://github.com/pharaoh20071001/vrp-lab-doctor/actions) 页面。
 
 ## 路线图
 

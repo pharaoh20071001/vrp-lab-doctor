@@ -17,14 +17,14 @@
 
 ## typical-errors.cfg（典型错误配置）
 
-埋了实验课最常见的坑：VLAN 30 没建就用、trunk 没放行、Vlanif shutdown 未打开、两个网关同网段、OSPF network 网段写错、静态路由下一跳不在直连网段。预期 5 个错误、1 个提醒：
+埋了实验课最常见的坑：VLAN 30 没建就用、trunk 没放行、Vlanif shutdown 未打开、两个网关同网段、OSPF network 网段写错、静态路由下一跳不在直连网段；另外 Vlanif20 没有成员口、OSPF 没写 router-id 也会被提醒。预期 5 个错误、3 个提醒：
 
 ```
 # 华为实验配置体检报告
 
 共检查 5 个接口、2 个已建 VLAN。
 
-❌ 发现 5 个错误、1 个提醒，按行号排好了：
+❌ 发现 5 个错误、3 个提醒，按行号排好了：
 
 - 第 12 行【错误】接口 GigabitEthernet0/0/2 的 port default vlan 用了 VLAN 30，但整段配置里没建这个 VLAN。VLAN 没建，接口划进去也不生效，ping 不通很可能就卡在这。
   改法：`system-view 后敲 vlan batch 30，再回来配接口`
@@ -32,8 +32,12 @@
   改法：`进 interface GigabitEthernet0/0/24 敲 port trunk allow-pass vlan 10 30`
 - 第 19 行【错误】接口 Vlanif10 已经配了 IP/VLAN，但还处于 shutdown（关闭）状态。接口关着，配置再对也通不了。
   改法：`进 interface Vlanif10 敲 undo shutdown`
+- 第 21 行【提醒】三层接口 Vlanif20 配了 IP 192.168.10.2，但整段配置里没有任何接口属于 VLAN 20（没有 access 口划进来、trunk 口也没放行）。Vlanif 没有成员口时是 down 状态，终端把网关指到 192.168.10.2 也 ping 不通。只贴了部分配置的话请忽略这条。
+  改法：`把接终端的口划进来：进接口敲 port link-type access 和 port default vlan 20；或在 trunk 口敲 port trunk allow-pass vlan 20`
 - 第 22 行【错误】接口 Vlanif20（192.168.10.2/24）和接口 Vlanif10（192.168.10.1/24，第 18 行）的网段重叠了。同一台设备两个三层接口不能落在同一个网段，设备不知道包该往哪个口发，Vlanif 网关最容易栽在这。
   改法：`把两个接口划到不同网段，如一个用 192.168.10.1/24、另一个用 192.168.20.1/24`
+- 第 24 行【提醒】配了 OSPF 进程 1，但没写 router-id（全局 router id 也没有）。设备会自己挑一个接口 IP 当 ID，接口 down 或设备重启后 ID 可能变，邻居关系跟着震荡，实验拓扑里要求的 ID 也对不上。
+  改法：`进 ospf 1 敲 router-id 1.1.1.1（每台设备写不同的，如 2.2.2.2），或在 system-view 敲 router id 1.1.1.1`
 - 第 26 行【错误】OSPF 宣告的网段 192.168.99.0（区域 0.0.0.0）里没有任何接口的 IP。network 后面要写接口所在网段加反掩码，写错了这个接口就不会参与 OSPF，邻居建不起来。
   改法：`对照接口 IP 改，如接口是 192.168.10.1/24 就敲 network 192.168.10.0 0.0.0.255`
 - 第 28 行【错误】静态路由到 192.168.30.0/24 的下一跳 10.0.0.2 不在本机任何直连网段里。下一跳必须是直连网段里的对端地址，不然包发不出去。

@@ -68,6 +68,25 @@ pub(all) struct InterfaceConfig {
   mut port_security_max_mac_line : Int32
   mut port_security_sticky : Bool
   mut port_security_sticky_line : Int32
+  mut portswitch_off : Bool
+  mut portswitch_off_line : Int32
+  mut hybrid_vlans : Array[Int32]
+  mut hybrid_vlans_line : Int32
+  mut ospf_dr_priority : Int32
+  mut ospf_dr_priority_line : Int32
+  mut ospf_cost : Int32
+  mut ospf_cost_line : Int32
+  mut ospf_hello : Int32
+  mut ospf_dead : Int32
+  mut ospf_dead_line : Int32
+  mut rip_enabled : Bool
+  mut tunnel_source_text : String
+  mut tunnel_source_line : Int32
+  mut tunnel_destination_text : String
+  mut tunnel_destination_line : Int32
+  mut tunnel_protocol : String
+  mut stp_edged : Bool
+  mut stp_edged_line : Int32
 }
 
 ///|
@@ -154,6 +173,7 @@ pub(all) struct VrrpEntry {
   mut virtual_ip_line : Int32
   mut priority : Int32
   mut priority_line : Int32
+  mut track_ifaces : Array[(String, Int32)]
 }
 
 ///|
@@ -165,6 +185,31 @@ pub(all) struct NatGroup {
   start_value : Int64
   end_text : String
   end_value : Int64
+  line : Int32
+}
+
+///|
+/// 一条 ACL 规则（只记遮蔽判断需要的：所属 ACL、规则编号、动作、是否全匹配）。
+/// rule_id 为 -1 表示没写编号（按书写顺序生效）。
+#derive(Debug)
+pub(all) struct AclRule {
+  acl_id : String
+  rule_id : Int32
+  action : String
+  match_all : Bool
+  line : Int32
+}
+
+///|
+/// 一条 NAT server 端口映射（nat server ... global ... inside ...）。
+/// 端口没写记 -1，global 写 current-interface 时 global_text 为空。
+#derive(Debug)
+pub(all) struct NatServer {
+  iface_name : String
+  global_text : String
+  global_port : Int32
+  inside_text : String
+  inside_port : Int32
   line : Int32
 }
 
@@ -211,4 +256,17 @@ pub(all) struct ParsedConfig {
   ssh_users : Array[(String, Int32)]
   rsa_key_line : Int32
   vty_protocols : Array[(String, Int32)]
+  // VLAN 编号引用（batch/单个 vlan/allow-pass/hybrid 列表里的原始编号，
+  // 含越界的）：(编号, 行号, 用在哪)。default/pvid/Vlanif 由接口字段另查。
+  vlan_id_refs : Array[(Int32, Int32, String)]
+  // 写反的 VLAN 范围：(起始, 结束, 行号)，如 vlan batch 20 to 10。
+  vlan_range_reversed : Array[(Int32, Int32, Int32)]
+  rip_line : Int32
+  rip_networks : Array[(String, Int64, Int32)]
+  acl_rules : Array[AclRule]
+  stp_mode : String
+  stp_instance_lines : Array[(String, Int32)]
+  // BGP peer 引用的接口：(peer 地址, connect-interface/update-source, 接口名, 行号)
+  bgp_peer_iface_refs : Array[(String, String, String, Int32)]
+  nat_servers : Array[NatServer]
 }

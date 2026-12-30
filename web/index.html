@@ -590,6 +590,24 @@
   }
   .summary-bar h3{margin:0;font-size:15.5px;font-weight:720}
   .summary-bar .chips{margin:0 0 0 auto}
+  /* topology category summary + intent achievement score */
+  .cat-summary{display:flex;flex-wrap:wrap;gap:7px;margin:-4px 2px 14px}
+  .score-card{
+    padding:14px 18px;margin-bottom:14px;border-radius:18px;
+    background:rgba(255,255,255,.66);border:1px solid var(--glass-border);
+    box-shadow:inset 0 1px 0 #fff,0 14px 30px -20px rgba(23,45,40,.4);
+    animation:rise .55s var(--ease) both;
+  }
+  .score-top{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+  .score-top b{font-size:26px;font-weight:780;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .score-top span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .score-track{height:9px;margin:10px 0 4px;border-radius:999px;overflow:hidden;background:rgba(23,33,31,.09)}
+  .score-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#14b8a6,var(--accent));transition:width .7s var(--ease)}
+  .score-card .chips{margin-top:9px}
+  .unmet-list{margin:11px 0 0;padding:0;list-style:none;display:grid;gap:5px}
+  .unmet-list li{font-size:13px;line-height:1.6;color:var(--ink-2);padding-left:16px;position:relative}
+  .unmet-list li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:50%;background:#e09a0a}
+  .unmet-title{font-size:12px;font-weight:750;letter-spacing:.14em;color:var(--muted);margin-top:13px}
 
   /* mini editors (topology / intent): same dark glass as main editor,
      no gutter, so no line-alignment contract to keep */
@@ -904,8 +922,8 @@
     display:flex;align-items:center;gap:14px;padding:17px 18px;border-radius:20px;
     background:var(--glass);border:1px solid var(--glass-border);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 14px 30px -22px rgba(23,45,40,.45);
-    backdrop-filter:blur(22px) saturate(165%);
-    -webkit-backdrop-filter:blur(22px) saturate(165%);
+    backdrop-filter:blur(22px) saturate(166%);
+    -webkit-backdrop-filter:blur(22px) saturate(166%);
     transition:transform .25s var(--ease),background .25s,box-shadow .3s;
   }
   .guide-card:hover{transform:translateY(-3px);background:var(--glass-strong)}
@@ -1318,14 +1336,14 @@
       <button type="button" class="explore-card xc-check" style="--i:0" data-go="check"><span class="x-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span><span class="x-name">体检</span><span class="x-line">一台不通，逐行查</span><span class="x-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
       <button type="button" class="explore-card xc-topology" style="--i:1" data-go="topology"><span class="x-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7.5" height="16" rx="2"/><rect x="13.5" y="4" width="7.5" height="16" rx="2"/></svg></span><span class="x-name">双机对比</span><span class="x-line">两台连不通查对不上</span><span class="x-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
       <button type="button" class="explore-card xc-intent" style="--i:2" data-go="intent"><span class="x-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><span class="x-name">实验意图</span><span class="x-line">查实验要求做到没</span><span class="x-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
-      <button type="button" class="explore-card xc-rules" style="--i:3" data-go="rules"><span class="x-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h13.5v17H5z"/><path d="M5 3.5v17M9 8h6M9 12h6"/></svg></span><span class="x-name">规则库</span><span class="x-line">25 类常见错误</span><span class="x-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
+      <button type="button" class="explore-card xc-rules" style="--i:3" data-go="rules"><span class="x-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h13.5v17H5z"/><path d="M5 3.5v17M9 8h6M9 12h6"/></svg></span><span class="x-name">规则库</span><span class="x-line">38 类常见错误</span><span class="x-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
       <button type="button" class="explore-card xc-scenarios" style="--i:4" data-go="scenarios"><span class="x-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/></svg></span><span class="x-name">实验场景</span><span class="x-line">一键载入练手</span><span class="x-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
       <button type="button" class="explore-card xc-troubleshoot" style="--i:5" data-go="troubleshoot"><span class="x-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4.2 4.2 0 0 1 5.6-4L17.6 5l1.4 2.4 2.9.3a4.2 4.2 0 0 1-5.6 3.9L8 20a2.1 2.1 0 0 1-3-3l8.4-8.3a4.2 4.2 0 0 1 1.1-2.2z"/></svg></span><span class="x-name">排错速查</span><span class="x-line">ping 不通照清单查</span><span class="x-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
     </div>
 
     <div class="stat-band">
-      <div class="stat"><b><span class="count-up" data-count="25">0</span><span class="accent"> 类检查</span></b></div>
-      <div class="stat"><b><span class="count-up" data-count="126">0</span><span class="accent"> 测试全过</span></b></div>
+      <div class="stat"><b><span class="count-up" data-count="38">0</span><span class="accent"> 类检查</span></b></div>
+      <div class="stat"><b><span class="count-up" data-count="166">0</span><span class="accent"> 测试全过</span></b></div>
       <div class="stat"><b>离线<span class="accent">可用</span></b></div>
     </div>
   </section>
@@ -1420,9 +1438,9 @@
       <div class="fold-body"><div class="fold-inner">
         <div class="note-strip">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".5" fill="currentColor"/></svg>
-          <span>预填示例 <code>two-switches-a.cfg</code> / <code>two-switches-b.cfg</code>，<b>设备 B 埋了一个坑</b>：
-          B 的 Vlanif10 和 A 用了同一个 IP <code>192.168.10.1</code>，点「开始对比」应该能抓出来。
-          另外 B 的 trunk 只放行 VLAN 10、A 放行 10 和 20——互联口放行表不在双机对比的检查范围里，这处要自己对着两边配置核对。</span>
+          <span>预填示例 <code>two-switches-a.cfg</code> / <code>two-switches-b.cfg</code>，<b>设备 B 埋了两个坑</b>：
+          B 的 Vlanif10 和 A 用了同一个 IP <code>192.168.10.1</code>；
+          B 的 trunk 只放行 VLAN 10、A 放行 10 和 20。点「开始对比」两处都应该能抓出来，结果上方还会按分类汇总。</span>
         </div>
       </div></div>
     </div>
@@ -1519,7 +1537,7 @@
   </section>
 
   <section class="board" id="board-rules">
-    <div class="tool-head xc-rules"><span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h13.5v17H5z"/><path d="M5 3.5v17M9 8h6M9 12h6"/></svg></span><div><h2>规则库</h2><p>25 类常见错误，点开慢慢看。</p></div><button type="button" class="back-home" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>首页</button></div>
+    <div class="tool-head xc-rules"><span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h13.5v17H5z"/><path d="M5 3.5v17M9 8h6M9 12h6"/></svg></span><div><h2>规则库</h2><p>38 类常见错误，点开慢慢看。</p></div><button type="button" class="back-home" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>首页</button></div>
     <div class="board-tools">
       <div class="search-box">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
@@ -1585,7 +1603,7 @@
   </footer>
 </div>
 
-<div class="version-badge">0.7.0</div>
+<div class="version-badge">0.8.0</div>
 
 <div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg><span id="toast-text">已复制</span></div>
 
@@ -2320,7 +2338,7 @@
     if (data.errors === 0 && data.warnings === 0)
       chips += '<span class="chip ok"><i></i>全部通过</span>';
     var html = '<div class="summary-bar"><h3>' + esc(opts.title) + "</h3>" +
-      '<div class="chips">' + chips + "</div></div>";
+      '<div class="chips">' + chips + "</div></div>" + (opts.extraHtml || "");
     if (sorted.length === 0) {
       html += '<div class="pass">' +
         '<svg class="check-art" viewBox="0 0 72 72"><circle cx="36" cy="36" r="33"/>' +
@@ -2577,10 +2595,22 @@ return
       return;
     }
     topoMeta.textContent = data.errors + " 错误 · " + data.warnings + " 提醒";
+    var summaryHtml = "";
+    if (data.summary && data.summary.length) {
+      summaryHtml = '<div class="cat-summary">' + data.summary.map(function (row) {
+        var cls = row.errors > 0 ? "chip err" : "chip warn";
+        var parts = [];
+        if (row.errors > 0) parts.push("错误 " + row.errors);
+        if (row.warnings > 0) parts.push("提醒 " + row.warnings);
+        return '<span class="' + cls + '"><i></i>' + esc(row.category) +
+          " " + parts.join(" · ") + "</span>";
+      }).join("") + "</div>";
+    }
     renderDiagCards(topoResult, data, {
+      extraHtml: summaryHtml,
       title: data.errors || data.warnings ? "两台设备有对不上的地方" : "两台设备对得上",
       passTitle: "双机对比通过",
-      passDesc: "VLAN 集合一致、网关网段一致、没有跨设备 IP 冲突。互联口的 trunk 放行表不在这个检查范围里，记得再对着两边配置核对一遍。",
+      passDesc: "VLAN 集合、trunk 放行、网关网段一致，没有跨设备 IP 冲突，OSPF router-id、BGP 对等、VRRP 同组也没对不上。",
       lineLabel: function (d) {
         return d.line > 0 ? "设备 B 第 " + d.line + " 行" : "整机";
       },
@@ -2648,8 +2678,30 @@ return
       boardEmpty(intentResult, "对照时出了点问题", String(e && e.message ? e.message : e));
       return;
     }
-    intentMeta.textContent = data.errors + " 错误 · " + data.warnings + " 提醒";
+    var score = data.score || { total: 0, achieved: 0, percent: 100, categories: [], unmet: [] };
+    intentMeta.textContent = "达成率 " + score.percent + "% · " +
+      data.errors + " 错误 · " + data.warnings + " 提醒";
+    var scoreHtml = '<div class="score-card"><div class="score-top"><b>' +
+      score.percent + '%</b><span>达成率 · ' + score.achieved + "/" +
+      score.total + ' 项达成</span></div>' +
+      '<div class="score-track"><div class="score-fill" style="width:' +
+      score.percent + '%"></div></div>';
+    if (score.categories && score.categories.length) {
+      scoreHtml += '<div class="chips">' + score.categories.map(function (cat) {
+        var ok = cat.achieved === cat.total;
+        return '<span class="chip ' + (ok ? "ok" : "warn") + '"><i></i>' +
+          esc(cat.name) + " " + cat.achieved + "/" + cat.total + "</span>";
+      }).join("") + "</div>";
+    }
+    if (score.unmet && score.unmet.length) {
+      scoreHtml += '<div class="unmet-title">未达成清单</div><ul class="unmet-list">' +
+        score.unmet.map(function (item) {
+          return "<li>" + esc(item) + "</li>";
+        }).join("") + "</ul>";
+    }
+    scoreHtml += "</div>";
     renderDiagCards(intentResult, data, {
+      extraHtml: scoreHtml,
       title: data.errors || data.warnings ? "和实验要求差了 " +
         (data.errors + data.warnings) + " 处" : "和实验要求完全对上",
       passTitle: "意图对照通过",
@@ -2662,7 +2714,7 @@ return
     });
   });
 
-  /* ---------- rules board: all 19 check families ---------- */
+  /* ---------- rules board: all 38 check families ---------- */
   var RULE_CATS = { l2: "二层", l3: "三层与网关", routing: "路由协议", service: "服务与安全" };
   var RULES = [
     { id: "vlan-uncreated", cat: "l2", name: "VLAN 未建先用",
@@ -3061,6 +3113,73 @@ user-interface vty 0 4
       keywords: "dhcp ip pool excluded-ip-address 排除 地址池 网关",
       wrong: `dhcp enable\n#\nip pool pool10\n network 192.168.10.0 mask 255.255.255.0\n gateway-list 192.168.10.1\n excluded-ip-address 192.168.10.20 192.168.10.10\n#\nreturn\n`,
       correct: `ip pool pool10\n network 192.168.10.0 mask 255.255.255.0\n gateway-list 192.168.10.1\n excluded-ip-address 192.168.10.2 192.168.10.20` }
+    ,
+    { id: "trunk-pvid", cat: "l2", name: "trunk PVID 未放行",
+      desc: "pvid 是不带标签帧归属的 VLAN，allow-pass 里没放行它，这类帧到 trunk 口就被丢掉。",
+      keywords: "trunk pvid allow-pass 放行 不带标签 untagged",
+      wrong: `vlan batch 10 20\n#\ninterface GigabitEthernet0/0/24\n port link-type trunk\n port trunk allow-pass vlan 20\n port trunk pvid vlan 10\n#\nreturn\n`,
+      correct: `interface GigabitEthernet0/0/24\n port link-type trunk\n port trunk allow-pass vlan 10 20\n port trunk pvid vlan 10` },
+    { id: "port-mode-conflict", cat: "l2", name: "二层 / 三层端口模式矛盾",
+      desc: "access/trunk/hybrid 二层口直接配 ip address 不生效；undo portswitch 的三层口配 VLAN 命令也不生效。",
+      keywords: "link-type access ip address undo portswitch 二层 三层 vlanif",
+      wrong: `vlan batch 10\n#\ninterface GigabitEthernet0/0/1\n port link-type access\n port default vlan 10\n ip address 192.168.10.1 255.255.255.0\n#\nreturn\n`,
+      correct: `interface GigabitEthernet0/0/1\n port link-type access\n port default vlan 10\n#\ninterface Vlanif10\n ip address 192.168.10.1 255.255.255.0` },
+    { id: "vlanif-no-member", cat: "l3", name: "Vlanif 无成员口",
+      desc: "Vlanif 配了 IP，但没有任何 access 口划进来、trunk 口也没放行，Vlanif 是 down 的，网关 ping 不通。",
+      keywords: "vlanif 成员口 网关 down access trunk 放行",
+      wrong: `vlan batch 10 20\n#\ninterface GigabitEthernet0/0/1\n port link-type access\n port default vlan 20\n#\ninterface Vlanif10\n ip address 192.168.10.1 255.255.255.0\n#\nreturn\n`,
+      correct: `interface GigabitEthernet0/0/1\n port link-type access\n port default vlan 10\n#\ninterface Vlanif10\n ip address 192.168.10.1 255.255.255.0` },
+    { id: "vlan-id-range", cat: "l2", name: "VLAN 编号越界 / 范围写反",
+      desc: "VLAN 编号只能是 1-4094；vlan batch 5000 或 20 to 10 这类写法整条命令被设备拒绝。",
+      keywords: "vlan batch 编号 范围 4094 to 写反 越界",
+      wrong: `vlan batch 20 to 10\n#\ninterface GigabitEthernet0/0/1\n port link-type access\n port default vlan 5000\n#\nreturn\n`,
+      correct: `vlan batch 10 to 20\n#\ninterface GigabitEthernet0/0/1\n port link-type access\n port default vlan 10` },
+    { id: "eth-trunk-members", cat: "l2", name: "Eth-Trunk 成员一致性",
+      desc: "聚合成员口 link-type 必须一致；成员口全部 shutdown 时聚合口实际是 down 的。",
+      keywords: "eth-trunk 成员 聚合 link-type shutdown lacp",
+      wrong: `vlan batch 10\n#\ninterface Eth-Trunk1\n port link-type trunk\n port trunk allow-pass vlan 10\n#\ninterface GigabitEthernet0/0/1\n port link-type trunk\n port trunk allow-pass vlan 10\n eth-trunk 1\n#\ninterface GigabitEthernet0/0/2\n port link-type access\n eth-trunk 1\n#\nreturn\n`,
+      correct: `interface Eth-Trunk1\n port link-type trunk\n port trunk allow-pass vlan 10\n#\ninterface GigabitEthernet0/0/1\n port link-type trunk\n eth-trunk 1\n#\ninterface GigabitEthernet0/0/2\n port link-type trunk\n eth-trunk 1` },
+    { id: "ospf-interface-params", cat: "routing", name: "OSPF 接口参数",
+      desc: "dr-priority 超出 0-255、cost 写 0、dead 小于等于 hello，都会让邻居建不起来或反复震荡。",
+      keywords: "ospf dr-priority cost timer hello dead 邻居 震荡",
+      wrong: `interface GigabitEthernet0/0/0\n ip address 10.0.12.1 255.255.255.0\n ospf dr-priority 300\n ospf timer hello 10\n ospf timer dead 10\n#\nreturn\n`,
+      correct: `interface GigabitEthernet0/0/0\n ip address 10.0.12.1 255.255.255.0\n ospf dr-priority 10\n ospf timer hello 10\n ospf timer dead 40` },
+    { id: "rip-network", cat: "routing", name: "RIP 宣告网段",
+      desc: "RIP 的 network 要写接口所在主类网段，宣告网段里没有接口 IP，这个接口就不参与 RIP。",
+      keywords: "rip network version 宣告 主类网段 路由",
+      wrong: `interface GigabitEthernet0/0/0\n ip address 192.168.10.1 255.255.255.0\n#\nrip 1\n version 2\n network 192.168.99.0\n#\nreturn\n`,
+      correct: `rip 1\n version 2\n network 192.168.10.0` },
+    { id: "gre-tunnel", cat: "routing", name: "GRE 隧道完整性",
+      desc: "Tunnel 口漏 source/destination 隧道起不来；destination 写成本机 IP 等于往自己身上打。",
+      keywords: "gre tunnel source destination 隧道 封装",
+      wrong: `interface GigabitEthernet0/0/0\n ip address 202.1.1.1 255.255.255.0\n#\ninterface Tunnel0/0/1\n ip address 10.0.0.1 255.255.255.0\n tunnel-protocol gre\n source GigabitEthernet0/0/0\n destination 202.1.1.1\n#\nreturn\n`,
+      correct: `interface Tunnel0/0/1\n ip address 10.0.0.1 255.255.255.0\n tunnel-protocol gre\n source GigabitEthernet0/0/0\n destination 202.1.1.2` },
+    { id: "vrrp-group", cat: "l3", name: "VRRP 组号 / 虚拟 IP 重复",
+      desc: "vrid 只能 1-255；两个组共用一个虚拟 IP，终端问网关时分不清谁应答；track 接口写错主备不切换。",
+      keywords: "vrrp vrid virtual-ip track 虚拟网关 主备",
+      wrong: `vlan batch 10\n#\ninterface GigabitEthernet0/0/1\n port link-type access\n port default vlan 10\n#\ninterface Vlanif10\n ip address 192.168.10.2 255.255.255.0\n vrrp vrid 300 virtual-ip 192.168.10.254\n#\nreturn\n`,
+      correct: `interface Vlanif10\n ip address 192.168.10.2 255.255.255.0\n vrrp vrid 1 virtual-ip 192.168.10.254\n vrrp vrid 1 priority 120` },
+    { id: "bgp-peer-refs", cat: "routing", name: "BGP 邻居引用 / 本机地址",
+      desc: "peer 写成本机 IP 是和自己建邻居；connect-interface 接口不存在、as-number 写 0，邻居都建不起来。",
+      keywords: "bgp peer connect-interface update-source as-number 邻居 loopback",
+      wrong: `interface GigabitEthernet0/0/0\n ip address 10.0.12.1 255.255.255.0\n#\nbgp 100\n peer 10.0.12.1 as-number 200\n#\nreturn\n`,
+      correct: `bgp 100\n peer 10.0.12.2 as-number 200` },
+    { id: "acl-shadowing", cat: "service", name: "ACL 规则遮蔽",
+      desc: "ACL 从上往下命中即停：全匹配 permit/deny 后面动作相反的规则永远轮不到，等于没写。",
+      keywords: "acl rule permit deny any 遮蔽 顺序 命中",
+      wrong: `acl number 3000\n rule 5 permit ip source any destination any\n rule 10 deny ip source 192.168.10.0 0.0.0.255 destination any\n#\nreturn\n`,
+      correct: `acl number 3000\n rule 5 deny ip source 192.168.10.0 0.0.0.255 destination any\n rule 10 permit ip source any destination any` },
+    { id: "nat-server", cat: "service", name: "NAT server 端口映射",
+      desc: "映射端口超出 1-65535 不生效；inside 地址不在直连网段也没有路由指过去，外网访问送不到服务器。",
+      keywords: "nat server 端口映射 inside global 服务器",
+      wrong: `interface GigabitEthernet0/0/0\n ip address 202.1.1.1 255.255.255.0\n nat server protocol tcp global current-interface 80800 inside 192.168.10.10 80\n#\ninterface GigabitEthernet0/0/1\n ip address 192.168.10.1 255.255.255.0\n#\nreturn\n`,
+      correct: `interface GigabitEthernet0/0/0\n ip address 202.1.1.1 255.255.255.0\n nat server protocol tcp global current-interface 8080 inside 192.168.10.10 80` },
+    { id: "stp-mode", cat: "l2", name: "STP 模式 / 边缘端口矛盾",
+      desc: "instance 只在 MSTP 下生效，rstp 模式配 instance 不起作用；边缘端口配在 trunk 上行为相反。",
+      keywords: "stp mode mstp rstp instance edged-port 边缘端口 生成树",
+      wrong: `stp mode rstp\nstp instance 1 priority 4096\n#\nreturn\n`,
+      correct: `stp mode mstp\nstp instance 1 priority 4096` }
+
   ];
   var ruleGrid = $("rule-grid"), ruleSearch = $("rule-search");
   var ruleFilter = $("rule-filter"), ruleFilterThumb = $("rule-filter-thumb");

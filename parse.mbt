@@ -69,6 +69,25 @@ fn new_interface(name : String, line : Int32) -> InterfaceConfig {
     port_security_max_mac_line: 0,
     port_security_sticky: false,
     port_security_sticky_line: 0,
+    portswitch_off: false,
+    portswitch_off_line: 0,
+    hybrid_vlans: [],
+    hybrid_vlans_line: 0,
+    ospf_dr_priority: -1,
+    ospf_dr_priority_line: 0,
+    ospf_cost: -1,
+    ospf_cost_line: 0,
+    ospf_hello: -1,
+    ospf_dead: -1,
+    ospf_dead_line: 0,
+    rip_enabled: false,
+    tunnel_source_text: "",
+    tunnel_source_line: 0,
+    tunnel_destination_text: "",
+    tunnel_destination_line: 0,
+    tunnel_protocol: "",
+    stp_edged: false,
+    stp_edged_line: 0,
   }
 }
 
@@ -146,6 +165,46 @@ fn parse_ip_address(
 }
 
 ///|
+/// 扫一串 VLAN 列表 token，把原始编号（含 0 和大于 4094 的越界编号）记进
+/// refs，把写反的范围（20 to 10）记进 reversed。parse_vlan_list 只保留
+/// 合法编号，越界/写反的要靠这里留给检查时报。
+fn scan_vlan_tokens(
+  tokens : Array[String],
+  start : Int32,
+  line_number : Int32,
+  where_used : String,
+  refs : Array[(Int32, Int32, String)],
+  reversed : Array[(Int32, Int32, Int32)],
+) -> Unit {
+  let mut previous = -1
+  let mut i = start
+  while i < tokens.length() {
+    if lower_ascii(tokens[i]) == "to" && i + 1 < tokens.length() {
+      match parse_int(tokens[i + 1]) {
+        Some(end_vlan) => {
+          refs.push((end_vlan, line_number, where_used))
+          if previous >= 0 && end_vlan < previous {
+            reversed.push((previous, end_vlan, line_number))
+          }
+          previous = end_vlan
+          i += 2
+        }
+        None => i += 1
+      }
+    } else {
+      match parse_int(tokens[i]) {
+        Some(vlan) => {
+          refs.push((vlan, line_number, where_used))
+          previous = vlan
+        }
+        None => ()
+      }
+      i += 1
+    }
+  }
+}
+
+///|
 /// 解析整段 VRP 配置文本。认不出的行直接跳过，不报错、不中断。
 pub fn parse_config(text : String) -> ParsedConfig {
   let vlans : Array[Int32] = []
@@ -186,6 +245,17 @@ pub fn parse_config(text : String) -> ParsedConfig {
   let ssh_users : Array[(String, Int32)] = []
   let mut rsa_key_line = 0
   let vty_protocols : Array[(String, Int32)] = []
+  let vlan_id_refs : Array[(Int32, Int32, String)] = []
+  let vlan_range_reversed : Array[(Int32, Int32, Int32)] = []
+  let mut rip_line = 0
+  let rip_networks : Array[(String, Int64, Int32)] = []
+  let acl_rules : Array[AclRule] = []
+  let mut current_acl = ""
+  let mut stp_mode = ""
+  let stp_instance_lines : Array[(String, Int32)] = []
+  let bgp_peer_iface_refs : Array[(String, String, String, Int32)] = []
+  let nat_servers : Array[NatServer] = []
+  let mut in_rip = false
   let mut in_vty = false
   // 接口名二分查找索引（按小写名排序）：大配置几千行时避免逐个线性扫接口表
   let sorted_iface_names : Array[String] = []
@@ -203,9 +273,11 @@ pub fn parse_config(text : String) -> ParsedConfig {
     let head = lower_ascii(tokens[0])
     // VRP 子命令带缩进；顶格的 bgp/ospf/vlan/acl/stp/sysname 是新视图，
     // 即使学生漏写 # 分隔也要认出来，不能被上一个接口块吞掉。
-    let raw_chars = chars_of(lines[index])
-    let indented = raw_chars.length() > 0 &&
-      (raw_chars[0] == ' ' || raw_chars[0] == '\t')
+    let mut indented = false
+    for c in lines[index] {
+      indented = c == ' ' || c == '\t'
+      break
+    }
     if !indented &&
       (
         head == "bgp" ||
@@ -215,6 +287,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
         head == "stp" ||
         head == "sysname" ||
         head == "aaa" ||
+        head == "rip" ||
         head == "user-interface"
       ) {
       current = -1
@@ -226,6 +299,14 @@ pub fn parse_config(text : String) -> ParsedConfig {
         in_ospf = false
         current_area = ""
       }
+      if head != "rip" {
+        in_rip = false
+      }
+    }
+    if head == "#" && tokens.length() > 1 {
+      // 「# 备注」是注释行：跳过即可，不能把当前接口块冲掉
+      // （裸「#」才是 VRP 的视图分隔符，见下一条）。
+      continue
     }
     if head == "#" || head == "return" || head == "quit" {
       current = -1
@@ -234,6 +315,8 @@ pub fn parse_config(text : String) -> ParsedConfig {
       current_area = ""
       current_pool = -1
       in_bgp = false
+      in_rip = false
+      current_acl = ""
       continue
     }
     // 路由策略定义行本身不是引用，先认定义再扫引用，
@@ -358,6 +441,15 @@ pub fn parse_config(text : String) -> ParsedConfig {
               }
             } else if key == "ebgp-max-hop" || key == "connect-interface" {
               peer.multihop = true
+              if key == "connect-interface" {
+                bgp_peer_iface_refs.push(
+                  (tokens[1], key, tokens[i + 1], line_number),
+                )
+              }
+            } else if key == "update-source" {
+              bgp_peer_iface_refs.push(
+                (tokens[1], key, tokens[i + 1], line_number),
+              )
             }
           }
         }
@@ -412,6 +504,21 @@ pub fn parse_config(text : String) -> ParsedConfig {
             })
           }
         None => ()
+      }
+      continue
+    }
+    if head == "rip" && current < 0 && !indented {
+      in_rip = true
+      if rip_line == 0 {
+        rip_line = line_number
+      }
+      continue
+    }
+    if in_rip && head == "network" && tokens.length() >= 2 {
+      // rip network 只写主类网段地址，如 network 192.168.10.0
+      match parse_ipv4(tokens[1]) {
+        Some(v) => rip_networks.push((tokens[1], v, line_number))
+        None => rip_networks.push((tokens[1], -1, line_number))
       }
       continue
     }
@@ -635,6 +742,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
       current_pool = dhcp_pools.length() - 1
       current = -1
       in_ospf = false
+      in_rip = false
       continue
     }
     if current_pool >= 0 && head == "network" && tokens.length() >= 3 {
@@ -692,13 +800,16 @@ pub fn parse_config(text : String) -> ParsedConfig {
         if !contains_str(acls_defined, tokens[2]) {
           acls_defined.push(tokens[2])
         }
+        current_acl = tokens[2]
       } else if second != "number" && second != "name" {
         if !contains_str(acls_defined, tokens[1]) {
           acls_defined.push(tokens[1])
         }
+        current_acl = tokens[1]
       }
       current = -1
       in_ospf = false
+      in_rip = false
       continue
     }
     if head == "rule" {
@@ -714,6 +825,71 @@ pub fn parse_config(text : String) -> ParsedConfig {
         }
       }
       if has_action {
+        // 遮蔽判断用：编号、动作、是不是「全匹配」规则。
+        // 高级 ACL 全匹配 = ip + source any + destination any（或没写目的），
+        // 基本 ACL 全匹配 = source any；带端口/时间段的不是全匹配。
+        let mut action_index = -1
+        for i in 0..<tokens.length() {
+          let lower = lower_ascii(tokens[i])
+          if (lower == "permit" || lower == "deny") && action_index < 0 {
+            action_index = i
+          }
+        }
+        if action_index >= 0 {
+          let mut rule_id = -1
+          if action_index == 2 {
+            match parse_int(tokens[1]) {
+              Some(v) => rule_id = v
+              None => ()
+            }
+          }
+          let mut source_any = false
+          let mut destination_any = true
+          let mut has_source = false
+          let mut narrowed = false
+          for i in 0..<(tokens.length() - 1) {
+            let key = lower_ascii(tokens[i])
+            if key == "source" {
+              has_source = true
+              source_any = lower_ascii(tokens[i + 1]) == "any" ||
+                (
+                  tokens[i + 1] == "0.0.0.0" &&
+                  i + 2 < tokens.length() &&
+                  tokens[i + 2] == "255.255.255.255"
+                )
+            } else if key == "destination" {
+              destination_any = lower_ascii(tokens[i + 1]) == "any" ||
+                (
+                  tokens[i + 1] == "0.0.0.0" &&
+                  i + 2 < tokens.length() &&
+                  tokens[i + 2] == "255.255.255.255"
+                )
+            } else if key == "destination-port" ||
+              key == "source-port" ||
+              key == "time-range" ||
+              key == "icmp-type" {
+              narrowed = true
+            }
+          }
+          let proto = if action_index + 1 < tokens.length() {
+            lower_ascii(tokens[action_index + 1])
+          } else {
+            ""
+          }
+          let match_all = !narrowed &&
+            destination_any &&
+            (
+              (proto == "ip" && (!has_source || source_any)) ||
+              (proto == "source" && source_any)
+            )
+          acl_rules.push({
+            acl_id: current_acl,
+            rule_id,
+            action: lower_ascii(tokens[action_index]),
+            match_all,
+            line: line_number,
+          })
+        }
         for i in 0..<(tokens.length() - 2) {
           let key = lower_ascii(tokens[i])
           if (key == "source" || key == "destination") &&
@@ -729,6 +905,9 @@ pub fn parse_config(text : String) -> ParsedConfig {
     }
     if head == "vlan" && tokens.length() >= 2 {
       if lower_ascii(tokens[1]) == "batch" {
+        scan_vlan_tokens(
+          tokens, 2, line_number, "vlan batch", vlan_id_refs, vlan_range_reversed,
+        )
         for vlan in parse_vlan_list(tokens, 2) {
           if !contains_int(vlans, vlan) {
             vlans.push(vlan)
@@ -736,10 +915,12 @@ pub fn parse_config(text : String) -> ParsedConfig {
         }
       } else {
         match parse_int(tokens[1]) {
-          Some(vlan) =>
+          Some(vlan) => {
+            vlan_id_refs.push((vlan, line_number, "vlan"))
             if vlan >= 1 && vlan <= 4094 && !contains_int(vlans, vlan) {
               vlans.push(vlan)
             }
+          }
           None => ()
         }
       }
@@ -748,18 +929,21 @@ pub fn parse_config(text : String) -> ParsedConfig {
       continue
     }
     if head == "stp" && current < 0 && tokens.length() >= 3 {
-      // stp priority 4096 / stp instance 1 priority 8192 / stp root primary
-      if lower_ascii(tokens[1]) == "priority" {
+      // stp mode rstp / stp priority 4096 / stp instance 1 priority 8192
+      if lower_ascii(tokens[1]) == "mode" {
+        stp_mode = lower_ascii(tokens[2])
+      } else if lower_ascii(tokens[1]) == "instance" {
+        stp_instance_lines.push((tokens[2], line_number))
+        if tokens.length() >= 5 && lower_ascii(tokens[3]) == "priority" {
+          match parse_int(tokens[4]) {
+            Some(v) =>
+              stp_priorities.push(("实例 \{tokens[2]}", v, line_number))
+            None => ()
+          }
+        }
+      } else if lower_ascii(tokens[1]) == "priority" {
         match parse_int(tokens[2]) {
           Some(v) => stp_priorities.push(("根桥", v, line_number))
-          None => ()
-        }
-      } else if lower_ascii(tokens[1]) == "instance" &&
-        tokens.length() >= 5 &&
-        lower_ascii(tokens[3]) == "priority" {
-        match parse_int(tokens[4]) {
-          Some(v) =>
-            stp_priorities.push(("实例 \{tokens[2]}", v, line_number))
           None => ()
         }
       }
@@ -846,6 +1030,8 @@ pub fn parse_config(text : String) -> ParsedConfig {
       in_vty = false
       in_ospf = false
       in_bgp = false
+      in_rip = false
+      current_acl = ""
       current_pool = -1
       let name = tokens[1]
       let lower_name = lower_ascii(name)
@@ -878,6 +1064,45 @@ pub fn parse_config(text : String) -> ParsedConfig {
       let second = lower_ascii(tokens[1])
       if second == "link-type" {
         iface.link_type = lower_ascii(tokens[2])
+      } else if second == "hybrid" && tokens.length() >= 4 {
+        let third = lower_ascii(tokens[2])
+        if (third == "tagged" || third == "untagged") &&
+          lower_ascii(tokens[3]) == "vlan" {
+          scan_vlan_tokens(
+            tokens,
+            4,
+            line_number,
+            "接口 \{iface.name} 的 port hybrid \{third} vlan",
+            vlan_id_refs,
+            vlan_range_reversed,
+          )
+          iface.hybrid_vlans_line = line_number
+          for vlan in parse_vlan_list(tokens, 4) {
+            if !contains_int(iface.hybrid_vlans, vlan) {
+              iface.hybrid_vlans.push(vlan)
+            }
+          }
+        } else if third == "pvid" &&
+          lower_ascii(tokens[3]) == "vlan" &&
+          tokens.length() >= 5 {
+          match parse_int(tokens[4]) {
+            Some(vlan) => {
+              vlan_id_refs.push(
+                (
+                  vlan,
+                  line_number,
+                  "接口 \{iface.name} 的 port hybrid pvid vlan",
+                ),
+              )
+              if vlan >= 1 &&
+                vlan <= 4094 &&
+                !contains_int(iface.hybrid_vlans, vlan) {
+                iface.hybrid_vlans.push(vlan)
+              }
+            }
+            None => ()
+          }
+        }
       } else if second == "default" &&
         lower_ascii(tokens[2]) == "vlan" &&
         tokens.length() >= 4 {
@@ -894,6 +1119,14 @@ pub fn parse_config(text : String) -> ParsedConfig {
           if tokens.length() >= 5 && lower_ascii(tokens[4]) == "all" {
             iface.allow_all = true
           } else {
+            scan_vlan_tokens(
+              tokens,
+              4,
+              line_number,
+              "接口 \{iface.name} 的 port trunk allow-pass vlan",
+              vlan_id_refs,
+              vlan_range_reversed,
+            )
             for vlan in parse_vlan_list(tokens, 4) {
               if !contains_int(iface.allow_pass, vlan) {
                 iface.allow_pass.push(vlan)
@@ -917,6 +1150,118 @@ pub fn parse_config(text : String) -> ParsedConfig {
       tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "address" {
       parse_ip_address(iface, tokens, line_number)
+    } else if head == "ospf" &&
+      tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "dr-priority" {
+      match parse_int(tokens[2]) {
+        Some(v) => {
+          iface.ospf_dr_priority = v
+          iface.ospf_dr_priority_line = line_number
+        }
+        None => ()
+      }
+    } else if head == "ospf" &&
+      tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "cost" {
+      match parse_int(tokens[2]) {
+        Some(v) => {
+          iface.ospf_cost = v
+          iface.ospf_cost_line = line_number
+        }
+        None => ()
+      }
+    } else if head == "ospf" &&
+      tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "timer" &&
+      lower_ascii(tokens[2]) == "hello" {
+      match parse_int(tokens[3]) {
+        Some(v) => iface.ospf_hello = v
+        None => ()
+      }
+    } else if head == "ospf" &&
+      tokens.length() >= 4 &&
+      lower_ascii(tokens[1]) == "timer" &&
+      lower_ascii(tokens[2]) == "dead" {
+      match parse_int(tokens[3]) {
+        Some(v) => {
+          iface.ospf_dead = v
+          iface.ospf_dead_line = line_number
+        }
+        None => ()
+      }
+    } else if head == "rip" &&
+      (
+        (tokens.length() >= 2 && lower_ascii(tokens[1]) == "enable") ||
+        (tokens.length() >= 3 && lower_ascii(tokens[2]) == "enable")
+      ) {
+      iface.rip_enabled = true
+    } else if head == "tunnel-protocol" && tokens.length() >= 2 {
+      iface.tunnel_protocol = lower_ascii(tokens[1])
+    } else if head == "source" && tokens.length() >= 2 {
+      iface.tunnel_source_text = tokens[1]
+      iface.tunnel_source_line = line_number
+    } else if head == "destination" && tokens.length() >= 2 {
+      iface.tunnel_destination_text = tokens[1]
+      iface.tunnel_destination_line = line_number
+    } else if head == "nat" &&
+      tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "server" {
+      // nat server [id] protocol tcp global 公网IP 端口 inside 内网IP 端口
+      // global 也可以写 current-interface 端口 / interface 接口名 端口
+      let mut global_text = ""
+      let mut global_port = -1
+      let mut inside_text = ""
+      let mut inside_port = -1
+      for i in 0..<(tokens.length() - 1) {
+        let key = lower_ascii(tokens[i])
+        if key == "global" {
+          let next = lower_ascii(tokens[i + 1])
+          if next == "current-interface" {
+            if i + 2 < tokens.length() {
+              match parse_int(tokens[i + 2]) {
+                Some(v) => global_port = v
+                None => ()
+              }
+            }
+          } else if next == "interface" {
+            if i + 2 < tokens.length() {
+              global_text = tokens[i + 2]
+            }
+            if i + 3 < tokens.length() {
+              match parse_int(tokens[i + 3]) {
+                Some(v) => global_port = v
+                None => ()
+              }
+            }
+          } else {
+            global_text = tokens[i + 1]
+            if i + 2 < tokens.length() {
+              match parse_int(tokens[i + 2]) {
+                Some(v) => global_port = v
+                None => ()
+              }
+            }
+          }
+        } else if key == "inside" {
+          inside_text = tokens[i + 1]
+          if i + 2 < tokens.length() {
+            match parse_int(tokens[i + 2]) {
+              Some(v) => inside_port = v
+              None => ()
+            }
+          }
+        }
+      }
+      if inside_text != "" {
+        nat_servers.push({
+          iface_name: iface.name,
+          global_text,
+          global_port,
+          inside_text,
+          inside_port,
+          line: line_number,
+        })
+      }
     } else if head == "ospf" &&
       tokens.length() >= 2 &&
       lower_ascii(tokens[1]) == "enable" {
@@ -995,6 +1340,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
               virtual_ip_line: 0,
               priority: -1,
               priority_line: 0,
+              track_ifaces: [],
             })
             found = vrrp_entries.length() - 1
           }
@@ -1006,6 +1352,13 @@ pub fn parse_config(text : String) -> ParsedConfig {
             match parse_ipv4(tokens[4]) {
               Some(v) => entry.virtual_ip_value = v
               None => entry.virtual_ip_value = -1
+            }
+          } else if key == "track" {
+            // vrrp vrid 1 track interface GigabitEthernet0/0/1 reduced 20
+            for i in 0..<(tokens.length() - 1) {
+              if lower_ascii(tokens[i]) == "interface" {
+                entry.track_ifaces.push((tokens[i + 1], line_number))
+              }
             }
           } else if key == "priority" && tokens.length() >= 5 {
             match parse_int(tokens[4]) {
@@ -1019,6 +1372,12 @@ pub fn parse_config(text : String) -> ParsedConfig {
         }
         None => ()
       }
+    } else if head == "stp" &&
+      tokens.length() >= 3 &&
+      lower_ascii(tokens[1]) == "edged-port" &&
+      lower_ascii(tokens[2]) == "enable" {
+      iface.stp_edged = true
+      iface.stp_edged_line = line_number
     } else if head == "stp" &&
       tokens.length() >= 4 &&
       lower_ascii(tokens[1]) == "port" &&
@@ -1121,6 +1480,14 @@ pub fn parse_config(text : String) -> ParsedConfig {
       iface.shutdown_line = line_number
     } else if head == "undo" &&
       tokens.length() >= 2 &&
+      lower_ascii(tokens[1]) == "portswitch" {
+      iface.portswitch_off = true
+      iface.portswitch_off_line = line_number
+    } else if head == "portswitch" {
+      iface.portswitch_off = false
+      iface.portswitch_off_line = 0
+    } else if head == "undo" &&
+      tokens.length() >= 2 &&
       lower_ascii(tokens[1]) == "shutdown" {
       iface.shutdown = false
       iface.shutdown_line = 0
@@ -1182,5 +1549,14 @@ pub fn parse_config(text : String) -> ParsedConfig {
     ssh_users,
     rsa_key_line,
     vty_protocols,
+    vlan_id_refs,
+    vlan_range_reversed,
+    rip_line,
+    rip_networks,
+    acl_rules,
+    stp_mode,
+    stp_instance_lines,
+    bgp_peer_iface_refs,
+    nat_servers,
   }
 }

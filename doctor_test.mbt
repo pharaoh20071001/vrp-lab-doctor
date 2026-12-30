@@ -986,7 +986,7 @@ test "cli helpers: exit code, colored report, version, usage" {
   assert_true(
     @vrp-lab-doctor.report_colored("vlan batch 10\n").contains("体检通过"),
   )
-  assert_eq(@vrp-lab-doctor.version(), "0.7.0")
+  assert_eq(@vrp-lab-doctor.version(), "0.8.0")
   assert_true(@vrp-lab-doctor.cli_usage().contains("--demo"))
 }
 
@@ -1624,7 +1624,10 @@ test "topology_json: shape, counts and clean pair" {
   let clean = @vrp-lab-doctor.topology_json(
     "vlan batch 10\n", "vlan batch 10\n",
   )
-  assert_eq(clean, "{\"errors\":0,\"warnings\":0,\"diagnostics\":[]}")
+  assert_eq(
+    clean, "{\"errors\":0,\"warnings\":0,\"summary\":[],\"diagnostics\":[]}",
+  )
+  assert_true(json.contains("\"category\":\"VLAN与Trunk\""))
 }
 
 ///|
@@ -1637,7 +1640,9 @@ test "intent_json: shape, counts and clean match" {
   let clean = @vrp-lab-doctor.intent_json(
     config, "vlan 10\ngateway 10 192.168.10.1/24",
   )
-  assert_eq(clean, "{\"errors\":0,\"warnings\":0,\"diagnostics\":[]}")
+  assert_true(clean.contains("\"percent\":100"))
+  assert_true(clean.contains("\"achieved\":2"))
+  assert_true(clean.contains("\"unmet\":[]"))
   let json = @vrp-lab-doctor.intent_json(
     config, "vlan 10\ngateway 10 192.168.10.254/24",
   )
@@ -1648,8 +1653,8 @@ test "intent_json: shape, counts and clean match" {
 }
 
 ///|
-test "version is 0.7.0" {
-  assert_eq(@vrp-lab-doctor.version(), "0.7.0")
+test "version is 0.8.0" {
+  assert_eq(@vrp-lab-doctor.version(), "0.8.0")
 }
 
 ///|
@@ -2024,4 +2029,997 @@ test "check y: excluded range inside pool subnet passes" {
     #| excluded-ip-address 192.168.10.254
     #|
   assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "check z: trunk pvid not in allow-pass is an error" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10 20
+      #|interface GigabitEthernet0/0/24
+      #| port link-type trunk
+      #| port trunk allow-pass vlan 20
+      #| port trunk pvid vlan 10
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 5)
+  assert_true(errors[0].message.contains("pvid"))
+  assert_true(errors[0].fix.contains("allow-pass vlan 10"))
+}
+
+///|
+test "check z: pvid allowed, pvid 1 and allow all pass" {
+  let allowed =
+    #|vlan batch 10 20
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10 20
+    #| port trunk pvid vlan 10
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(allowed).length(), 0)
+  let pvid_one =
+    #|vlan batch 10
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10
+    #| port trunk pvid vlan 1
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(pvid_one).length(), 0)
+  let allow_all =
+    #|vlan batch 10
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan all
+    #| port trunk pvid vlan 10
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(allow_all).length(), 0)
+}
+
+///|
+test "check aa: ip address on access port is an error" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10
+      #|interface GigabitEthernet0/0/1
+      #| port link-type access
+      #| port default vlan 10
+      #| ip address 192.168.10.1 24
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 5)
+  assert_true(errors[0].message.contains("二层口"))
+  assert_true(errors[0].fix.contains("undo portswitch"))
+}
+
+///|
+test "check aa: routed port and vlanif ip pass, portswitch off with vlan errors" {
+  let routed =
+    #|interface GigabitEthernet0/0/0
+    #| undo portswitch
+    #| ip address 10.0.12.1 24
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(routed).length(), 0)
+  let errors = errors_of(
+    (
+      #|vlan batch 10
+      #|interface GigabitEthernet0/0/0
+      #| undo portswitch
+      #| port default vlan 10
+      #| ip address 10.0.12.1 24
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("三层口"))
+}
+
+///|
+test "check ab: vlanif without any member port warns" {
+  let text =
+    #|vlan batch 10 20
+    #|interface GigabitEthernet0/0/1
+    #| port link-type access
+    #| port default vlan 20
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #|
+  let warnings = warnings_of(text)
+  assert_eq(warnings.length(), 1)
+  assert_eq(warnings[0].line, 5)
+  assert_true(warnings[0].message.contains("没有成员口"))
+  assert_eq(errors_of(text).length(), 0)
+}
+
+///|
+test "check ab: vlanif with access or trunk member passes, fragment not flagged" {
+  let with_access =
+    #|vlan batch 10
+    #|interface GigabitEthernet0/0/1
+    #| port link-type access
+    #| port default vlan 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(with_access).length(), 0)
+  let with_trunk =
+    #|vlan batch 10
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(with_trunk).length(), 0)
+  // 只贴 Vlanif 片段（没有任何二层口）不报，免得误报部分配置
+  let fragment =
+    #|vlan batch 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(fragment).length(), 0)
+}
+
+///|
+test "check ac: vlan id out of range is an error" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10 5000
+      #|interface GigabitEthernet0/0/1
+      #| port link-type access
+      #| port default vlan 4095
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 2)
+  assert_true(errors[0].message.contains("5000"))
+  assert_true(errors[1].message.contains("4095"))
+  assert_true(errors[0].fix.contains("1-4094"))
+}
+
+///|
+test "check ac: reversed vlan range is an error, normal range passes" {
+  let errors = errors_of("vlan batch 20 to 10\n")
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("写反"))
+  assert_true(errors[0].fix.contains("10 to 20"))
+  let ok =
+    #|vlan batch 10 to 20
+    #|interface GigabitEthernet0/0/1
+    #| port link-type access
+    #| port default vlan 15
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(ok).length(), 0)
+}
+
+///|
+test "check ad: eth-trunk members with different link-types error" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10
+      #|interface Eth-Trunk1
+      #| port link-type trunk
+      #| port trunk allow-pass vlan 10
+      #|interface GigabitEthernet0/0/1
+      #| port link-type trunk
+      #| eth-trunk 1
+      #|interface GigabitEthernet0/0/2
+      #| port link-type access
+      #| eth-trunk 1
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("link-type 不一致"))
+}
+
+///|
+test "check ad: eth-trunk members all shutdown warns, consistent members pass" {
+  let text =
+    #|vlan batch 10
+    #|interface Eth-Trunk1
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10
+    #|interface GigabitEthernet0/0/1
+    #| eth-trunk 1
+    #| shutdown
+    #|interface GigabitEthernet0/0/2
+    #| eth-trunk 1
+    #| shutdown
+    #|
+  let warnings = warnings_of(text)
+  assert_eq(warnings.length(), 1)
+  assert_true(warnings[0].message.contains("全部处于 shutdown"))
+  let ok =
+    #|vlan batch 10
+    #|interface Eth-Trunk1
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10
+    #|interface GigabitEthernet0/0/1
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10
+    #| eth-trunk 1
+    #|interface GigabitEthernet0/0/2
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10
+    #| eth-trunk 1
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(ok).length(), 0)
+}
+
+///|
+test "check ae: ospf dr-priority and cost out of range error" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 10.0.12.1 24
+      #| ospf dr-priority 300
+      #| ospf cost 0
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 2)
+  assert_true(errors[0].message.contains("dr-priority"))
+  assert_true(errors[1].message.contains("cost"))
+}
+
+///|
+test "check ae: ospf dead not greater than hello errors, defaults pass" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 10.0.12.1 24
+      #| ospf timer hello 10
+      #| ospf timer dead 10
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 4)
+  assert_true(errors[0].fix.contains("ospf timer dead 40"))
+  let ok =
+    #|interface GigabitEthernet0/0/0
+    #| ip address 10.0.12.1 24
+    #| ospf dr-priority 0
+    #| ospf cost 10
+    #| ospf timer hello 10
+    #| ospf timer dead 40
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(ok).length(), 0)
+  // 只写 dead 不和默认值比，不猜
+  let only_dead =
+    #|interface GigabitEthernet0/0/0
+    #| ip address 10.0.12.1 24
+    #| ospf timer dead 5
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(only_dead).length(), 0)
+}
+
+///|
+test "check af: rip network without interface errors" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 192.168.10.1 24
+      #|rip 1
+      #| version 2
+      #| network 192.168.99.0
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 5)
+  assert_true(errors[0].message.contains("RIP 宣告"))
+  assert_true(errors[0].fix.contains("network 192.168.10.0"))
+}
+
+///|
+test "check af: rip network matching interface and rip enable pass" {
+  let ok =
+    #|interface GigabitEthernet0/0/0
+    #| ip address 192.168.10.1 24
+    #|rip 1
+    #| version 2
+    #| network 192.168.10.0
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(ok).length(), 0)
+  let by_interface =
+    #|interface GigabitEthernet0/0/0
+    #| ip address 192.168.10.1 24
+    #| rip enable
+    #|rip 1
+    #| version 2
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(by_interface).length(), 0)
+  // rip 进程什么都没配只提醒
+  let warnings = warnings_of("rip 1\n version 2\n")
+  assert_eq(warnings.length(), 1)
+  assert_true(warnings[0].message.contains("RIP"))
+}
+
+///|
+test "check ag: gre tunnel missing destination errors" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 202.1.1.1 24
+      #|interface Tunnel0/0/1
+      #| ip address 10.0.0.1 24
+      #| tunnel-protocol gre
+      #| source GigabitEthernet0/0/0
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("destination"))
+}
+
+///|
+test "check ag: gre destination is own ip errors, complete tunnel passes" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 202.1.1.1 24
+      #|interface Tunnel0/0/1
+      #| ip address 10.0.0.1 24
+      #| tunnel-protocol gre
+      #| source GigabitEthernet0/0/0
+      #| destination 202.1.1.1
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("自己的 IP"))
+  let ok =
+    #|interface GigabitEthernet0/0/0
+    #| ip address 202.1.1.1 24
+    #|interface Tunnel0/0/1
+    #| ip address 10.0.0.1 24
+    #| tunnel-protocol gre
+    #| source GigabitEthernet0/0/0
+    #| destination 202.1.1.2
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(ok).length(), 0)
+}
+
+///|
+test "check ah: vrrp vrid out of range and duplicate virtual ip error" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10 20
+      #|interface GigabitEthernet0/0/1
+      #| port link-type access
+      #| port default vlan 10
+      #|interface GigabitEthernet0/0/2
+      #| port link-type access
+      #| port default vlan 20
+      #|interface Vlanif10
+      #| ip address 192.168.10.2 24
+      #| vrrp vrid 300 virtual-ip 192.168.10.254
+      #|interface Vlanif20
+      #| ip address 192.168.20.2 24
+      #| vrrp vrid 2 virtual-ip 192.168.10.254
+      #|
+    ),
+  )
+  // vrid 越界 + 虚拟 IP 重复 + Vlanif20 虚拟 IP 不在网段（检查 l）= 3 条
+  assert_eq(errors.length(), 3)
+  assert_true(errors[0].message.contains("vrid 300"))
+  assert_true(errors[2].message.contains("一模一样"))
+}
+
+///|
+test "check ah: vrrp track missing interface warns, normal vrrp passes" {
+  let text =
+    #|vlan batch 10
+    #|interface GigabitEthernet0/0/1
+    #| port link-type access
+    #| port default vlan 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.2 24
+    #| vrrp vrid 1 virtual-ip 192.168.10.254
+    #| vrrp vrid 1 priority 120
+    #| vrrp vrid 1 track interface GigabitEthernet0/0/9 reduced 20
+    #|
+  let warnings = warnings_of(text)
+  assert_eq(warnings.length(), 1)
+  assert_true(warnings[0].message.contains("track"))
+  assert_eq(errors_of(text).length(), 0)
+}
+
+///|
+test "check ai: bgp peer connect-interface missing and own ip error" {
+  let errors = errors_of(
+    (
+      #|interface LoopBack0
+      #| ip address 1.1.1.1 32
+      #|interface GigabitEthernet0/0/0
+      #| ip address 10.0.12.1 24
+      #|bgp 100
+      #| peer 10.0.12.1 as-number 200
+      #| peer 2.2.2.2 as-number 100
+      #| peer 2.2.2.2 connect-interface LoopBack9
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 2)
+  assert_true(errors[0].message.contains("自己的 IP"))
+  assert_true(errors[1].message.contains("LoopBack9"))
+}
+
+///|
+test "check ai: bgp as-number zero errors, normal peer passes" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 10.0.12.1 24
+      #|bgp 100
+      #| peer 10.0.12.2 as-number 0
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("as-number 写成了 0"))
+  let ok =
+    #|interface LoopBack0
+    #| ip address 1.1.1.1 32
+    #|interface GigabitEthernet0/0/0
+    #| ip address 10.0.12.1 24
+    #|bgp 100
+    #| peer 10.0.12.2 as-number 200
+    #| peer 2.2.2.2 as-number 100
+    #| peer 2.2.2.2 connect-interface LoopBack0
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(ok).length(), 0)
+}
+
+///|
+test "check aj: acl rule shadowed by match-all warns" {
+  let text =
+    #|acl number 3000
+    #| rule 5 permit ip source any destination any
+    #| rule 10 deny ip source 192.168.10.0 0.0.0.255 destination any
+    #|
+  let warnings = warnings_of(text)
+  assert_eq(warnings.length(), 1)
+  assert_eq(warnings[0].line, 3)
+  assert_true(warnings[0].message.contains("遮蔽"))
+  assert_eq(errors_of(text).length(), 0)
+}
+
+///|
+test "check aj: specific rule first and same-action shadow pass" {
+  let ok =
+    #|acl number 3000
+    #| rule 5 deny ip source 192.168.10.0 0.0.0.255 destination any
+    #| rule 10 permit ip source any destination any
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(ok).length(), 0)
+  // 全匹配 permit 后面的 permit 只是冗余，不报
+  let redundant =
+    #|acl number 3000
+    #| rule 5 permit ip source any destination any
+    #| rule 10 permit ip source 192.168.10.0 0.0.0.255 destination any
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(redundant).length(), 0)
+  // 编号顺序才是生效顺序：deny 编号小、写在后面也不算被遮蔽
+  let by_number =
+    #|acl number 3000
+    #| rule 10 permit ip source any destination any
+    #| rule 5 deny ip source 192.168.10.0 0.0.0.255 destination any
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(by_number).length(), 0)
+}
+
+///|
+test "check ak: nat server port out of range errors" {
+  let errors = errors_of(
+    (
+      #|interface GigabitEthernet0/0/0
+      #| ip address 202.1.1.1 24
+      #| nat server protocol tcp global current-interface 80800 inside 192.168.10.10 80
+      #|interface GigabitEthernet0/0/1
+      #| ip address 192.168.10.1 24
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("端口 80800"))
+}
+
+///|
+test "check ak: nat server inside unreachable warns, reachable passes" {
+  let text =
+    #|interface GigabitEthernet0/0/0
+    #| ip address 202.1.1.1 24
+    #| nat server protocol tcp global current-interface 8080 inside 192.168.99.10 80
+    #|interface GigabitEthernet0/0/1
+    #| ip address 192.168.10.1 24
+    #|
+  let warnings = warnings_of(text)
+  assert_eq(warnings.length(), 1)
+  assert_true(warnings[0].message.contains("nat server"))
+  let ok =
+    #|interface GigabitEthernet0/0/0
+    #| ip address 202.1.1.1 24
+    #| nat server protocol tcp global current-interface 8080 inside 192.168.10.10 80
+    #|interface GigabitEthernet0/0/1
+    #| ip address 192.168.10.1 24
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(ok).length(), 0)
+}
+
+///|
+test "check al: stp instance under rstp errors" {
+  let errors = errors_of(
+    (
+      #|stp mode rstp
+      #|stp instance 1 priority 4096
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 2)
+  assert_true(errors[0].message.contains("instance"))
+  assert_true(errors[0].fix.contains("stp mode mstp"))
+}
+
+///|
+test "check al: stp instance under mstp or default passes, edged trunk warns" {
+  let mstp =
+    #|stp mode mstp
+    #|stp instance 1 priority 4096
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(mstp).length(), 0)
+  // 没写 mode 默认 MSTP，instance 是正常写法
+  let default_mode =
+    #|stp instance 1 priority 4096
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(default_mode).length(), 0)
+  let text =
+    #|vlan batch 10
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10
+    #| stp edged-port enable
+    #|
+  let warnings = warnings_of(text)
+  assert_eq(warnings.length(), 1)
+  assert_true(warnings[0].message.contains("边缘端口"))
+}
+
+///|
+/// 确定性伪随机（LCG）：模糊测试固定种子，每次跑变异序列完全一致。
+fn lcg_next(seed : Int64) -> Int64 {
+  (seed * 1103515245L + 12345L) % 2147483648L
+}
+
+///|
+fn lcg_below(seed : Int64, bound : Int32) -> Int32 {
+  (seed / 65536L % bound.to_int64()).to_int()
+}
+
+///|
+test "robustness: huge numbers saturate instead of overflowing negative" {
+  let errors = errors_of("vlan batch 99999999999999999999999999\n")
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("999999999"))
+  assert_true(errors[0].message.contains("超出范围"))
+  // 超长 IP 段、超大 AS/优先级/端口都不崩、不翻负数
+  let text = "interface Vlanif99999999999999\n ip address 99999999999.1.1.1 99999999999\n" +
+    "bgp 99999999999999\n peer 10.0.0.2 as-number 99999999999999\n" +
+    "stp priority 99999999999999\n"
+  let diags = @vrp-lab-doctor.check_config(text)
+  assert_true(diags.length() > 0)
+  for diag in diags {
+    assert_true(!diag.message.contains("-469"))
+  }
+}
+
+///|
+test "robustness: BOM, CR-only lines and comment inside interface block" {
+  let bom = "\u{feff}vlan batch 10\ninterface Vlanif10\n ip address 192.168.10.1 24\n"
+  assert_eq(@vrp-lab-doctor.check_config(bom).length(), 0)
+  let cr_only = "vlan batch 10\rinterface Vlanif10\r ip address 192.168.10.1 24\r"
+  assert_eq(@vrp-lab-doctor.check_config(cr_only).length(), 0)
+  // 接口块中间的「# 备注」是注释，不能把后面的 shutdown 冲掉
+  let commented =
+    #|vlan batch 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #| # 网关口，先关着
+    #| shutdown
+    #|
+  let errors = errors_of(commented)
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 5)
+}
+
+///|
+test "robustness: unclosed quotes and control characters do not crash" {
+  let text = "vlan batch 10\n" +
+    "interface Vlanif10\n" +
+    " description \"unclosed quote and 'single\n" +
+    " ip address 192.168.10.1 24\n" +
+    "\u{0}\u{1b}[31mgarbage\u{7f}\n" +
+    "description \"\"\" ### /// ...\n"
+  let first = @vrp-lab-doctor.report_json(text)
+  let second = @vrp-lab-doctor.report_json(text)
+  assert_eq(first, second)
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "robustness: repeated full vlan range and very long description" {
+  let builder = StringBuilder()
+  builder.write_string("vlan batch ")
+  for _ in 0..<50 {
+    builder.write_string("1 to 4094 ")
+  }
+  builder.write_string("\ninterface GigabitEthernet0/0/1\n description ")
+  for _ in 0..<3000 {
+    builder.write_string("long-description-")
+  }
+  builder.write_string("\n port link-type access\n port default vlan 10\n")
+  let text = builder.to_string()
+  let config = @vrp-lab-doctor.parse_config(text)
+  assert_eq(config.vlans.length(), 4094)
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "robustness: two thousand interfaces parse and pass" {
+  let builder = StringBuilder()
+  builder.write_string("vlan batch 10\n")
+  for i in 0..<2000 {
+    builder.write_string(
+      "interface GigabitEthernet0/0/\{i}\n port link-type access\n port default vlan 10\n#\n",
+    )
+  }
+  let text = builder.to_string()
+  assert_eq(@vrp-lab-doctor.parse_config(text).interfaces.length(), 2000)
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "fuzz: 1000 deterministic mutations never crash and are deterministic" {
+  let seed_config = "sysname SW1\n#\nvlan batch 10 20\n#\n" +
+    "interface GigabitEthernet0/0/1\n port link-type access\n port default vlan 10\n#\n" +
+    "interface GigabitEthernet0/0/24\n port link-type trunk\n port trunk allow-pass vlan 10 20\n#\n" +
+    "interface Vlanif10\n ip address 192.168.10.1 255.255.255.0\n#\n" +
+    "ospf 1 router-id 1.1.1.1\n area 0\n  network 192.168.10.0 0.0.0.255\n#\n" +
+    "ip route-static 0.0.0.0 0.0.0.0 192.168.10.254\nreturn\n"
+  let base_chars : Array[Char] = []
+  for c in seed_config {
+    base_chars.push(c)
+  }
+  let alphabet : Array[Char] = [
+    'a', 'Z', '0', '9', ' ', '\t', '\n', '#', '/', '.', '"', '\'', '\\', '-', '_',
+    ':', ';', '(', ')', '\u{0}', '\u{1b}', '\u{feff}', '中', '😀',
+  ]
+  let mut seed : Int64 = 20261231L
+  for _round in 0..<1000 {
+    let chars : Array[Char] = []
+    for c in base_chars {
+      chars.push(c)
+    }
+    seed = lcg_next(seed)
+    let mutations = 1 + lcg_below(seed, 8)
+    for _ in 0..<mutations {
+      seed = lcg_next(seed)
+      let op = lcg_below(seed, 4)
+      seed = lcg_next(seed)
+      let pos = if chars.length() > 0 {
+        lcg_below(seed, chars.length())
+      } else {
+        0
+      }
+      seed = lcg_next(seed)
+      let ch = alphabet[lcg_below(seed, alphabet.length())]
+      if op == 0 && chars.length() > 0 {
+        chars[pos] = ch
+      } else if op == 1 {
+        chars.insert(pos, ch)
+      } else if op == 2 && chars.length() > 1 {
+        // 删除：用截断重组模拟（Array 无 remove 时的等价做法）
+        let kept : Array[Char] = []
+        for i in 0..<chars.length() {
+          if i != pos {
+            kept.push(chars[i])
+          }
+        }
+        chars.clear()
+        for c in kept {
+          chars.push(c)
+        }
+      } else if chars.length() > 0 {
+        // 截断到随机位置
+        let kept : Array[Char] = []
+        for i in 0..<pos {
+          kept.push(chars[i])
+        }
+        chars.clear()
+        for c in kept {
+          chars.push(c)
+        }
+      }
+    }
+    let builder = StringBuilder()
+    let mut line_count = 1
+    for c in chars {
+      builder.write_char(c)
+      if c == '\n' {
+        line_count += 1
+      }
+    }
+    let text = builder.to_string()
+    let diags = @vrp-lab-doctor.check_config(text)
+    for diag in diags {
+      assert_true(diag.line >= 1 && diag.line <= line_count)
+      assert_true(diag.message.length() > 0)
+      assert_true(diag.fix.length() > 0)
+    }
+    // 同一输入两次结果逐字一致（确定性）
+    assert_eq(
+      @vrp-lab-doctor.report_json(text),
+      @vrp-lab-doctor.report_json(text),
+    )
+    assert_eq(
+      @vrp-lab-doctor.topology_json(text, text),
+      @vrp-lab-doctor.topology_json(text, text),
+    )
+  }
+}
+
+///|
+test "fuzz: 1000 structured garbage configs never crash" {
+  let vocab = [
+    "interface", "GigabitEthernet0/0/1", "Vlanif10", "vlan", "batch", "10", "999999999999",
+    "to", "port", "link-type", "trunk", "access", "allow-pass", "default", "ip",
+    "address", "192.168.10.1", "24", "/33", "shutdown", "undo", "#", "#备注", "ospf",
+    "router-id", "bgp", "peer", "as-number", "vrrp", "vrid", "virtual-ip", "description",
+    "\"未闭合", "\u{0}\u{1b}", "😀😀", "route-static", "0.0.0.0", "acl", "rule",
+    "permit", "source", "any", "stp", "mode", "rstp", "nat", "server", "global",
+    "inside", "dhcp", "snooping", "enable", "return", "quit", "...", "///", "1.1.1.1",
+    "255.255.255.0", "-1", "4095",
+  ]
+  let mut seed : Int64 = 987654321L
+  for _round in 0..<1000 {
+    let builder = StringBuilder()
+    seed = lcg_next(seed)
+    let lines = 1 + lcg_below(seed, 40)
+    for _line in 0..<lines {
+      seed = lcg_next(seed)
+      if lcg_below(seed, 3) == 0 {
+        builder.write_string(" ")
+      }
+      seed = lcg_next(seed)
+      let tokens = lcg_below(seed, 9)
+      for t in 0..<tokens {
+        if t > 0 {
+          builder.write_string(" ")
+        }
+        seed = lcg_next(seed)
+        builder.write_string(vocab[lcg_below(seed, vocab.length())])
+      }
+      builder.write_string("\n")
+    }
+    let text = builder.to_string()
+    let diags = @vrp-lab-doctor.check_config(text)
+    for diag in diags {
+      assert_true(diag.line >= 1 && diag.line <= lines)
+      assert_true(diag.message.length() > 0)
+    }
+    assert_eq(
+      @vrp-lab-doctor.report_json(text),
+      @vrp-lab-doctor.report_json(text),
+    )
+    // 同一份乱码当意图、当对端配置也不崩
+    let _ = @vrp-lab-doctor.intent_json(text, text)
+    let _ = @vrp-lab-doctor.check_link_pair(
+      text, "GigabitEthernet0/0/1", text, "Vlanif10",
+    )
+  }
+}
+
+///|
+test "topology: single trunk allow-pass asymmetry warns with summary" {
+  let a =
+    #|vlan batch 10 20
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10 20
+    #|
+  let b =
+    #|vlan batch 10 20
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10
+    #|
+  let diags = @vrp-lab-doctor.check_topology(a, b)
+  assert_eq(diags.length(), 1)
+  assert_true(diags[0].severity == Warning)
+  assert_true(diags[0].message.contains("放行不对称"))
+  let summary = @vrp-lab-doctor.topology_summary(a, b)
+  assert_eq(summary.length(), 1)
+  let (category, errors, warnings) = summary[0]
+  assert_eq(category, "VLAN与Trunk")
+  assert_eq(errors, 0)
+  assert_eq(warnings, 1)
+  assert_true(
+    @vrp-lab-doctor.topology_report(a, b).contains(
+      "分类汇总：VLAN与Trunk",
+    ),
+  )
+  // 多个 trunk 时说不清连谁，不报放行不对称（交给逐链路对照）
+  let a_multi = a +
+    "interface GigabitEthernet0/0/23\n port link-type trunk\n port trunk allow-pass vlan 10\n"
+  let b_multi = b +
+    "interface GigabitEthernet0/0/23\n port link-type trunk\n port trunk allow-pass vlan 10 20\n"
+  assert_eq(@vrp-lab-doctor.check_topology(a_multi, b_multi).length(), 0)
+}
+
+///|
+test "topology: duplicate ospf router-id across devices is an error" {
+  let a = "ospf 1 router-id 1.1.1.1\n area 0\n  network 10.0.0.0 0.0.0.3\n"
+  let b = "ospf 1 router-id 1.1.1.1\n area 0\n  network 10.0.0.0 0.0.0.3\n"
+  let diags = @vrp-lab-doctor.check_topology(a, b)
+  assert_eq(diags.length(), 1)
+  assert_true(diags[0].severity == Error)
+  assert_true(diags[0].message.contains("router-id 都是 1.1.1.1"))
+  let summary = @vrp-lab-doctor.topology_summary(a, b)
+  assert_eq(summary.length(), 1)
+  assert_eq(summary[0].0, "OSPF")
+  let b_fixed = "ospf 1 router-id 2.2.2.2\n area 0\n  network 10.0.0.0 0.0.0.3\n"
+  assert_eq(@vrp-lab-doctor.check_topology(a, b_fixed).length(), 0)
+}
+
+///|
+test "topology: bgp as mismatch and one-sided peer" {
+  let a =
+    #|interface GigabitEthernet0/0/0
+    #| ip address 10.0.0.1 30
+    #|bgp 100
+    #| peer 10.0.0.2 as-number 200
+    #|
+  let b_ok =
+    #|interface GigabitEthernet0/0/0
+    #| ip address 10.0.0.2 30
+    #|bgp 200
+    #| peer 10.0.0.1 as-number 100
+    #|
+  assert_eq(@vrp-lab-doctor.check_topology(a, b_ok).length(), 0)
+  let a_wrong_as =
+    #|interface GigabitEthernet0/0/0
+    #| ip address 10.0.0.1 30
+    #|bgp 100
+    #| peer 10.0.0.2 as-number 300
+    #|
+  let diags = @vrp-lab-doctor.check_topology(a_wrong_as, b_ok)
+  assert_eq(diags.length(), 1)
+  assert_true(diags[0].message.contains("as-number 是 300"))
+  assert_true(diags[0].message.contains("本地 AS 是 200"))
+  let b_silent =
+    #|interface GigabitEthernet0/0/0
+    #| ip address 10.0.0.2 30
+    #|
+  let one_sided = @vrp-lab-doctor.check_topology(a, b_silent)
+  assert_eq(one_sided.length(), 1)
+  assert_true(one_sided[0].severity == Warning)
+  assert_true(one_sided[0].message.contains("没有配回指"))
+}
+
+///|
+test "topology: vrrp virtual ip mismatch and equal priority" {
+  let a =
+    #|interface Vlanif10
+    #| ip address 192.168.10.2 24
+    #| vrrp vrid 1 virtual-ip 192.168.10.1
+    #| vrrp vrid 1 priority 120
+    #|
+  let b_wrong_vip =
+    #|interface Vlanif10
+    #| ip address 192.168.10.3 24
+    #| vrrp vrid 1 virtual-ip 192.168.10.254
+    #| vrrp vrid 1 priority 100
+    #|
+  let diags = @vrp-lab-doctor.check_topology(a, b_wrong_vip)
+  assert_eq(diags.length(), 1)
+  assert_true(diags[0].severity == Error)
+  assert_true(diags[0].message.contains("虚拟 IP 不一致"))
+  let b_same_priority =
+    #|interface Vlanif10
+    #| ip address 192.168.10.3 24
+    #| vrrp vrid 1 virtual-ip 192.168.10.1
+    #| vrrp vrid 1 priority 120
+    #|
+  let warnings = @vrp-lab-doctor.check_topology(a, b_same_priority)
+  assert_eq(warnings.length(), 1)
+  assert_true(warnings[0].severity == Warning)
+  assert_true(warnings[0].message.contains("优先级都是 120"))
+  let b_ok =
+    #|interface Vlanif10
+    #| ip address 192.168.10.3 24
+    #| vrrp vrid 1 virtual-ip 192.168.10.1
+    #| vrrp vrid 1 priority 100
+    #|
+  assert_eq(@vrp-lab-doctor.check_topology(a, b_ok).length(), 0)
+}
+
+///|
+test "intent score: percent, categories and unmet list" {
+  let config =
+    #|vlan batch 10 20
+    #|interface GigabitEthernet0/0/1
+    #| port link-type access
+    #| port default vlan 10
+    #|interface GigabitEthernet0/0/24
+    #| port link-type trunk
+    #| port trunk allow-pass vlan 10 20
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #|interface Vlanif20
+    #| ip address 192.168.20.1 24
+    #|
+  let intent_text =
+    #|vlan 10
+    #|vlan 20
+    #|vlan 30
+    #|gateway 10 192.168.10.254/24
+    #|gateway 20 192.168.20.1/24
+    #|subnet 192.168.20.0/24
+    #|trunk-allow 10 20
+    #|access GigabitEthernet0/0/1 vlan 10
+    #|
+  let score = @vrp-lab-doctor.intent_score(
+    config,
+    @vrp-lab-doctor.parse_intent(intent_text),
+  )
+  assert_eq(score.total, 8)
+  assert_eq(score.achieved, 6)
+  assert_eq(score.percent, 75)
+  assert_eq(score.unmet.length(), 2)
+  assert_true(score.unmet[0].contains("VLAN 30"))
+  assert_true(score.unmet[1].contains("网关"))
+  assert_eq(score.categories.length(), 5)
+  assert_eq(score.categories[0].0, "VLAN")
+  assert_eq(score.categories[0].1, 2)
+  assert_eq(score.categories[0].2, 3)
+  let report = @vrp-lab-doctor.intent_report(config, intent_text)
+  assert_true(report.contains("达成率 75%（6/8 项达成）"))
+  assert_true(report.contains("未达成清单"))
+  let json = @vrp-lab-doctor.intent_json(config, intent_text)
+  assert_true(json.contains("\"percent\":75"))
+  assert_true(json.contains("\"unmet\":[\"VLAN 30 已建\""))
+}
+
+///|
+test "intent score: invalid intent lines count as unmet, empty is 100" {
+  let intent_text =
+    #|vlan 5000
+    #|subnet 192.168.20.0/99
+    #|gateway 10 192.168.10.1/33
+    #|trunk-allow 9999
+    #|
+  let score = @vrp-lab-doctor.intent_score(
+    "",
+    @vrp-lab-doctor.parse_intent(intent_text),
+  )
+  assert_eq(score.total, 4)
+  assert_eq(score.achieved, 0)
+  assert_eq(score.percent, 0)
+  let diags = @vrp-lab-doctor.check_intent(
+    "",
+    @vrp-lab-doctor.parse_intent(intent_text),
+  )
+  assert_eq(diags.length(), 4)
+  for diag in diags {
+    assert_true(diag.message.contains("本身写错了"))
+  }
+  let empty = @vrp-lab-doctor.intent_score("", @vrp-lab-doctor.parse_intent(""))
+  assert_eq(empty.total, 0)
+  assert_eq(empty.percent, 100)
 }
