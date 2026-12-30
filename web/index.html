@@ -1282,6 +1282,78 @@
     .demo-err{background:rgba(217,58,43,.16);box-shadow:inset 3px 0 0 #ff6b57}
   }
 
+  /* ---------- UI polish (0.8.0 visual pass) ----------
+     First-paint correctness + tighter rhythm. Does not touch the
+     editor metrics (--code-*), the 1.8s scan, topbar alignment,
+     or the inline SVG icons. */
+  ::selection{background:rgba(20,184,166,.28)}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{
+    outline:2px solid rgba(10,124,108,.65);outline-offset:2px;
+  }
+  /* nav thumb: correct on first paint, before JS measures buttons.
+     Desktop buttons are equal flex:1, so 1/7 of the inner track. */
+  @media (min-width:721px){
+    .board-nav .seg-thumb{width:calc((100% - 20px)/7);opacity:1}
+  }
+  .board-nav button[aria-pressed="true"]{text-shadow:0 1px 2px rgba(4,47,40,.35)}
+  .board-nav button:not([aria-pressed="true"]):hover{background:rgba(255,255,255,.45)}
+
+  /* hero: keep each line whole, demo fix visible sooner */
+  .home-hero{padding:clamp(28px,4.4vw,48px) clamp(22px,5vw,54px)}
+  .home-grid{grid-template-columns:1.04fr .96fr}
+  @media (max-width:920px){.home-grid{grid-template-columns:1fr}}
+  .home-eyebrow{white-space:nowrap}
+  .home-hero h1{font-size:clamp(33px,4.7vw,50px);line-height:1.14;letter-spacing:-.03em}
+  .home-hero h1 .accent{white-space:nowrap}
+  .home-sub{font-size:16px;line-height:1.7}
+  .home-cta{margin-top:26px}
+  .demo-body{padding:14px 18px 4px;line-height:1.95}
+  .demo-fix{margin:10px 18px 16px}
+  .demo-scan,.demo-err,.demo-fix{animation-delay:-2.4s}
+  .demo-bar .fname{min-width:0}
+
+  /* explore cards: denser, clearer affordance */
+  .explore-head{margin:30px 4px 14px}
+  .explore-card{min-height:150px;padding:21px 21px 17px;border-radius:24px}
+  .explore-card .x-icon{width:48px;height:48px;border-radius:15px}
+  .explore-card .x-icon svg{width:24px;height:24px}
+  .explore-card .x-name{margin-top:14px;font-size:18px}
+  .explore-card .x-line{font-size:13px;line-height:1.6}
+  .explore-card .x-go{padding-top:13px}
+  .explore-card .x-go::before{content:"打开"}
+  .explore-card:focus-visible{outline:2px solid var(--card-icon-b);outline-offset:3px}
+  .stat-band{margin-top:18px;padding:17px 24px}
+  .stat b{font-size:24px}
+
+  /* panels / report: a touch more glass depth, calmer text */
+  .panel{
+    background:linear-gradient(165deg,rgba(255,255,255,.72),rgba(255,255,255,.5));
+    box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.95);
+  }
+  .health{border-radius:20px;padding:17px 19px}
+  .diag{border-radius:18px;padding:16px 17px 15px 20px}
+  .diag p{line-height:1.74}
+  .fix{border-radius:13px}
+  .result-body{scrollbar-width:thin;scrollbar-color:rgba(10,124,108,.35) transparent}
+  .result-body::-webkit-scrollbar{width:6px}
+  .result-body::-webkit-scrollbar-thumb{background:rgba(10,124,108,.3);border-radius:99px}
+
+  @media (max-width:720px){
+    .wrap{padding:14px 14px 40px}
+    .home-hero h1{font-size:34px}
+    .home-sub{font-size:15px}
+    .demo-body{font-size:11.5px}
+    .demo-bar .lang{display:none}
+    .explore-card{min-height:138px;padding:17px 15px 14px}
+    .version-badge{display:none}
+    /* tool head stays one row: back button never drops below */
+    .tool-head{flex-wrap:nowrap;gap:11px;margin-bottom:14px}
+    .tool-head>div{min-width:0}
+    .tool-head p{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tool-head .back-home{flex:none;margin-left:auto;padding:9px 13px}
+    .board-nav{box-shadow:0 18px 40px -18px rgba(23,45,40,.5),inset 0 1px 0 rgba(255,255,255,.9)}
+  }
+
 </style>
 </head>
 <body>
@@ -1313,6 +1385,7 @@
     <div class="home-hero">
       <div class="home-grid">
         <div>
+          <span class="home-eyebrow"><span class="dot"></span>38 类检查 · 纯本地运行</span>
           <h1>配置敲完不通？<br>贴进来，<span class="accent">逐行体检</span>。</h1>
           <p class="home-sub">贴入华为配置，<b>逐行告诉你哪错了、怎么改</b>。</p>
           <div class="home-cta">
@@ -1331,7 +1404,7 @@
       </div>
     </div>
 
-    <div class="explore-head"><h2>想干什么，点一张卡</h2></div>
+    <div class="explore-head"><h2>想干什么，点一张卡</h2><span>六个工具，各管一件事</span></div>
     <div class="explore-grid">
       <button type="button" class="explore-card xc-check" style="--i:0" data-go="check"><span class="x-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span><span class="x-name">体检</span><span class="x-line">一台不通，逐行查</span><span class="x-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
       <button type="button" class="explore-card xc-topology" style="--i:1" data-go="topology"><span class="x-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7.5" height="16" rx="2"/><rect x="13.5" y="4" width="7.5" height="16" rx="2"/></svg></span><span class="x-name">双机对比</span><span class="x-line">两台连不通查对不上</span><span class="x-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></button>
