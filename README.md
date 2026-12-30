@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/pharaoh20071001/vrp-lab-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/pharaoh20071001/vrp-lab-doctor/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/badge/version-0.6.0-0a7c6c)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/tests-110%20passed-brightgreen)](#测试)
+[![Tests](https://img.shields.io/badge/tests-114%20passed-brightgreen)](#测试)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![MoonBit](https://img.shields.io/badge/MoonBit-core-blue)](https://www.moonbitlang.com)
 [![mooncakes](https://img.shields.io/badge/mooncakes-pharaoh20071001%2Fvrp--lab--doctor-orange)](https://mooncakes.io/docs/pharaoh20071001/vrp-lab-doctor)
@@ -19,7 +19,7 @@ vrp-lab-doctor 把这一步自动化：贴入 `display current-configuration` �
 
 ![体检流程示意图](docs/flow.svg)
 
-*上图为流程示意图，非软件截图。*
+*上图为流程示意图（非软件截图）；网页版真实界面见下方「网页版真实界面」一节的截图。*
 
 ## 功能亮点
 
@@ -30,11 +30,21 @@ vrp-lab-doctor 把这一步自动化：贴入 `display current-configuration` �
 - **也能接脚本**：命令行支持彩色报告、JSON 诊断和退出码（0 没错误 / 1 有错误 / 2 参数不对），可作为 MoonBit 库调用。
 - **克制不误报**：设计原则是「宁可降为提醒、不要误报正常配置」；拿不准的只报提醒，认不出的行跳过，畸形输入不中断检查。
 
+## 网页版真实界面
+
+下面两张是网页版首页的真实截图（不是示意图）：桌面端 1280px 宽、手机端 390px 宽，打开 [`web/index.html`](web/index.html) 看到的就是这个样子。
+
+![网页版首页真实截图（桌面端，1280px）](docs/screenshot-desktop.png)
+
+<img src="docs/screenshot-mobile.png" width="360" alt="网页版首页真实截图（手机端，390px）">
+
+*上图为网页版真实界面截图；本页其他带「示意图」字样的图（体检流程、六大板块）仍是示意图，不是截图。*
+
 ## 网页版六大板块
 
 ![网页版六大板块示意图](docs/sections.svg)
 
-*上图为板块示意图，非软件截图。*
+*上图为板块示意图（非软件截图）；真实界面见上一节截图。*
 
 | 板块 | 适合什么时候用 | 能做什么 |
 | --- | --- | --- |
@@ -84,8 +94,13 @@ moon run cmd/demo
 
 # 命令行体检（退出码 0 没错误 / 1 有错误 / 2 参数不对）
 moon run cmd/cli -- --demo
+moon run cmd/cli -- --file examples/correct.cfg   # 体检一个配置文件
+moon run cmd/cli -- --file=examples/correct.cfg   # 同上（等号写法）
+moon run cmd/cli -- examples/correct.cfg          # 同上（单个 .cfg 路径）
+cat examples/correct.cfg | moon run cmd/cli -- -        # 从标准输入读配置
+cat examples/correct.cfg | moon run cmd/cli -- --stdin  # 同上
 moon run cmd/cli -- --color "vlan batch 10"
-moon run cmd/cli -- --json "配置文本"
+moon run cmd/cli -- --json --file examples/correct.cfg  # JSON 诊断，可与 --file/--stdin 组合
 moon run cmd/cli -- --help
 moon run cmd/cli -- --version
 
@@ -93,7 +108,7 @@ moon run cmd/cli -- --version
 moon test
 ```
 
-> 说明：MoonBit 同步标准库没有文件/stdin 读取 API，CLI 的配置文本走参数传入；作为库使用时，把文件内容读成 `String` 再调用即可。
+> 说明：CLI 可用 `--file <路径>`（或 `--file=<路径>`、单个 `.cfg` 路径）直接读配置文件，也可用 `-` / `--stdin` 从标准输入读（管道），还可把配置文本作为参数传入；配置来源只能选一个，`--file`/`--stdin` 可与 `--json`/`--color` 组合。作为库使用时，把文件内容读成 `String` 再调用即可。
 
 作为库使用：
 
@@ -106,6 +121,8 @@ println(@doctor.topology_report(a, b))     // 两台设备拓扑对比
 println(@doctor.intent_report(text, intent_text)) // 实验意图对照
 ```
 
+可直接运行的库调用最小示例见 [README.mbt.md](README.mbt.md)：里面的代码块会被 `moon test` 当作文档测试真正执行，示例和 API 不会悄悄对不上。
+
 主要入口一览：
 
 | 能力 | 入口 |
@@ -117,7 +134,7 @@ println(@doctor.intent_report(text, intent_text)) // 实验意图对照
 | 两台设备拓扑对比 | `check_topology` / `topology_report` |
 | 互联口两端对照 | `check_link_pair` |
 | 实验意图对照 | `parse_intent` + `check_intent` / `intent_report` |
-| 命令行 | `moon run cmd/cli`（`--demo` / `--json` / `--color` / `--help` / `--version`） |
+| 命令行 | `moon run cmd/cli`（`--demo` / `--file` / `--stdin` / `--json` / `--color` / `--help` / `--version`） |
 | 内置示例 | `moon run cmd/demo`、[`examples/`](examples/README.md) |
 
 ## 示例报告
@@ -180,11 +197,11 @@ println(@doctor.intent_report(text, intent_text)) // 实验意图对照
 ```text
                      ┌─▶ 网页版 web/index.html（MoonBit 编译为 JS，离线双击打开）
 MoonBit 核心 ────────┤
-（根目录 *.mbt）     ├─▶ 命令行 cmd/cli（--demo / --json / --color / 退出码）
+（根目录 *.mbt）     ├─▶ 命令行 cmd/cli（--demo / --file / --stdin / --json / --color / 退出码）
                      └─▶ 作为库调用（report / report_json / check_config …）
 ```
 
-核心源码按职责拆分（同一包）：`types.mbt`（诊断与解析结果类型）、`util.mbt`（字符串/IP 工具）、`parse.mbt`（VRP 配置容错解析）、`checks.mbt`（21 类单机检查）、`topology.mbt`（双机拓扑与互联口对照）、`intent.mbt`（实验意图对照）、`report.mbt`（中文/彩色/JSON 报告与 CLI 辅助）；`doctor_test.mbt` 为 110 个测试。入口在 `cmd/cli`、`cmd/demo`、`cmd/web`。
+核心源码按职责拆分（同一包）：`types.mbt`（诊断与解析结果类型）、`util.mbt`（字符串/IP 工具）、`parse.mbt`（VRP 配置容错解析）、`checks.mbt`（21 类单机检查）、`topology.mbt`（双机拓扑与互联口对照）、`intent.mbt`（实验意图对照）、`report.mbt`（中文/彩色/JSON 报告与 CLI 辅助）；`doctor_test.mbt` 为 114 个测试。入口在 `cmd/cli`、`cmd/demo`、`cmd/web`。
 
 核心内部流水线：
 
@@ -214,7 +231,7 @@ MoonBit 核心 ────────┤
 
 ## 测试
 
-110 个测试全部通过，覆盖每类检查的正/反例、多设备对比、意图对照、CLI 辅助函数，以及畸形输入鲁棒性（空输入、只有注释、乱码、确定性伪随机截断/改字符 60 轮、2 万字符超长行、3000 空行）与 5000 行大配置。实测网页核心（Node）体检 5000 行、1250 个不同接口的配置约 0.23 秒（接口名二分查找索引优化后，此前约 5 秒）。持续集成已启用：GitHub Actions 工作流 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) 在每次 push / pull request 时自动安装 MoonBit 工具链，依次跑 `moon check`（类型检查）、`moon build`（构建）、`moon test`（110 个测试），覆盖检查、构建、测试全流程；运行状态见本页顶部 CI 徽章与仓库 [Actions](https://github.com/pharaoh20071001/vrp-lab-doctor/actions) 页面。
+114 个测试全部通过，覆盖每类检查的正/反例、多设备对比、意图对照、CLI 辅助函数，以及畸形输入鲁棒性（空输入、只有注释、乱码、确定性伪随机截断/改字符 60 轮、2 万字符超长行、3000 空行）与 5000 行大配置。实测网页核心（Node）体检 5000 行、1250 个不同接口的配置约 0.23 秒（接口名二分查找索引优化后，此前约 5 秒）。持续集成已启用：GitHub Actions 工作流 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) 在每次 push / pull request 时自动安装 MoonBit 工具链，依次跑 `moon check`（类型检查）、`moon build`（构建）、`moon test`（114 个测试），覆盖检查、构建、测试全流程；运行状态见本页顶部 CI 徽章与仓库 [Actions](https://github.com/pharaoh20071001/vrp-lab-doctor/actions) 页面。
 
 ## 路线图
 
