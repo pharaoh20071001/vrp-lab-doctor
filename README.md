@@ -7,6 +7,7 @@
 [![Tests](https://img.shields.io/badge/tests-110%20passed-brightgreen)](#测试)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![MoonBit](https://img.shields.io/badge/MoonBit-core-blue)](https://www.moonbitlang.com)
+[![mooncakes](https://img.shields.io/badge/mooncakes-pharaoh20071001%2Fvrp--lab--doctor-orange)](https://mooncakes.io/docs/pharaoh20071001/vrp-lab-doctor)
 
 纯 MoonBit 实现，无第三方依赖。网页版与命令行共用同一份检查核心，配置只在本机处理、不上传。
 
@@ -62,7 +63,15 @@ export PATH="$HOME/.moon/bin:$PATH"
 moon version --all   # 确认 moonc >= v1.0.0-rc3
 ```
 
-Windows 安装方式见 [MoonBit 官网下载页](https://www.moonbitlang.com/download)。装好后克隆仓库：
+Windows 安装方式见 [MoonBit 官网下载页](https://www.moonbitlang.com/download)。
+
+已发布到 [mooncakes.io](https://mooncakes.io/docs/pharaoh20071001/vrp-lab-doctor)，在自己的 MoonBit 项目里作为库引入：
+
+```bash
+moon add pharaoh20071001/vrp-lab-doctor
+```
+
+或克隆仓库直接跑命令行与示例：
 
 ```bash
 git clone https://github.com/pharaoh20071001/vrp-lab-doctor.git
@@ -209,7 +218,7 @@ MoonBit 核心 ────────┤
 
 ## 路线图
 
-- **近期**：发布到 mooncakes.io（发布包已备好 `.moonignore` 瘦身，待注册表账号登录后执行 `moon publish`，步骤见 [docs/验收手动步骤.md](docs/验收手动步骤.md)）；实验手册意图模板库（常见拓扑一键对照）；教师批改模式（批量配置打分表）；更多协议检查（IS-IS、MPLS 基础）
+- **近期**：实验手册意图模板库（常见拓扑一键对照）；教师批改模式（批量配置打分表）；更多协议检查（IS-IS、MPLS 基础）
 - **长期**：接 eNSP 拓扑文件自动识别互联关系
 
 ## 参与贡献
