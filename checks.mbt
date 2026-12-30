@@ -309,10 +309,7 @@ fn ospf_covers(net : OspfNetwork, ip : Int64) -> Bool {
 /// - network 宣告的网段里没有任何接口 IP（多半网段或反掩码写错，邻居建不起来）
 /// - 同一进程宣告了多个区域（可能是 ABR，也可能区域号抄错，只提醒）
 /// - 接口 ospf enable 的区域和 network 宣告的区域对不上
-fn check_ospf(
-  config : ParsedConfig,
-  diagnostics : Array[Diagnostic],
-) -> Unit {
+fn check_ospf(config : ParsedConfig, diagnostics : Array[Diagnostic]) -> Unit {
   for net in config.ospf_networks {
     let mut covered = false
     for iface in config.interfaces {
@@ -438,10 +435,7 @@ fn check_acl_refs(
 /// - 没敲 dhcp enable 就配了 DHCP（服务根本没开）
 /// - 地址池网段和任何 Vlanif/接口网段都对不上
 /// - gateway-list 的网关不在地址池网段里
-fn check_dhcp(
-  config : ParsedConfig,
-  diagnostics : Array[Diagnostic],
-) -> Unit {
+fn check_dhcp(config : ParsedConfig, diagnostics : Array[Diagnostic]) -> Unit {
   for (iface_name, line) in config.dhcp_global_ifaces {
     if config.dhcp_pools.length() == 0 {
       diagnostics.push(
@@ -581,8 +575,10 @@ fn check_eth_trunk_and_description(
       )
     }
     if iface.description != "" &&
-      (lower_ascii(iface.description) == lower_ascii(iface.name) ||
-        iface.description.length() < 3) {
+      (
+        lower_ascii(iface.description) == lower_ascii(iface.name) ||
+        iface.description.length() < 3
+      ) {
       diagnostics.push(
         warning_diag(
           iface.description_line,
@@ -618,10 +614,7 @@ fn check_eth_trunk_and_description(
 /// - eBGP 邻居不在直连网段且没配 ebgp-max-hop/connect-interface
 /// - network 宣告的网段在本机路由表里不存在（无直连/静态对应，宣告不出去）
 /// - 同一 peer 写了两个不同的 AS 号
-fn check_bgp(
-  config : ParsedConfig,
-  diagnostics : Array[Diagnostic],
-) -> Unit {
+fn check_bgp(config : ParsedConfig, diagnostics : Array[Diagnostic]) -> Unit {
   for peer in config.bgp_peers {
     if peer.as_number < 0 {
       diagnostics.push(
@@ -661,7 +654,9 @@ fn check_bgp(
     let announced = network_of(net.network_value, net.prefix)
     let mut exists = false
     for iface in config.interfaces {
-      if iface.ip_value >= 0 && iface.prefix == net.prefix && iface.mask_valid &&
+      if iface.ip_value >= 0 &&
+        iface.prefix == net.prefix &&
+        iface.mask_valid &&
         network_of(iface.ip_value, iface.prefix) == announced {
         exists = true
       }
@@ -689,10 +684,7 @@ fn check_bgp(
 /// - 虚拟 IP 和接口 IP 不在同一网段（终端网关指过去也通不了）
 /// - 虚拟 IP 和接口真实 IP 一模一样
 /// - 优先级超出 1-254（255 是 IP 地址拥有者专用，0 是放弃主设备）
-fn check_vrrp(
-  config : ParsedConfig,
-  diagnostics : Array[Diagnostic],
-) -> Unit {
+fn check_vrrp(config : ParsedConfig, diagnostics : Array[Diagnostic]) -> Unit {
   for entry in config.vrrp_entries {
     let mut owner : InterfaceConfig? = None
     for iface in config.interfaces {
@@ -711,8 +703,10 @@ fn check_vrrp(
     }
     match owner {
       Some(iface) =>
-        if entry.virtual_ip_value >= 0 && iface.ip_value >= 0 &&
-          iface.prefix >= 0 && iface.mask_valid {
+        if entry.virtual_ip_value >= 0 &&
+          iface.ip_value >= 0 &&
+          iface.prefix >= 0 &&
+          iface.mask_valid {
           if entry.virtual_ip_value == iface.ip_value {
             diagnostics.push(
               error_diag(
@@ -737,8 +731,7 @@ fn check_vrrp(
         }
       None => ()
     }
-    if entry.priority >= 0 &&
-      (entry.priority < 1 || entry.priority > 254) {
+    if entry.priority >= 0 && (entry.priority < 1 || entry.priority > 254) {
       diagnostics.push(
         error_diag(
           entry.priority_line,
@@ -753,10 +746,7 @@ fn check_vrrp(
 ///|
 /// 检查 m：STP 优先级步长。根桥优先级必须是 4096 的倍数（0-61440），
 /// 端口优先级必须是 16 的倍数（0-240），写错设备直接拒绝或不生效。
-fn check_stp(
-  config : ParsedConfig,
-  diagnostics : Array[Diagnostic],
-) -> Unit {
+fn check_stp(config : ParsedConfig, diagnostics : Array[Diagnostic]) -> Unit {
   for (where_used, value, line) in config.stp_priorities {
     let is_port = where_used.contains("端口")
     let step = if is_port { 16 } else { 4096 }
@@ -783,10 +773,7 @@ fn check_stp(
 /// - nat outbound 引用的 ACL / address-group 没定义
 /// - nat outbound 配在没 IP 的接口上
 /// - 地址池包含了本机接口 IP（转换后地址冲突）
-fn check_nat(
-  config : ParsedConfig,
-  diagnostics : Array[Diagnostic],
-) -> Unit {
+fn check_nat(config : ParsedConfig, diagnostics : Array[Diagnostic]) -> Unit {
   for group in config.nat_groups {
     if group.start_value > group.end_value {
       diagnostics.push(
@@ -913,7 +900,8 @@ fn check_subinterfaces(
         ),
       )
     }
-    if iface.dot1q_vid >= 1 && iface.dot1q_vid <= 4094 &&
+    if iface.dot1q_vid >= 1 &&
+      iface.dot1q_vid <= 4094 &&
       iface.dot1q_vid != sub_id {
       diagnostics.push(
         warning_diag(
@@ -923,8 +911,7 @@ fn check_subinterfaces(
         ),
       )
     }
-    if iface.ip_text != "" && iface.dot1q_vid >= 1 &&
-      !iface.arp_broadcast {
+    if iface.ip_text != "" && iface.dot1q_vid >= 1 && !iface.arp_broadcast {
       diagnostics.push(
         warning_diag(
           iface.ip_line,
@@ -935,8 +922,10 @@ fn check_subinterfaces(
     }
     for other in config.interfaces {
       let (other_parent, other_id) = subinterface_parts(other.name)
-      if other_id >= 0 && other_parent == parent &&
-        other.name != iface.name && iface.dot1q_vid >= 1 &&
+      if other_id >= 0 &&
+        other_parent == parent &&
+        other.name != iface.name &&
+        iface.dot1q_vid >= 1 &&
         other.dot1q_vid == iface.dot1q_vid &&
         other.dot1q_line < iface.dot1q_line {
         diagnostics.push(
@@ -985,16 +974,14 @@ fn check_management_security(
     if mode == "none" {
       diagnostics.push(
         error_diag(
-          line,
-          "VTY 远程登录设成了免认证（authentication-mode none）。只要网络通，任何人 telnet/ssh 过来不用密码就能进设备，这一步实验里最容易被老师抓。",
+          line, "VTY 远程登录设成了免认证（authentication-mode none）。只要网络通，任何人 telnet/ssh 过来不用密码就能进设备，这一步实验里最容易被老师抓。",
           "改成 authentication-mode aaa 并在 aaa 视图建 local-user，或至少 authentication-mode password",
         ),
       )
     } else if mode == "aaa" && config.local_user_count == 0 {
       diagnostics.push(
         error_diag(
-          line,
-          "VTY 远程登录用 AAA 认证，但整段配置里一个 local-user 都没建。认证时没有账号可比对，结果是连你自己都登不进去，只能跑去接 console 线。",
+          line, "VTY 远程登录用 AAA 认证，但整段配置里一个 local-user 都没建。认证时没有账号可比对，结果是连你自己都登不进去，只能跑去接 console 线。",
           "进 aaa 视图敲 local-user 你的用户名 password cipher 你的密码，再敲 local-user 你的用户名 service-type telnet ssh",
         ),
       )
@@ -1008,10 +995,7 @@ fn check_management_security(
 /// - MTU 小于 576 明显异常小，大包全被分片、性能雪崩（只提醒）
 /// - tcp adjust-mss 比 MTU-40 还大，钳制等于没钳（只提醒）
 /// 没配 mtu 的接口用默认 1500，不报；PPPoE 的 1492 之类正常值不报。
-fn check_mtu(
-  config : ParsedConfig,
-  diagnostics : Array[Diagnostic],
-) -> Unit {
+fn check_mtu(config : ParsedConfig, diagnostics : Array[Diagnostic]) -> Unit {
   for iface in config.interfaces {
     if iface.mtu >= 0 && (iface.mtu < 68 || iface.mtu > 9600) {
       diagnostics.push(
@@ -1030,8 +1014,7 @@ fn check_mtu(
         ),
       )
     }
-    if iface.tcp_mss >= 0 && iface.mtu >= 68 &&
-      iface.tcp_mss > iface.mtu - 40 {
+    if iface.tcp_mss >= 0 && iface.mtu >= 68 && iface.tcp_mss > iface.mtu - 40 {
       diagnostics.push(
         warning_diag(
           iface.tcp_mss_line,
@@ -1111,7 +1094,8 @@ fn check_dhcp_relay(
           )
         Some(server) => {
           let first_octet = server / 16777216
-          if server == 0 || server == 4294967295 ||
+          if server == 0 ||
+            server == 4294967295 ||
             (first_octet >= 224 && first_octet <= 239) {
             diagnostics.push(
               error_diag(
@@ -1120,8 +1104,10 @@ fn check_dhcp_relay(
                 "把 server-ip 改成 DHCP 服务器的真实单播 IP，如 dhcp relay server-ip 192.168.100.10",
               ),
             )
-          } else if iface.ip_value >= 0 && iface.prefix > 0 &&
-            iface.prefix <= 32 && iface.mask_valid &&
+          } else if iface.ip_value >= 0 &&
+            iface.prefix > 0 &&
+            iface.prefix <= 32 &&
+            iface.mask_valid &&
             network_of(server, iface.prefix) ==
             network_of(iface.ip_value, iface.prefix) {
             diagnostics.push(
@@ -1213,7 +1199,6 @@ fn check_route_policy(
   }
 }
 
-
 ///|
 /// 检查 t：DHCP Snooping 与端口安全完整性（接入层防私接/防伪 DHCP）。
 /// - 接口开了 dhcp snooping enable，全局却没 dhcp snooping enable（不生效）
@@ -1247,8 +1232,7 @@ fn check_snooping_port_security(
           "把 port-security max-mac-num 改成实验要求的正整数，如 port-security max-mac-num 2",
         ),
       )
-    } else if iface.port_security_max_mac >= 1 &&
-      !iface.port_security_enable {
+    } else if iface.port_security_max_mac >= 1 && !iface.port_security_enable {
       diagnostics.push(
         warning_diag(
           iface.port_security_max_mac_line,
@@ -1292,8 +1276,7 @@ fn check_ssh_login(
     if protocol == "ssh" && config.stelnet_line == 0 {
       diagnostics.push(
         error_diag(
-          line,
-          "VTY 设成了只允许 SSH 登录（protocol inbound ssh），但整段配置里没敲 stelnet server enable，SSH 服务根本没开，远程谁都连不进来，只能接 console 线。",
+          line, "VTY 设成了只允许 SSH 登录（protocol inbound ssh），但整段配置里没敲 stelnet server enable，SSH 服务根本没开，远程谁都连不进来，只能接 console 线。",
           "在 system-view 敲 stelnet server enable，并确认已建 ssh user 和 RSA 密钥对",
         ),
       )
@@ -1382,4 +1365,3 @@ fn comes_before(a : Diagnostic, b : Diagnostic) -> Bool {
     a.severity == Error && b.severity == Warning
   }
 }
-

@@ -192,4 +192,3 @@ pub(all) struct ParsedConfig {
   rsa_key_line : Int32
   vty_protocols : Array[(String, Int32)]
 }
-

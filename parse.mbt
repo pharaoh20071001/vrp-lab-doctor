@@ -204,9 +204,16 @@ pub fn parse_config(text : String) -> ParsedConfig {
     let indented = raw_chars.length() > 0 &&
       (raw_chars[0] == ' ' || raw_chars[0] == '\t')
     if !indented &&
-      (head == "bgp" || head == "ospf" || head == "vlan" || head == "acl" ||
-        head == "stp" || head == "sysname" || head == "aaa" ||
-        head == "user-interface") {
+      (
+        head == "bgp" ||
+        head == "ospf" ||
+        head == "vlan" ||
+        head == "acl" ||
+        head == "stp" ||
+        head == "sysname" ||
+        head == "aaa" ||
+        head == "user-interface"
+      ) {
       current = -1
       current_pool = -1
       if head != "bgp" {
@@ -254,7 +261,8 @@ pub fn parse_config(text : String) -> ParsedConfig {
       current_area = ""
       continue
     }
-    if head == "ip" && tokens.length() >= 3 &&
+    if head == "ip" &&
+      tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "ip-prefix" {
       let name = tokens[2]
       let mut known = false
@@ -280,15 +288,19 @@ pub fn parse_config(text : String) -> ParsedConfig {
     // route-policy 节点内 if-match ip-prefix 名字，形式都是
     // 「关键字 + 名字」，宽容扫一遍即可；描述、undo、display 行不算引用。
     // 只记录不 continue，后面的 peer 等解析还要继续处理这一行。
-    if head != "description" && head != "undo" && head != "display" &&
+    if head != "description" &&
+      head != "undo" &&
+      head != "display" &&
       head != "sysname" {
       for i in 0..<(tokens.length() - 1) {
         let key = lower_ascii(tokens[i])
         if key == "route-policy" || key == "ip-prefix" {
           let ref_name = tokens[i + 1]
           let ref_lower = lower_ascii(ref_name)
-          if ref_lower != "import" && ref_lower != "export" &&
-            ref_lower != "permit" && ref_lower != "deny" &&
+          if ref_lower != "import" &&
+            ref_lower != "export" &&
+            ref_lower != "permit" &&
+            ref_lower != "deny" &&
             ref_lower != "node" {
             if key == "route-policy" {
               route_policy_refs.push((ref_name, line_number))
@@ -487,14 +499,18 @@ pub fn parse_config(text : String) -> ParsedConfig {
       dhcp_enabled = true
       continue
     }
-    if current < 0 && head == "dhcp" && tokens.length() >= 3 &&
+    if current < 0 &&
+      head == "dhcp" &&
+      tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "snooping" &&
       lower_ascii(tokens[2]) == "enable" {
       dhcp_snooping_global = true
       dhcp_snooping_global_line = line_number
       continue
     }
-    if current < 0 && head == "undo" && tokens.length() >= 4 &&
+    if current < 0 &&
+      head == "undo" &&
+      tokens.length() >= 4 &&
       lower_ascii(tokens[1]) == "dhcp" &&
       lower_ascii(tokens[2]) == "snooping" &&
       lower_ascii(tokens[3]) == "enable" {
@@ -502,7 +518,9 @@ pub fn parse_config(text : String) -> ParsedConfig {
       dhcp_snooping_global_line = 0
       continue
     }
-    if !indented && head == "stelnet" && tokens.length() >= 3 &&
+    if !indented &&
+      head == "stelnet" &&
+      tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "server" &&
       lower_ascii(tokens[2]) == "enable" {
       stelnet_line = line_number
@@ -510,14 +528,18 @@ pub fn parse_config(text : String) -> ParsedConfig {
       in_vty = false
       continue
     }
-    if !indented && head == "undo" && tokens.length() >= 4 &&
+    if !indented &&
+      head == "undo" &&
+      tokens.length() >= 4 &&
       lower_ascii(tokens[1]) == "stelnet" &&
       lower_ascii(tokens[2]) == "server" &&
       lower_ascii(tokens[3]) == "enable" {
       stelnet_line = 0
       continue
     }
-    if !indented && head == "ssh" && tokens.length() >= 3 &&
+    if !indented &&
+      head == "ssh" &&
+      tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "user" {
       // 只记用户名与行号（报告里用），认证细节不保存
       ssh_users.push((tokens[2], line_number))
@@ -525,16 +547,16 @@ pub fn parse_config(text : String) -> ParsedConfig {
       in_vty = false
       continue
     }
-    if !indented && head == "rsa" && tokens.length() >= 2 &&
+    if !indented &&
+      head == "rsa" &&
+      tokens.length() >= 2 &&
       lower_ascii(tokens[1]) == "local-key-pair" {
       rsa_key_line = line_number
       current = -1
       in_vty = false
       continue
     }
-    if head == "ip" &&
-      tokens.length() >= 3 &&
-      lower_ascii(tokens[1]) == "pool" {
+    if head == "ip" && tokens.length() >= 3 && lower_ascii(tokens[1]) == "pool" {
       dhcp_pools.push({
         name: tokens[2],
         line: line_number,
@@ -577,9 +599,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
       }
       continue
     }
-    if current_pool >= 0 &&
-      head == "gateway-list" &&
-      tokens.length() >= 2 {
+    if current_pool >= 0 && head == "gateway-list" && tokens.length() >= 2 {
       let pool = dhcp_pools[current_pool]
       pool.gateway_text = tokens[1]
       pool.gateway_line = line_number
@@ -643,7 +663,9 @@ pub fn parse_config(text : String) -> ParsedConfig {
       }
       continue
     }
-    if head == "nat" && current < 0 && tokens.length() >= 5 &&
+    if head == "nat" &&
+      current < 0 &&
+      tokens.length() >= 5 &&
       lower_ascii(tokens[1]) == "address-group" {
       // nat address-group 1 202.1.1.10 202.1.1.20
       match (parse_ipv4(tokens[3]), parse_ipv4(tokens[4])) {
@@ -677,7 +699,9 @@ pub fn parse_config(text : String) -> ParsedConfig {
       in_vty = false
       continue
     }
-    if !indented && head == "telnet" && tokens.length() >= 3 &&
+    if !indented &&
+      head == "telnet" &&
+      tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "server" &&
       lower_ascii(tokens[2]) == "enable" {
       telnet_line = line_number
@@ -685,7 +709,9 @@ pub fn parse_config(text : String) -> ParsedConfig {
       in_vty = false
       continue
     }
-    if !indented && head == "undo" && tokens.length() >= 4 &&
+    if !indented &&
+      head == "undo" &&
+      tokens.length() >= 4 &&
       lower_ascii(tokens[1]) == "telnet" &&
       lower_ascii(tokens[2]) == "server" &&
       lower_ascii(tokens[3]) == "enable" {
@@ -702,7 +728,9 @@ pub fn parse_config(text : String) -> ParsedConfig {
       vty_auth_modes.push((lower_ascii(tokens[1]), line_number))
       continue
     }
-    if in_vty && head == "protocol" && tokens.length() >= 3 &&
+    if in_vty &&
+      head == "protocol" &&
+      tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "inbound" {
       vty_protocols.push((lower_ascii(tokens[2]), line_number))
       continue
@@ -842,7 +870,8 @@ pub fn parse_config(text : String) -> ParsedConfig {
       if !contains_str(iface.trunk_members, tokens[1]) {
         iface.trunk_members.push(tokens[1])
       }
-    } else if head == "vrrp" && tokens.length() >= 4 &&
+    } else if head == "vrrp" &&
+      tokens.length() >= 4 &&
       lower_ascii(tokens[1]) == "vrid" {
       match parse_int(tokens[2]) {
         Some(vrid) => {
@@ -887,7 +916,8 @@ pub fn parse_config(text : String) -> ParsedConfig {
         }
         None => ()
       }
-    } else if head == "stp" && tokens.length() >= 4 &&
+    } else if head == "stp" &&
+      tokens.length() >= 4 &&
       lower_ascii(tokens[1]) == "port" &&
       lower_ascii(tokens[2]) == "priority" {
       match parse_int(tokens[3]) {
@@ -895,7 +925,8 @@ pub fn parse_config(text : String) -> ParsedConfig {
           stp_priorities.push(("接口 \{iface.name} 端口", v, line_number))
         None => ()
       }
-    } else if head == "nat" && tokens.length() >= 3 &&
+    } else if head == "nat" &&
+      tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "outbound" {
       // nat outbound 2000 [address-group 1]
       let mut group_id = ""
@@ -905,7 +936,8 @@ pub fn parse_config(text : String) -> ParsedConfig {
         }
       }
       nat_outbounds.push((iface.name, tokens[2], group_id, line_number))
-    } else if head == "dot1q" && tokens.length() >= 4 &&
+    } else if head == "dot1q" &&
+      tokens.length() >= 4 &&
       lower_ascii(tokens[1]) == "termination" &&
       (lower_ascii(tokens[2]) == "vid" || lower_ascii(tokens[2]) == "vlan") {
       // dot1q termination vid 10（单臂路由子接口终结的 VLAN）
@@ -916,7 +948,8 @@ pub fn parse_config(text : String) -> ParsedConfig {
         }
         None => ()
       }
-    } else if head == "arp" && tokens.length() >= 3 &&
+    } else if head == "arp" &&
+      tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "broadcast" &&
       lower_ascii(tokens[2]) == "enable" {
       iface.arp_broadcast = true
@@ -928,7 +961,8 @@ pub fn parse_config(text : String) -> ParsedConfig {
         }
         None => ()
       }
-    } else if head == "tcp" && tokens.length() >= 3 &&
+    } else if head == "tcp" &&
+      tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "adjust-mss" {
       match parse_int(tokens[2]) {
         Some(v) => {
@@ -937,26 +971,31 @@ pub fn parse_config(text : String) -> ParsedConfig {
         }
         None => ()
       }
-    } else if head == "dhcp" && tokens.length() >= 3 &&
+    } else if head == "dhcp" &&
+      tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "snooping" &&
       lower_ascii(tokens[2]) == "enable" {
       iface.dhcp_snooping_enable = true
       iface.dhcp_snooping_line = line_number
-    } else if head == "dhcp" && tokens.length() >= 3 &&
+    } else if head == "dhcp" &&
+      tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "snooping" &&
       lower_ascii(tokens[2]) == "trust" {
       iface.dhcp_snooping_trust = true
-    } else if head == "undo" && tokens.length() >= 4 &&
+    } else if head == "undo" &&
+      tokens.length() >= 4 &&
       lower_ascii(tokens[1]) == "dhcp" &&
       lower_ascii(tokens[2]) == "snooping" &&
       lower_ascii(tokens[3]) == "enable" {
       iface.dhcp_snooping_enable = false
       iface.dhcp_snooping_line = 0
-    } else if head == "port-security" && tokens.length() >= 2 &&
+    } else if head == "port-security" &&
+      tokens.length() >= 2 &&
       lower_ascii(tokens[1]) == "enable" {
       iface.port_security_enable = true
       iface.port_security_line = line_number
-    } else if head == "port-security" && tokens.length() >= 3 &&
+    } else if head == "port-security" &&
+      tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "max-mac-num" {
       match parse_int(tokens[2]) {
         Some(v) => {
@@ -968,7 +1007,8 @@ pub fn parse_config(text : String) -> ParsedConfig {
           iface.port_security_max_mac_line = line_number
         }
       }
-    } else if head == "port-security" && tokens.length() >= 3 &&
+    } else if head == "port-security" &&
+      tokens.length() >= 3 &&
       lower_ascii(tokens[1]) == "mac-address" &&
       lower_ascii(tokens[2]) == "sticky" {
       iface.port_security_sticky = true
@@ -1002,6 +1042,39 @@ pub fn parse_config(text : String) -> ParsedConfig {
       iface.dhcp_relay_servers = kept
     }
   }
-  { vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, vrrp_entries, stp_priorities, nat_groups, nat_outbounds, snmp_default_communities, telnet_line, vty_auth_modes, local_user_count, route_policies_defined, route_policies_with_node, ip_prefixes_defined, route_policy_refs, ip_prefix_refs, dhcp_snooping_global, dhcp_snooping_global_line, stelnet_line, ssh_users, rsa_key_line, vty_protocols, }
+  {
+    vlans,
+    interfaces,
+    ospf_networks,
+    ospf_interface_areas,
+    static_routes,
+    acls_defined,
+    acl_refs,
+    dhcp_enabled,
+    dhcp_pools,
+    dhcp_global_ifaces,
+    bgp_local_as,
+    bgp_line,
+    bgp_peers,
+    bgp_networks,
+    vrrp_entries,
+    stp_priorities,
+    nat_groups,
+    nat_outbounds,
+    snmp_default_communities,
+    telnet_line,
+    vty_auth_modes,
+    local_user_count,
+    route_policies_defined,
+    route_policies_with_node,
+    ip_prefixes_defined,
+    route_policy_refs,
+    ip_prefix_refs,
+    dhcp_snooping_global,
+    dhcp_snooping_global_line,
+    stelnet_line,
+    ssh_users,
+    rsa_key_line,
+    vty_protocols,
+  }
 }
-

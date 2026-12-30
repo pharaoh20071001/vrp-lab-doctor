@@ -247,4 +247,3 @@ fn network_of(ip : Int64, prefix : Int32) -> Int64 {
   let size = subnet_size(prefix)
   ip - ip % size
 }
-

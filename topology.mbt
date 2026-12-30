@@ -1,10 +1,7 @@
 // ---------- 多设备拓扑对比 ----------
 
 ///|
-fn find_interface(
-  config : ParsedConfig,
-  name : String,
-) -> InterfaceConfig? {
+fn find_interface(config : ParsedConfig, name : String) -> InterfaceConfig? {
   for iface in config.interfaces {
     if lower_ascii(iface.name) == lower_ascii(name) {
       return Some(iface)
@@ -78,14 +75,17 @@ pub fn check_link_pair(
         }
         diagnostics.push(
           error_diag(
-            if a.shutdown { a.shutdown_line } else { b.shutdown_line },
+            if a.shutdown {
+              a.shutdown_line
+            } else {
+              b.shutdown_line
+            },
             "\{who}处于 shutdown 状态。互联链路一端关着，另一端配得再对也通不了。",
             "两端都进接口敲 undo shutdown",
           ),
         )
       }
-      if a.link_type != "" && b.link_type != "" &&
-        a.link_type != b.link_type {
+      if a.link_type != "" && b.link_type != "" && a.link_type != b.link_type {
         diagnostics.push(
           error_diag(
             b.line,
@@ -94,8 +94,10 @@ pub fn check_link_pair(
           ),
         )
       }
-      if a.link_type == "access" && b.link_type == "access" &&
-        a.default_vlan > 0 && b.default_vlan > 0 &&
+      if a.link_type == "access" &&
+        b.link_type == "access" &&
+        a.default_vlan > 0 &&
+        b.default_vlan > 0 &&
         a.default_vlan != b.default_vlan {
         diagnostics.push(
           error_diag(
@@ -105,8 +107,10 @@ pub fn check_link_pair(
           ),
         )
       }
-      if a.link_type == "trunk" && b.link_type == "trunk" &&
-        !a.allow_all && !b.allow_all {
+      if a.link_type == "trunk" &&
+        b.link_type == "trunk" &&
+        !a.allow_all &&
+        !b.allow_all {
         let only_a : Array[Int32] = []
         let only_b : Array[Int32] = []
         for vlan in a.allow_pass {
@@ -128,8 +132,7 @@ pub fn check_link_pair(
             ),
           )
         }
-        if a.pvid_vlan > 0 && b.pvid_vlan > 0 &&
-          a.pvid_vlan != b.pvid_vlan {
+        if a.pvid_vlan > 0 && b.pvid_vlan > 0 && a.pvid_vlan != b.pvid_vlan {
           diagnostics.push(
             warning_diag(
               b.pvid_line,
@@ -148,8 +151,7 @@ pub fn check_link_pair(
               "把一端改成网段里另一个地址",
             ),
           )
-        } else if a.prefix >= 0 && b.prefix >= 0 && a.mask_valid &&
-          b.mask_valid {
+        } else if a.prefix >= 0 && b.prefix >= 0 && a.mask_valid && b.mask_valid {
           let a_net = network_of(a.ip_value, a.prefix)
           let b_net = network_of(b.ip_value, b.prefix)
           if a_net != b_net || a.prefix != b.prefix {
@@ -172,10 +174,7 @@ pub fn check_link_pair(
 
 ///|
 /// 整机拓扑对比：两台设备的 VLAN 集合、同 VLAN 网关网段、跨设备重复 IP。
-pub fn check_topology(
-  a_text : String,
-  b_text : String,
-) -> Array[Diagnostic] {
+pub fn check_topology(a_text : String, b_text : String) -> Array[Diagnostic] {
   let diagnostics : Array[Diagnostic] = []
   let a_config = parse_config(a_text)
   let b_config = parse_config(b_text)
@@ -212,12 +211,16 @@ pub fn check_topology(
           ),
         )
       }
-      if a.vlanif_id > 0 && a.vlanif_id == b.vlanif_id &&
-        a.ip_value >= 0 && b.ip_value >= 0 && a.prefix >= 0 &&
-        b.prefix >= 0 && a.mask_valid && b.mask_valid &&
+      if a.vlanif_id > 0 &&
+        a.vlanif_id == b.vlanif_id &&
+        a.ip_value >= 0 &&
+        b.ip_value >= 0 &&
+        a.prefix >= 0 &&
+        b.prefix >= 0 &&
+        a.mask_valid &&
+        b.mask_valid &&
         a.ip_value != b.ip_value &&
-        network_of(a.ip_value, a.prefix) !=
-        network_of(b.ip_value, b.prefix) {
+        network_of(a.ip_value, a.prefix) != network_of(b.ip_value, b.prefix) {
         diagnostics.push(
           error_diag(
             b.ip_line,
@@ -244,7 +247,9 @@ pub fn topology_report(a_text : String, b_text : String) -> String {
     )
     return out.to_string()
   }
-  out.write_string("发现 \{diagnostics.length()} 个对不上的地方：\n\n")
+  out.write_string(
+    "发现 \{diagnostics.length()} 个对不上的地方：\n\n",
+  )
   for diag in diagnostics {
     let label = match diag.severity {
       Error => "错误"
@@ -255,4 +260,3 @@ pub fn topology_report(a_text : String, b_text : String) -> String {
   }
   out.to_string()
 }
-

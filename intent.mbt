@@ -90,7 +90,8 @@ pub fn parse_intent(text : String) -> LabIntent {
           trunk_allow.push(vlan)
         }
       }
-    } else if head == "access" && tokens.length() >= 4 &&
+    } else if head == "access" &&
+      tokens.length() >= 4 &&
       lower_ascii(tokens[2]) == "vlan" {
       match parse_int(tokens[3]) {
         Some(vlan) => access_assignments.push((tokens[1], vlan))
@@ -145,8 +146,7 @@ pub fn check_intent(
               "进 interface Vlanif\{vlan} 把 ip address 改成 \{ip_text}",
             ),
           )
-        } else if prefix >= 0 && iface.prefix >= 0 &&
-          iface.prefix != prefix {
+        } else if prefix >= 0 && iface.prefix >= 0 && iface.prefix != prefix {
           diagnostics.push(
             warning_diag(
               iface.ip_line,
@@ -160,7 +160,9 @@ pub fn check_intent(
   for (subnet_text, subnet_net, prefix) in intent.subnets {
     let mut exists = false
     for iface in config.interfaces {
-      if iface.ip_value >= 0 && iface.prefix == prefix && iface.mask_valid &&
+      if iface.ip_value >= 0 &&
+        iface.prefix == prefix &&
+        iface.mask_valid &&
         network_of(iface.ip_value, prefix) == subnet_net {
         exists = true
       }
@@ -267,4 +269,3 @@ pub fn intent_report(config_text : String, intent_text : String) -> String {
   }
   out.to_string()
 }
-

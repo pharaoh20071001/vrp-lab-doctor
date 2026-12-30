@@ -837,10 +837,7 @@ test "link pair: symmetric trunk passes" {
     #|
   assert_eq(
     @vrp-lab-doctor.check_link_pair(
-      a,
-      "GigabitEthernet0/0/24",
-      b,
-      "GigabitEthernet0/0/24",
+      a, "GigabitEthernet0/0/24", b, "GigabitEthernet0/0/24",
     ).length(),
     0,
   )
@@ -861,10 +858,7 @@ test "link pair: asymmetric trunk allow-pass is an error" {
     #| port trunk allow-pass vlan 10
     #|
   let diags = @vrp-lab-doctor.check_link_pair(
-    a,
-    "GigabitEthernet0/0/24",
-    b,
-    "GigabitEthernet0/0/24",
+    a, "GigabitEthernet0/0/24", b, "GigabitEthernet0/0/24",
   )
   assert_eq(diags.length(), 1)
   assert_true(diags[0].message.contains("不对称"))
@@ -890,18 +884,12 @@ test "link pair: access/trunk mismatch and different subnets" {
     #|
   assert_eq(
     @vrp-lab-doctor.check_link_pair(
-      a,
-      "GigabitEthernet0/0/1",
-      b,
-      "GigabitEthernet0/0/1",
+      a, "GigabitEthernet0/0/1", b, "GigabitEthernet0/0/1",
     ).length(),
     1,
   )
   let diags = @vrp-lab-doctor.check_link_pair(
-    a,
-    "GigabitEthernet0/0/0",
-    b,
-    "GigabitEthernet0/0/0",
+    a, "GigabitEthernet0/0/0", b, "GigabitEthernet0/0/0",
   )
   assert_eq(diags.length(), 1)
   assert_true(diags[0].message.contains("同一网段"))
@@ -931,10 +919,7 @@ test "intent: config matching lab requirements passes" {
     #|access GigabitEthernet0/0/1 vlan 10
     #|
   assert_eq(
-    @vrp-lab-doctor.check_intent(
-      config,
-      @vrp-lab-doctor.parse_intent(intent),
-    ).length(),
+    @vrp-lab-doctor.check_intent(config, @vrp-lab-doctor.parse_intent(intent)).length(),
     0,
   )
   assert_true(
@@ -987,10 +972,7 @@ test "intent: trunk allow and access assignment mismatch" {
 ///|
 test "cli helpers: exit code, colored report, version, usage" {
   assert_eq(@vrp-lab-doctor.exit_code_of("vlan batch 10\n"), 0)
-  assert_eq(
-    @vrp-lab-doctor.exit_code_of(@vrp-lab-doctor.example_config()),
-    1,
-  )
+  assert_eq(@vrp-lab-doctor.exit_code_of(@vrp-lab-doctor.example_config()), 1)
   // 只有提醒时退出码为 0
   assert_eq(
     @vrp-lab-doctor.exit_code_of(
@@ -998,9 +980,7 @@ test "cli helpers: exit code, colored report, version, usage" {
     ),
     0,
   )
-  let colored = @vrp-lab-doctor.report_colored(
-    @vrp-lab-doctor.example_config(),
-  )
+  let colored = @vrp-lab-doctor.report_colored(@vrp-lab-doctor.example_config())
   assert_true(colored.contains("\u{1b}[31m"))
   assert_true(colored.contains("【错误】"))
   assert_true(
@@ -1102,13 +1082,8 @@ test "robustness: intent and topology with garbage do not crash" {
     ).length(),
     0,
   )
-  assert_true(
-    @vrp-lab-doctor.check_topology("", "").length() == 0,
-  )
-  assert_eq(
-    @vrp-lab-doctor.check_link_pair("", "X", "", "Y").length(),
-    2,
-  )
+  assert_true(@vrp-lab-doctor.check_topology("", "").length() == 0)
+  assert_eq(@vrp-lab-doctor.check_link_pair("", "X", "", "Y").length(), 2)
 }
 
 ///|
@@ -1639,8 +1614,7 @@ test "check s: description, display and undo lines are not references" {
 ///|
 test "topology_json: shape, counts and clean pair" {
   let json = @vrp-lab-doctor.topology_json(
-    "vlan batch 10 20\n",
-    "vlan batch 10\n",
+    "vlan batch 10 20\n", "vlan batch 10\n",
   )
   assert_true(json.contains("\"errors\":0"))
   assert_true(json.contains("\"warnings\":1"))
@@ -1648,8 +1622,7 @@ test "topology_json: shape, counts and clean pair" {
   assert_true(json.contains("\"severity\":\"warning\""))
   assert_true(json.contains("VLAN 20"))
   let clean = @vrp-lab-doctor.topology_json(
-    "vlan batch 10\n",
-    "vlan batch 10\n",
+    "vlan batch 10\n", "vlan batch 10\n",
   )
   assert_eq(clean, "{\"errors\":0,\"warnings\":0,\"diagnostics\":[]}")
 }
@@ -1662,13 +1635,11 @@ test "intent_json: shape, counts and clean match" {
     #| ip address 192.168.10.1 24
     #|
   let clean = @vrp-lab-doctor.intent_json(
-    config,
-    "vlan 10\ngateway 10 192.168.10.1/24",
+    config, "vlan 10\ngateway 10 192.168.10.1/24",
   )
   assert_eq(clean, "{\"errors\":0,\"warnings\":0,\"diagnostics\":[]}")
   let json = @vrp-lab-doctor.intent_json(
-    config,
-    "vlan 10\ngateway 10 192.168.10.254/24",
+    config, "vlan 10\ngateway 10 192.168.10.254/24",
   )
   assert_true(json.contains("\"errors\":1"))
   assert_true(json.contains("\"warnings\":0"))
@@ -1776,7 +1747,10 @@ test "check u: stelnet without ssh user and rsa key warns twice" {
 ///|
 test "robustness: empty, comments only and garbage do not crash" {
   assert_eq(@vrp-lab-doctor.check_config("").length(), 0)
-  assert_eq(@vrp-lab-doctor.check_config("#\n# 只有注释\nreturn\n").length(), 0)
+  assert_eq(
+    @vrp-lab-doctor.check_config("#\n# 只有注释\nreturn\n").length(),
+    0,
+  )
   let garbage = "!!!@@@###\n这不是配置 abc def\ninterface\nip address\nvlan batch\n\u{0}\u{1} binary-ish\n"
   let _ = @vrp-lab-doctor.check_config(garbage)
   assert_true(@vrp-lab-doctor.report(garbage).contains("体检报告"))

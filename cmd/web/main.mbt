@@ -6,7 +6,7 @@
 /// 非 js 后端（wasm 等）用空实现占位，保证 moon test 全后端可跑。
 
 ///|
-#cfg(target = "js")
+#cfg(target="js")
 extern "js" fn register_api(
   check_json : (String) -> String,
   report_text : (String) -> String,
@@ -31,7 +31,7 @@ extern "js" fn register_api(
   #| }
 
 ///|
-#cfg(not(target = "js"))
+#cfg(not(target="js"))
 fn register_api(
   _check_json : (String) -> String,
   _report_text : (String) -> String,
