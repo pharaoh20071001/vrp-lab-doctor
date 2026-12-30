@@ -47,7 +47,7 @@ moon run cmd/cli -- --help
 5. **同步文档与网页。**
    - `README.md` 的「检查类别」表加一行，类别总数和徽章测试数同步更新；
    - 网页版 `web/index.html` 的规则库加一张卡片（名称、分类、一句话说明、错例、正确写法），错例要能一键载入体检并真的报出；
-   - 重新编译网页核心并更新 `web/doctor.js`：`moon build --target js --release cmd/web`，把产物覆盖到 `web/doctor.js`，然后双击打开 `web/index.html` 实测新规则；
+   - 重新编译网页核心并更新 `web/doctor.js`：运行 `scripts/build-web.sh`（内部执行 `moon build --target js --release cmd/web` 并自动给产物加回 Apache License 2.0 声明头，见根目录 `NOTICE` 与 `LICENSES/Apache-2.0.txt`，不要手工覆盖产物以免丢声明），然后双击打开 `web/index.html` 实测新规则；
    - `CHANGELOG.md` 在未发布/新版本条目里记一笔。
 6. **自查一遍再提交。** `moon test` 全绿；拿 `examples/correct.cfg` 和六个 `scenario-*.cfg` 过一遍体检，确认参考配置仍然零诊断（或只有预期的提醒）；新错例在网页版和命令行各跑一次，行号对得上。
 

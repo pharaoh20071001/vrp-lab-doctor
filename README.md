@@ -206,4 +206,6 @@ doctor.mbt           ├─▶ 命令行 cmd/cli（--demo / --json / --color / �
 
 ## License
 
-[MIT](LICENSE)
+本项目代码以 [MIT License](LICENSE) 发布。
+
+随仓分发的 `web/doctor.js` 由 MoonBit 编译生成，包含 MoonBit core 库的实现；MoonBit core 依 Apache License 2.0 分发（Copyright 2025 International Digital Economy Academy）。许可正文见 [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)，适用署名声明见根目录 [NOTICE](NOTICE)，`web/doctor.js` 文件头亦附声明。重新编译网页核心请用 `scripts/build-web.sh`，它会自动加回许可声明头。
