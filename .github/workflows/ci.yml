@@ -14,26 +14,41 @@ concurrency:
 
 jobs:
   test:
-    name: moon check / build / test
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    name: moon check / build / test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
+      - name: Disable autocrlf (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: git config --global core.autocrlf false
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Install MoonBit toolchain
+      - name: Install MoonBit toolchain (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-
+      - name: Install MoonBit toolchain (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
+          irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+          "$env:USERPROFILE\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
       - name: Show MoonBit version
         run: moon version --all
-
+      - name: Format check (moon fmt --check)
+        if: runner.os == 'Linux'
+        run: moon fmt --check
       - name: Check (type-check)
         run: moon check
-
       - name: Build
         run: moon build
-
       - name: Run tests
         run: moon test
