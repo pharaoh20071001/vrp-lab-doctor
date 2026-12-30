@@ -2,6 +2,7 @@
 
 **把 eNSP / 华为设备的 VRP 配置贴进来，逐行体检，用中文告诉你：第几行错了、为什么错、敲哪条命令改。**
 
+[![CI](https://github.com/pharaoh20071001/vrp-lab-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/pharaoh20071001/vrp-lab-doctor/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/badge/version-0.6.0-0a7c6c)](CHANGELOG.md)
 [![Tests](https://img.shields.io/badge/tests-110%20passed-brightgreen)](#测试)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -204,7 +205,7 @@ MoonBit 核心 ────────┤
 
 ## 测试
 
-110 个测试全部通过，覆盖每类检查的正/反例、多设备对比、意图对照、CLI 辅助函数，以及畸形输入鲁棒性（空输入、只有注释、乱码、确定性伪随机截断/改字符 60 轮、2 万字符超长行、3000 空行）与 5000 行大配置。实测网页核心（Node）体检 5000 行、1250 个不同接口的配置约 0.23 秒（接口名二分查找索引优化后，此前约 5 秒）。CI 工作流文件已备好（`.github/workflows/ci.yml`，push / pull request 时依次跑 `moon check`、`moon build`、`moon test`，三条命令已在本地逐条验证通过；因 GitHub App 无 workflows 权限，该文件需仓库所有者在 GitHub 网页端手动添加，添加步骤与完整文件内容见 [docs/验收手动步骤.md](docs/验收手动步骤.md)），目前以本地 `moon check` / `moon build` / `moon test` 110/110 全过为准。
+110 个测试全部通过，覆盖每类检查的正/反例、多设备对比、意图对照、CLI 辅助函数，以及畸形输入鲁棒性（空输入、只有注释、乱码、确定性伪随机截断/改字符 60 轮、2 万字符超长行、3000 空行）与 5000 行大配置。实测网页核心（Node）体检 5000 行、1250 个不同接口的配置约 0.23 秒（接口名二分查找索引优化后，此前约 5 秒）。持续集成已启用：GitHub Actions 工作流 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) 在每次 push / pull request 时自动安装 MoonBit 工具链，依次跑 `moon check`（类型检查）、`moon build`（构建）、`moon test`（110 个测试），覆盖检查、构建、测试全流程；运行状态见本页顶部 CI 徽章与仓库 [Actions](https://github.com/pharaoh20071001/vrp-lab-doctor/actions) 页面。
 
 ## 路线图
 
