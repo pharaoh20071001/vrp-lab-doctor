@@ -152,6 +152,9 @@ pub fn parse_config(text : String) -> ParsedConfig {
   let interfaces : Array[InterfaceConfig] = []
   let ospf_networks : Array[OspfNetwork] = []
   let ospf_interface_areas : Array[(String, String, Int32)] = []
+  let ospf_processes : Array[OspfProcess] = []
+  let global_router_ids : Array[(String, Int32)] = []
+  let acl_rule_wildcards : Array[(String, String, String, Int32)] = []
   let static_routes : Array[StaticRoute] = []
   let acls_defined : Array[String] = []
   let acl_refs : Array[(String, String, Int32)] = []
@@ -415,6 +418,68 @@ pub fn parse_config(text : String) -> ParsedConfig {
     if head == "ospf" && current < 0 {
       in_ospf = true
       current_area = ""
+      // ospf [进程号] [router-id X]：进程号缺省为 1，同一进程多次进入合并，
+      // 后进入时补的 router-id 也算数。
+      let process_id = if tokens.length() >= 2 &&
+        lower_ascii(tokens[1]) != "router-id" {
+        tokens[1]
+      } else {
+        "1"
+      }
+      let mut found = -1
+      for i in 0..<ospf_processes.length() {
+        if ospf_processes[i].process_id == process_id {
+          found = i
+        }
+      }
+      if found < 0 {
+        ospf_processes.push({
+          process_id,
+          line: line_number,
+          router_id_text: "",
+          router_id_line: 0,
+        })
+        found = ospf_processes.length() - 1
+      }
+      for i in 0..<(tokens.length() - 1) {
+        if lower_ascii(tokens[i]) == "router-id" {
+          ospf_processes[found].router_id_text = tokens[i + 1]
+          ospf_processes[found].router_id_line = line_number
+        }
+      }
+      continue
+    }
+    if in_ospf &&
+      head == "router-id" &&
+      tokens.length() >= 2 &&
+      ospf_processes.length() > 0 {
+      // ospf 视图内的 router-id X，记到当前（最近进入的）进程上；
+      // 原文保留，格式写错的留给检查时报。
+      let process = ospf_processes[ospf_processes.length() - 1]
+      process.router_id_text = tokens[1]
+      process.router_id_line = line_number
+      continue
+    }
+    if current < 0 &&
+      !in_bgp &&
+      (
+        (
+          head == "router" &&
+          tokens.length() >= 3 &&
+          lower_ascii(tokens[1]) == "id"
+        ) ||
+        (head == "router-id" && tokens.length() >= 2)
+      ) {
+      // 全局 router id（system-view），对所有 OSPF 进程生效；
+      // BGP 视图里的 router-id 是 BGP 自己的，不算 OSPF 的。
+      let id_text = if head == "router" { tokens[2] } else { tokens[1] }
+      if in_ospf && ospf_processes.length() > 0 {
+        let process = ospf_processes[ospf_processes.length() - 1]
+        process.router_id_text = id_text
+        process.router_id_line = line_number
+      } else {
+        global_router_ids.push((id_text, line_number))
+      }
       continue
     }
     if in_ospf && head == "area" && tokens.length() >= 2 {
@@ -565,6 +630,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
         gateway_text: "",
         gateway_value: -1,
         gateway_line: 0,
+        excluded_ranges: [],
       })
       current_pool = dhcp_pools.length() - 1
       current = -1
@@ -609,6 +675,16 @@ pub fn parse_config(text : String) -> ParsedConfig {
       }
       continue
     }
+    if current_pool >= 0 &&
+      head == "excluded-ip-address" &&
+      tokens.length() >= 2 {
+      // excluded-ip-address 起始 [结束]，只写一个就是排除单个地址。
+      // 原文保留，范围写反/不在网段内的留给检查时报。
+      let pool = dhcp_pools[current_pool]
+      let end_text = if tokens.length() >= 3 { tokens[2] } else { tokens[1] }
+      pool.excluded_ranges.push((tokens[1], end_text, line_number))
+      continue
+    }
     if head == "acl" && tokens.length() >= 2 {
       // acl number 2000 / acl 2000 / acl name XXX
       let second = lower_ascii(tokens[1])
@@ -623,6 +699,32 @@ pub fn parse_config(text : String) -> ParsedConfig {
       }
       current = -1
       in_ospf = false
+      continue
+    }
+    if head == "rule" {
+      // ACL 规则：rule [编号] permit|deny [ip|tcp|...] source 地址 通配符
+      // [destination 地址 通配符] ...，基本 ACL 没有协议关键字。
+      // 只记 source/destination 后面带点分通配符的；any、通配符写 0 的
+      // 主机规则不记。原文保留，通配符写反的留给检查时报。
+      let mut has_action = false
+      for token in tokens {
+        let lower = lower_ascii(token)
+        if lower == "permit" || lower == "deny" {
+          has_action = true
+        }
+      }
+      if has_action {
+        for i in 0..<(tokens.length() - 2) {
+          let key = lower_ascii(tokens[i])
+          if (key == "source" || key == "destination") &&
+            lower_ascii(tokens[i + 1]) != "any" &&
+            tokens[i + 2].contains(".") {
+            acl_rule_wildcards.push(
+              (key, tokens[i + 1], tokens[i + 2], line_number),
+            )
+          }
+        }
+      }
       continue
     }
     if head == "vlan" && tokens.length() >= 2 {
@@ -744,6 +846,7 @@ pub fn parse_config(text : String) -> ParsedConfig {
       in_vty = false
       in_ospf = false
       in_bgp = false
+      current_pool = -1
       let name = tokens[1]
       let lower_name = lower_ascii(name)
       let mut lo = 0
@@ -1047,6 +1150,9 @@ pub fn parse_config(text : String) -> ParsedConfig {
     interfaces,
     ospf_networks,
     ospf_interface_areas,
+    ospf_processes,
+    global_router_ids,
+    acl_rule_wildcards,
     static_routes,
     acls_defined,
     acl_refs,

@@ -139,6 +139,14 @@ function _M0TPB5ArrayGUssiEE(param0, param1) {
   this.buf = param0;
   this.len = param1;
 }
+function _M0TPB5ArrayGRP215pharaoh2007100118vrp_2dlab_2ddoctor11OspfProcessE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB5ArrayGUsssiEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
 function _M0TPB5ArrayGRP215pharaoh2007100118vrp_2dlab_2ddoctor11StaticRouteE(param0, param1) {
   this.buf = param0;
   this.len = param1;
@@ -167,10 +175,6 @@ function _M0TPB5ArrayGRP215pharaoh2007100118vrp_2dlab_2ddoctor8NatGroupE(param0,
   this.buf = param0;
   this.len = param1;
 }
-function _M0TPB5ArrayGUsssiEE(param0, param1) {
-  this.buf = param0;
-  this.len = param1;
-}
 function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor7BgpPeer(param0, param1, param2, param3, param4, param5) {
   this.peer_text = param0;
   this.peer_value = param1;
@@ -184,6 +188,12 @@ function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor10BgpNetwork(param0, param1,
   this.network_value = param1;
   this.prefix = param2;
   this.line = param3;
+}
+function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor11OspfProcess(param0, param1, param2, param3) {
+  this.process_id = param0;
+  this.line = param1;
+  this.router_id_text = param2;
+  this.router_id_line = param3;
 }
 function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor11OspfNetwork(param0, param1, param2, param3, param4) {
   this.network_text = param0;
@@ -200,7 +210,7 @@ function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor11StaticRoute(param0, param1
   this.nexthop_value = param4;
   this.line = param5;
 }
-function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor8DhcpPool(param0, param1, param2, param3, param4, param5, param6) {
+function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor8DhcpPool(param0, param1, param2, param3, param4, param5, param6, param7) {
   this.name = param0;
   this.line = param1;
   this.network_value = param2;
@@ -208,6 +218,7 @@ function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor8DhcpPool(param0, param1, pa
   this.gateway_text = param4;
   this.gateway_value = param5;
   this.gateway_line = param6;
+  this.excluded_ranges = param7;
 }
 function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor8NatGroup(param0, param1, param2, param3, param4, param5) {
   this.id = param0;
@@ -227,40 +238,43 @@ function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor9VrrpEntry(param0, param1, p
   this.priority = param6;
   this.priority_line = param7;
 }
-function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor12ParsedConfig(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16, param17, param18, param19, param20, param21, param22, param23, param24, param25, param26, param27, param28, param29, param30, param31, param32) {
+function _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor12ParsedConfig(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10, param11, param12, param13, param14, param15, param16, param17, param18, param19, param20, param21, param22, param23, param24, param25, param26, param27, param28, param29, param30, param31, param32, param33, param34, param35) {
   this.vlans = param0;
   this.interfaces = param1;
   this.ospf_networks = param2;
   this.ospf_interface_areas = param3;
-  this.static_routes = param4;
-  this.acls_defined = param5;
-  this.acl_refs = param6;
-  this.dhcp_enabled = param7;
-  this.dhcp_pools = param8;
-  this.dhcp_global_ifaces = param9;
-  this.bgp_local_as = param10;
-  this.bgp_line = param11;
-  this.bgp_peers = param12;
-  this.bgp_networks = param13;
-  this.vrrp_entries = param14;
-  this.stp_priorities = param15;
-  this.nat_groups = param16;
-  this.nat_outbounds = param17;
-  this.snmp_default_communities = param18;
-  this.telnet_line = param19;
-  this.vty_auth_modes = param20;
-  this.local_user_count = param21;
-  this.route_policies_defined = param22;
-  this.route_policies_with_node = param23;
-  this.ip_prefixes_defined = param24;
-  this.route_policy_refs = param25;
-  this.ip_prefix_refs = param26;
-  this.dhcp_snooping_global = param27;
-  this.dhcp_snooping_global_line = param28;
-  this.stelnet_line = param29;
-  this.ssh_users = param30;
-  this.rsa_key_line = param31;
-  this.vty_protocols = param32;
+  this.ospf_processes = param4;
+  this.global_router_ids = param5;
+  this.acl_rule_wildcards = param6;
+  this.static_routes = param7;
+  this.acls_defined = param8;
+  this.acl_refs = param9;
+  this.dhcp_enabled = param10;
+  this.dhcp_pools = param11;
+  this.dhcp_global_ifaces = param12;
+  this.bgp_local_as = param13;
+  this.bgp_line = param14;
+  this.bgp_peers = param15;
+  this.bgp_networks = param16;
+  this.vrrp_entries = param17;
+  this.stp_priorities = param18;
+  this.nat_groups = param19;
+  this.nat_outbounds = param20;
+  this.snmp_default_communities = param21;
+  this.telnet_line = param22;
+  this.vty_auth_modes = param23;
+  this.local_user_count = param24;
+  this.route_policies_defined = param25;
+  this.route_policies_with_node = param26;
+  this.ip_prefixes_defined = param27;
+  this.route_policy_refs = param28;
+  this.ip_prefix_refs = param29;
+  this.dhcp_snooping_global = param30;
+  this.dhcp_snooping_global_line = param31;
+  this.stelnet_line = param32;
+  this.ssh_users = param33;
+  this.rsa_key_line = param34;
+  this.vty_protocols = param35;
 }
 function _M0TPB5ArrayGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(param0, param1) {
   this.buf = param0;
@@ -298,33 +312,34 @@ var _M0FP415pharaoh2007100118vrp_2dlab_2ddoctor3cmd3web13register__api = (checkJ
    };
  };
 var _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger = { method_0: _M0IPB13StringBuilderPB6Logger13write__string, method_1: _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE, method_2: _M0IPB13StringBuilderPB6Logger11write__view, method_3: _M0IPB13StringBuilderPB6Logger11write__char, method_4: _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13StringBuilderE, method_5: _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE };
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1116 = 0;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1117 = 1;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1118 = 2;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1119 = 3;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1120 = 4;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1121 = 5;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1122 = 6;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1123 = 7;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1124 = 8;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1125 = 9;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS1069 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5lowerS1070 = "abcdefghijklmnopqrstuvwxyz";
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1225 = "vlanif";
-var _M0MPC16string10StringView4findN6constrS724 = 0;
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18parse__ip__addressN6recordS1242 = new _M0TPC16string10StringView(".", 0, 1);
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1273 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1274 = new _M0TPC16string10StringView(".", 0, 1);
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1275 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1276 = new _M0TPC16string10StringView(".", 0, 1);
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1277 = new _M0TPC16string10StringView(".", 0, 1);
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1774 = "eth-trunk";
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS2113 = { _0: "", _1: -1 };
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS2114 = { _0: "", _1: -1 };
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10check__stpN6recordS2097 = new _M0TPC16string10StringView("端口", 0, 2);
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intentN6recordS2434 = new _M0TPC16string10StringView("/", 0, 1);
-var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intentN6recordS2435 = new _M0TPC16string10StringView("/", 0, 1);
-function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGUsssiEEE(dst, dst_offset, src, src_offset, len) {
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1159 = 0;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1160 = 1;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1161 = 2;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1162 = 3;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1163 = 4;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1164 = 5;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1165 = 6;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1166 = 7;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1167 = 8;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1168 = 9;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS1112 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5lowerS1113 = "abcdefghijklmnopqrstuvwxyz";
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1268 = "vlanif";
+var _M0MPC16string10StringView4findN6constrS753 = 0;
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18parse__ip__addressN6recordS1285 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1316 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1317 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1318 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1319 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1320 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1321 = new _M0TPC16string10StringView(".", 0, 1);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1930 = "eth-trunk";
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS2314 = { _0: "", _1: -1 };
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS2315 = { _0: "", _1: -1 };
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10check__stpN6recordS2298 = new _M0TPC16string10StringView("端口", 0, 2);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intentN6recordS2635 = new _M0TPC16string10StringView("/", 0, 1);
+var _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intentN6recordS2636 = new _M0TPC16string10StringView("/", 0, 1);
+function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGRP215pharaoh2007100118vrp_2dlab_2ddoctor9VrrpEntryEE(dst, dst_offset, src, src_offset, len) {
   if (dst === src && dst_offset < src_offset) {
     let _tmp = 0;
     while (true) {
@@ -451,7 +466,7 @@ function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGiEE(dst,
   }
 }
 function _M0MPB18UninitializedArray12unsafe__blitGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(dst, dst_offset, src, src_offset, len) {
-  _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGUsssiEEE(dst, dst_offset, src, src_offset, len);
+  _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGRP215pharaoh2007100118vrp_2dlab_2ddoctor9VrrpEntryEE(dst, dst_offset, src, src_offset, len);
 }
 function _M0MPB18UninitializedArray12unsafe__blitGcE(dst, dst_offset, src, src_offset, len) {
   _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGcEE(dst, dst_offset, src, src_offset, len);
@@ -884,7 +899,7 @@ function _M0MPC16string10StringView4find(self, str) {
   const pattern_len = str.end - str.start | 0;
   switch (pattern_len) {
     case 0: {
-      return _M0MPC16string10StringView4findN6constrS724;
+      return _M0MPC16string10StringView4findN6constrS753;
     }
     case 1: {
       return _M0MPC16string10StringView16find__code__unit(self, str.str.charCodeAt(str.start));
@@ -1100,15 +1115,15 @@ function _M0MPC15array5Array6insertGsE(self, index, value) {
     return;
   }
 }
-function _M0IP215pharaoh2007100118vrp_2dlab_2ddoctor8SeverityPB2Eq5equal(_x_615, _x_616) {
-  if (_x_615 === 0) {
-    if (_x_616 === 0) {
+function _M0IP215pharaoh2007100118vrp_2dlab_2ddoctor8SeverityPB2Eq5equal(_x_684, _x_685) {
+  if (_x_684 === 0) {
+    if (_x_685 === 0) {
       return true;
     } else {
       return false;
     }
   } else {
-    if (_x_616 === 1) {
+    if (_x_685 === 1) {
       return true;
     } else {
       return false;
@@ -1293,7 +1308,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(text) {
       }
       let replaced = _decoded_char;
       let i = 0;
-      const _bind$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS1069.length;
+      const _bind$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS1112.length;
       let _tmp$2 = 0;
       while (true) {
         const _string_index$2 = _tmp$2;
@@ -1301,9 +1316,9 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(text) {
           let _decoded_next_string_index$2;
           let _decoded_char$2;
           _L$2: {
-            const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS1069.charCodeAt(_string_index$2);
+            const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS1112.charCodeAt(_string_index$2);
             if (_bind$3 >= 55296 && _bind$3 <= 56319 && (_string_index$2 + 1 | 0) < _bind$2) {
-              const _bind$4 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS1069.charCodeAt(_string_index$2 + 1 | 0);
+              const _bind$4 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5upperS1112.charCodeAt(_string_index$2 + 1 | 0);
               if (_bind$4 >= 56320 && _bind$4 <= 57343) {
                 const _tmp$3 = _string_index$2 + 2 | 0;
                 const _p = (((Math.imul(_bind$3 - 55296 | 0, 1024) | 0) + _bind$4 | 0) - 56320 | 0) + 65536 | 0;
@@ -1326,7 +1341,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(text) {
             }
           }
           if (_decoded_char === _decoded_char$2) {
-            const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5lowerS1070);
+            const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__asciiN5lowerS1113);
             const _bind$4 = i;
             if (_bind$4 < 0 || _bind$4 >= _bind$3.len) {
               $panic();
@@ -1463,34 +1478,34 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13split__tokens(line) {
 function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__value(c) {
   switch (c) {
     case 48: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1116;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1159;
     }
     case 49: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1117;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1160;
     }
     case 50: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1118;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1161;
     }
     case 51: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1119;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1162;
     }
     case 52: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1120;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1163;
     }
     case 53: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1121;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1164;
     }
     case 54: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1122;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1165;
     }
     case 55: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1123;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1166;
     }
     case 56: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1124;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1167;
     }
     case 57: {
-      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1125;
+      return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12digit__valueN6constrS1168;
     }
     default: {
       return undefined;
@@ -1823,12 +1838,12 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__str(values, targ
 }
 function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__of(name) {
   const lower = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(name);
-  if (lower.length <= _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1225.length) {
+  if (lower.length <= _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1268.length) {
     return -1;
   }
   const chars = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(lower);
-  const prefix_chars = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1225);
-  const _bind = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1225.length;
+  const prefix_chars = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1268);
+  const _bind = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1268.length;
   let _tmp = 0;
   while (true) {
     const i = _tmp;
@@ -1850,7 +1865,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__of(name) {
     }
   }
   const rest = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-  const _bind$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1225.length;
+  const _bind$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14vlanif__id__ofN6prefixS1268.length;
   const _bind$3 = chars.len;
   let _tmp$2 = _bind$2;
   while (true) {
@@ -1966,7 +1981,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18parse__ip__address(iface, 
         $panic();
       }
       const mask_token = tokens.buf[3];
-      if (_M0MPC16string6String8contains(mask_token, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18parse__ip__addressN6recordS1242)) {
+      if (_M0MPC16string6String8contains(mask_token, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18parse__ip__addressN6recordS1285)) {
         const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor16mask__to__prefix(mask_token);
         if (_bind$3 === undefined) {
           mask_valid = false;
@@ -2017,6 +2032,9 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
   const interfaces = new _M0TPB5ArrayGRP215pharaoh2007100118vrp_2dlab_2ddoctor15InterfaceConfigE([], 0);
   const ospf_networks = new _M0TPB5ArrayGRP215pharaoh2007100118vrp_2dlab_2ddoctor11OspfNetworkE([], 0);
   const ospf_interface_areas = new _M0TPB5ArrayGUssiEE([], 0);
+  const ospf_processes = new _M0TPB5ArrayGRP215pharaoh2007100118vrp_2dlab_2ddoctor11OspfProcessE([], 0);
+  const global_router_ids = new _M0TPB5ArrayGUsiEE([], 0);
+  const acl_rule_wildcards = new _M0TPB5ArrayGUsssiEE([], 0);
   const static_routes = new _M0TPB5ArrayGRP215pharaoh2007100118vrp_2dlab_2ddoctor11StaticRouteE([], 0);
   const acls_defined = new _M0TPB5ArrayGsE([], 0);
   const acl_refs = new _M0TPB5ArrayGUssiEE([], 0);
@@ -2407,7 +2425,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           if (1 >= tokens.len) {
             $panic();
           }
-          if (_M0MPC16string6String8contains(tokens.buf[1], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1273)) {
+          if (_M0MPC16string6String8contains(tokens.buf[1], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1316)) {
             const parts = new _M0TPB5ArrayGsE([], 0);
             let cur = _M0MPB13StringBuilder21StringBuilder_2einner(8);
             if (1 >= tokens.len) {
@@ -2482,7 +2500,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
               if (2 >= tokens.len) {
                 $panic();
               }
-              if (_M0MPC16string6String8contains(tokens.buf[2], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1274)) {
+              if (_M0MPC16string6String8contains(tokens.buf[2], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1317)) {
                 if (2 >= tokens.len) {
                   $panic();
                 }
@@ -2521,6 +2539,151 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
         if (head === "ospf" && current < 0) {
           in_ospf = true;
           current_area = "";
+          let process_id;
+          let _tmp$4;
+          if (tokens.len >= 2) {
+            if (1 >= tokens.len) {
+              $panic();
+            }
+            const _p$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]);
+            const _p$3 = "router-id";
+            _tmp$4 = !(_p$2 === _p$3);
+          } else {
+            _tmp$4 = false;
+          }
+          if (_tmp$4) {
+            if (1 >= tokens.len) {
+              $panic();
+            }
+            process_id = tokens.buf[1];
+          } else {
+            process_id = "1";
+          }
+          let found = -1;
+          const _bind$2 = ospf_processes.len;
+          let _tmp$5 = 0;
+          while (true) {
+            const i = _tmp$5;
+            if (i < _bind$2) {
+              if (i < 0 || i >= ospf_processes.len) {
+                $panic();
+              }
+              if (ospf_processes.buf[i].process_id === process_id) {
+                found = i;
+              }
+              _tmp$5 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          if (found < 0) {
+            _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(ospf_processes, new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor11OspfProcess(process_id, line_number, "", 0));
+            found = ospf_processes.len - 1 | 0;
+          }
+          const _bind$3 = tokens.len - 1 | 0;
+          let _tmp$6 = 0;
+          while (true) {
+            const i = _tmp$6;
+            if (i < _bind$3) {
+              if (i < 0 || i >= tokens.len) {
+                $panic();
+              }
+              if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[i]) === "router-id") {
+                const _bind$4 = found;
+                if (_bind$4 < 0 || _bind$4 >= ospf_processes.len) {
+                  $panic();
+                }
+                const _tmp$7 = ospf_processes.buf[_bind$4];
+                const _bind$5 = i + 1 | 0;
+                if (_bind$5 < 0 || _bind$5 >= tokens.len) {
+                  $panic();
+                }
+                _tmp$7.router_id_text = tokens.buf[_bind$5];
+                const _bind$6 = found;
+                if (_bind$6 < 0 || _bind$6 >= ospf_processes.len) {
+                  $panic();
+                }
+                ospf_processes.buf[_bind$6].router_id_line = line_number;
+              }
+              _tmp$6 = i + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          break _L;
+        }
+        if (in_ospf && (head === "router-id" && (tokens.len >= 2 && ospf_processes.len > 0))) {
+          const _bind$2 = ospf_processes.len - 1 | 0;
+          if (_bind$2 < 0 || _bind$2 >= ospf_processes.len) {
+            $panic();
+          }
+          const process = ospf_processes.buf[_bind$2];
+          if (1 >= tokens.len) {
+            $panic();
+          }
+          process.router_id_text = tokens.buf[1];
+          process.router_id_line = line_number;
+          break _L;
+        }
+        let _tmp$4;
+        if (current < 0) {
+          let _tmp$5;
+          if (!in_bgp) {
+            let _tmp$6;
+            let _tmp$7;
+            if (head === "router") {
+              let _tmp$8;
+              if (tokens.len >= 3) {
+                if (1 >= tokens.len) {
+                  $panic();
+                }
+                _tmp$8 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "id";
+              } else {
+                _tmp$8 = false;
+              }
+              _tmp$7 = _tmp$8;
+            } else {
+              _tmp$7 = false;
+            }
+            if (_tmp$7) {
+              _tmp$6 = true;
+            } else {
+              _tmp$6 = head === "router-id" && tokens.len >= 2;
+            }
+            _tmp$5 = _tmp$6;
+          } else {
+            _tmp$5 = false;
+          }
+          _tmp$4 = _tmp$5;
+        } else {
+          _tmp$4 = false;
+        }
+        if (_tmp$4) {
+          let id_text;
+          if (head === "router") {
+            if (2 >= tokens.len) {
+              $panic();
+            }
+            id_text = tokens.buf[2];
+          } else {
+            if (1 >= tokens.len) {
+              $panic();
+            }
+            id_text = tokens.buf[1];
+          }
+          if (in_ospf && ospf_processes.len > 0) {
+            const _bind$2 = ospf_processes.len - 1 | 0;
+            if (_bind$2 < 0 || _bind$2 >= ospf_processes.len) {
+              $panic();
+            }
+            const process = ospf_processes.buf[_bind$2];
+            process.router_id_text = id_text;
+            process.router_id_line = line_number;
+          } else {
+            _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(global_router_ids, { _0: id_text, _1: line_number });
+          }
           break _L;
         }
         if (in_ospf && (head === "area" && tokens.len >= 2)) {
@@ -2555,22 +2718,22 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           }
           break _L;
         }
-        let _tmp$4;
+        let _tmp$5;
         if (head === "ip") {
-          let _tmp$5;
+          let _tmp$6;
           if (tokens.len >= 4) {
             if (1 >= tokens.len) {
               $panic();
             }
-            _tmp$5 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "route-static";
+            _tmp$6 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "route-static";
           } else {
-            _tmp$5 = false;
+            _tmp$6 = false;
           }
-          _tmp$4 = _tmp$5;
+          _tmp$5 = _tmp$6;
         } else {
-          _tmp$4 = false;
+          _tmp$5 = false;
         }
-        if (_tmp$4) {
+        if (_tmp$5) {
           if (2 >= tokens.len) {
             $panic();
           }
@@ -2580,7 +2743,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           if (2 >= tokens.len) {
             $panic();
           }
-          if (_M0MPC16string6String8contains(tokens.buf[2], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1275)) {
+          if (_M0MPC16string6String8contains(tokens.buf[2], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1318)) {
             const parts = new _M0TPB5ArrayGsE([], 0);
             let cur = _M0MPB13StringBuilder21StringBuilder_2einner(8);
             if (2 >= tokens.len) {
@@ -2588,9 +2751,9 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             }
             const _bind$2 = tokens.buf[2];
             const _bind$3 = _bind$2.length;
-            let _tmp$5 = 0;
+            let _tmp$6 = 0;
             while (true) {
-              const _string_index = _tmp$5;
+              const _string_index = _tmp$6;
               if (_string_index < _bind$3) {
                 let _decoded_next_string_index;
                 let _decoded_char;
@@ -2599,22 +2762,22 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                   if (_bind$4 >= 55296 && _bind$4 <= 56319 && (_string_index + 1 | 0) < _bind$3) {
                     const _bind$5 = _bind$2.charCodeAt(_string_index + 1 | 0);
                     if (_bind$5 >= 56320 && _bind$5 <= 57343) {
-                      const _tmp$6 = _string_index + 2 | 0;
+                      const _tmp$7 = _string_index + 2 | 0;
                       const _p$2 = (((Math.imul(_bind$4 - 55296 | 0, 1024) | 0) + _bind$5 | 0) - 56320 | 0) + 65536 | 0;
-                      _decoded_next_string_index = _tmp$6;
+                      _decoded_next_string_index = _tmp$7;
                       _decoded_char = _p$2;
                       break _L$2;
                     } else {
-                      const _tmp$6 = _string_index + 1 | 0;
+                      const _tmp$7 = _string_index + 1 | 0;
                       const _p$2 = _bind$4;
-                      _decoded_next_string_index = _tmp$6;
+                      _decoded_next_string_index = _tmp$7;
                       _decoded_char = _p$2;
                       break _L$2;
                     }
                   } else {
-                    const _tmp$6 = _string_index + 1 | 0;
+                    const _tmp$7 = _string_index + 1 | 0;
                     const _p$2 = _bind$4;
-                    _decoded_next_string_index = _tmp$6;
+                    _decoded_next_string_index = _tmp$7;
                     _decoded_char = _p$2;
                     break _L$2;
                   }
@@ -2626,7 +2789,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                 } else {
                   _M0IPB13StringBuilderPB6Logger11write__char(cur, _decoded_char);
                 }
-                _tmp$5 = _decoded_next_string_index;
+                _tmp$6 = _decoded_next_string_index;
                 continue;
               } else {
                 break;
@@ -2655,7 +2818,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             if (3 >= tokens.len) {
               $panic();
             }
-            if (_M0MPC16string6String8contains(tokens.buf[3], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1276)) {
+            if (_M0MPC16string6String8contains(tokens.buf[3], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1319)) {
               if (3 >= tokens.len) {
                 $panic();
               }
@@ -2695,13 +2858,13 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                 const _Some$2 = _bind$4;
                 const _nexthop = _Some$2;
                 if (prefix >= 0 && prefix <= 32) {
-                  const _tmp$5 = dest_text;
-                  const _tmp$6 = prefix;
+                  const _tmp$6 = dest_text;
+                  const _tmp$7 = prefix;
                   const _bind$5 = nexthop_index;
                   if (_bind$5 < 0 || _bind$5 >= tokens.len) {
                     $panic();
                   }
-                  _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(static_routes, new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor11StaticRoute(_tmp$5, _dest, _tmp$6, tokens.buf[_bind$5], _nexthop, line_number));
+                  _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(static_routes, new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor11StaticRoute(_tmp$6, _dest, _tmp$7, tokens.buf[_bind$5], _nexthop, line_number));
                 }
               }
             }
@@ -2710,48 +2873,14 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           in_ospf = false;
           break _L;
         }
-        let _tmp$5;
+        let _tmp$6;
         if (head === "dhcp") {
-          let _tmp$6;
+          let _tmp$7;
           if (tokens.len >= 2) {
             if (1 >= tokens.len) {
               $panic();
             }
-            _tmp$6 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "enable";
-          } else {
-            _tmp$6 = false;
-          }
-          _tmp$5 = _tmp$6;
-        } else {
-          _tmp$5 = false;
-        }
-        if (_tmp$5) {
-          dhcp_enabled = true;
-          break _L;
-        }
-        let _tmp$6;
-        if (current < 0) {
-          let _tmp$7;
-          if (head === "dhcp") {
-            let _tmp$8;
-            if (tokens.len >= 3) {
-              let _tmp$9;
-              if (1 >= tokens.len) {
-                $panic();
-              }
-              if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "snooping") {
-                if (2 >= tokens.len) {
-                  $panic();
-                }
-                _tmp$9 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "enable";
-              } else {
-                _tmp$9 = false;
-              }
-              _tmp$8 = _tmp$9;
-            } else {
-              _tmp$8 = false;
-            }
-            _tmp$7 = _tmp$8;
+            _tmp$7 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "enable";
           } else {
             _tmp$7 = false;
           }
@@ -2760,34 +2889,24 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           _tmp$6 = false;
         }
         if (_tmp$6) {
-          dhcp_snooping_global = true;
-          dhcp_snooping_global_line = line_number;
+          dhcp_enabled = true;
           break _L;
         }
         let _tmp$7;
         if (current < 0) {
           let _tmp$8;
-          if (head === "undo") {
+          if (head === "dhcp") {
             let _tmp$9;
-            if (tokens.len >= 4) {
+            if (tokens.len >= 3) {
               let _tmp$10;
               if (1 >= tokens.len) {
                 $panic();
               }
-              if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "dhcp") {
-                let _tmp$11;
+              if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "snooping") {
                 if (2 >= tokens.len) {
                   $panic();
                 }
-                if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "snooping") {
-                  if (3 >= tokens.len) {
-                    $panic();
-                  }
-                  _tmp$11 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "enable";
-                } else {
-                  _tmp$11 = false;
-                }
-                _tmp$10 = _tmp$11;
+                _tmp$10 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "enable";
               } else {
                 _tmp$10 = false;
               }
@@ -2804,25 +2923,34 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           _tmp$7 = false;
         }
         if (_tmp$7) {
-          dhcp_snooping_global = false;
-          dhcp_snooping_global_line = 0;
+          dhcp_snooping_global = true;
+          dhcp_snooping_global_line = line_number;
           break _L;
         }
         let _tmp$8;
-        if (!indented) {
+        if (current < 0) {
           let _tmp$9;
-          if (head === "stelnet") {
+          if (head === "undo") {
             let _tmp$10;
-            if (tokens.len >= 3) {
+            if (tokens.len >= 4) {
               let _tmp$11;
               if (1 >= tokens.len) {
                 $panic();
               }
-              if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "server") {
+              if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "dhcp") {
+                let _tmp$12;
                 if (2 >= tokens.len) {
                   $panic();
                 }
-                _tmp$11 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "enable";
+                if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "snooping") {
+                  if (3 >= tokens.len) {
+                    $panic();
+                  }
+                  _tmp$12 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "enable";
+                } else {
+                  _tmp$12 = false;
+                }
+                _tmp$11 = _tmp$12;
               } else {
                 _tmp$11 = false;
               }
@@ -2839,35 +2967,25 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           _tmp$8 = false;
         }
         if (_tmp$8) {
-          stelnet_line = line_number;
-          current = -1;
-          in_vty = false;
+          dhcp_snooping_global = false;
+          dhcp_snooping_global_line = 0;
           break _L;
         }
         let _tmp$9;
         if (!indented) {
           let _tmp$10;
-          if (head === "undo") {
+          if (head === "stelnet") {
             let _tmp$11;
-            if (tokens.len >= 4) {
+            if (tokens.len >= 3) {
               let _tmp$12;
               if (1 >= tokens.len) {
                 $panic();
               }
-              if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "stelnet") {
-                let _tmp$13;
+              if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "server") {
                 if (2 >= tokens.len) {
                   $panic();
                 }
-                if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "server") {
-                  if (3 >= tokens.len) {
-                    $panic();
-                  }
-                  _tmp$13 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "enable";
-                } else {
-                  _tmp$13 = false;
-                }
-                _tmp$12 = _tmp$13;
+                _tmp$12 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "enable";
               } else {
                 _tmp$12 = false;
               }
@@ -2884,19 +3002,39 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           _tmp$9 = false;
         }
         if (_tmp$9) {
-          stelnet_line = 0;
+          stelnet_line = line_number;
+          current = -1;
+          in_vty = false;
           break _L;
         }
         let _tmp$10;
         if (!indented) {
           let _tmp$11;
-          if (head === "ssh") {
+          if (head === "undo") {
             let _tmp$12;
-            if (tokens.len >= 3) {
+            if (tokens.len >= 4) {
+              let _tmp$13;
               if (1 >= tokens.len) {
                 $panic();
               }
-              _tmp$12 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "user";
+              if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "stelnet") {
+                let _tmp$14;
+                if (2 >= tokens.len) {
+                  $panic();
+                }
+                if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "server") {
+                  if (3 >= tokens.len) {
+                    $panic();
+                  }
+                  _tmp$14 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "enable";
+                } else {
+                  _tmp$14 = false;
+                }
+                _tmp$13 = _tmp$14;
+              } else {
+                _tmp$13 = false;
+              }
+              _tmp$12 = _tmp$13;
             } else {
               _tmp$12 = false;
             }
@@ -2909,24 +3047,19 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           _tmp$10 = false;
         }
         if (_tmp$10) {
-          if (2 >= tokens.len) {
-            $panic();
-          }
-          _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(ssh_users, { _0: tokens.buf[2], _1: line_number });
-          current = -1;
-          in_vty = false;
+          stelnet_line = 0;
           break _L;
         }
         let _tmp$11;
         if (!indented) {
           let _tmp$12;
-          if (head === "rsa") {
+          if (head === "ssh") {
             let _tmp$13;
-            if (tokens.len >= 2) {
+            if (tokens.len >= 3) {
               if (1 >= tokens.len) {
                 $panic();
               }
-              _tmp$13 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "local-key-pair";
+              _tmp$13 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "user";
             } else {
               _tmp$13 = false;
             }
@@ -2939,19 +3072,28 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           _tmp$11 = false;
         }
         if (_tmp$11) {
-          rsa_key_line = line_number;
+          if (2 >= tokens.len) {
+            $panic();
+          }
+          _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(ssh_users, { _0: tokens.buf[2], _1: line_number });
           current = -1;
           in_vty = false;
           break _L;
         }
         let _tmp$12;
-        if (head === "ip") {
+        if (!indented) {
           let _tmp$13;
-          if (tokens.len >= 3) {
-            if (1 >= tokens.len) {
-              $panic();
+          if (head === "rsa") {
+            let _tmp$14;
+            if (tokens.len >= 2) {
+              if (1 >= tokens.len) {
+                $panic();
+              }
+              _tmp$14 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "local-key-pair";
+            } else {
+              _tmp$14 = false;
             }
-            _tmp$13 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "pool";
+            _tmp$13 = _tmp$14;
           } else {
             _tmp$13 = false;
           }
@@ -2960,10 +3102,31 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           _tmp$12 = false;
         }
         if (_tmp$12) {
+          rsa_key_line = line_number;
+          current = -1;
+          in_vty = false;
+          break _L;
+        }
+        let _tmp$13;
+        if (head === "ip") {
+          let _tmp$14;
+          if (tokens.len >= 3) {
+            if (1 >= tokens.len) {
+              $panic();
+            }
+            _tmp$14 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "pool";
+          } else {
+            _tmp$14 = false;
+          }
+          _tmp$13 = _tmp$14;
+        } else {
+          _tmp$13 = false;
+        }
+        if (_tmp$13) {
           if (2 >= tokens.len) {
             $panic();
           }
-          _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(dhcp_pools, new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor8DhcpPool(tokens.buf[2], line_number, 18446744073709551615n, -1, "", 18446744073709551615n, 0));
+          _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(dhcp_pools, new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor8DhcpPool(tokens.buf[2], line_number, 18446744073709551615n, -1, "", 18446744073709551615n, 0, new _M0TPB5ArrayGUssiEE([], 0)));
           current_pool = dhcp_pools.len - 1 | 0;
           current = -1;
           in_ospf = false;
@@ -2986,16 +3149,16 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             pool.network_value = _v;
           }
           let mask_index;
-          let _tmp$13;
+          let _tmp$14;
           if (tokens.len >= 4) {
             if (2 >= tokens.len) {
               $panic();
             }
-            _tmp$13 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "mask";
+            _tmp$14 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "mask";
           } else {
-            _tmp$13 = false;
+            _tmp$14 = false;
           }
-          if (_tmp$13) {
+          if (_tmp$14) {
             mask_index = 3;
           } else {
             mask_index = 2;
@@ -3004,7 +3167,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             if (mask_index < 0 || mask_index >= tokens.len) {
               $panic();
             }
-            if (_M0MPC16string6String8contains(tokens.buf[mask_index], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1277)) {
+            if (_M0MPC16string6String8contains(tokens.buf[mask_index], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1320)) {
               if (mask_index < 0 || mask_index >= tokens.len) {
                 $panic();
               }
@@ -3053,6 +3216,31 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           }
           break _L;
         }
+        if (current_pool >= 0 && (head === "excluded-ip-address" && tokens.len >= 2)) {
+          const _bind$2 = current_pool;
+          if (_bind$2 < 0 || _bind$2 >= dhcp_pools.len) {
+            $panic();
+          }
+          const pool = dhcp_pools.buf[_bind$2];
+          let end_text;
+          if (tokens.len >= 3) {
+            if (2 >= tokens.len) {
+              $panic();
+            }
+            end_text = tokens.buf[2];
+          } else {
+            if (1 >= tokens.len) {
+              $panic();
+            }
+            end_text = tokens.buf[1];
+          }
+          const _tmp$14 = pool.excluded_ranges;
+          if (1 >= tokens.len) {
+            $panic();
+          }
+          _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(_tmp$14, { _0: tokens.buf[1], _1: end_text, _2: line_number });
+          break _L;
+        }
         if (head === "acl" && tokens.len >= 2) {
           if (1 >= tokens.len) {
             $panic();
@@ -3069,15 +3257,15 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
               _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(acls_defined, tokens.buf[2]);
             }
           } else {
-            let _tmp$13;
+            let _tmp$14;
             const _p$2 = "number";
             if (!(second === _p$2)) {
               const _p$3 = "name";
-              _tmp$13 = !(second === _p$3);
+              _tmp$14 = !(second === _p$3);
             } else {
-              _tmp$13 = false;
+              _tmp$14 = false;
             }
-            if (_tmp$13) {
+            if (_tmp$14) {
               if (1 >= tokens.len) {
                 $panic();
               }
@@ -3093,6 +3281,78 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           in_ospf = false;
           break _L;
         }
+        if (head === "rule") {
+          let has_action = false;
+          const _bind$2 = tokens.len;
+          const _bind$3 = tokens.buf;
+          let _tmp$14 = 0;
+          while (true) {
+            const _ = _tmp$14;
+            if (_ < _bind$2) {
+              const token = _bind$3[_];
+              const lower = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(token);
+              if (lower === "permit" || lower === "deny") {
+                has_action = true;
+              }
+              _tmp$14 = _ + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          if (has_action) {
+            const _bind$4 = tokens.len - 2 | 0;
+            let _tmp$15 = 0;
+            while (true) {
+              const i = _tmp$15;
+              if (i < _bind$4) {
+                if (i < 0 || i >= tokens.len) {
+                  $panic();
+                }
+                const key = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[i]);
+                let _tmp$16;
+                if (key === "source" || key === "destination") {
+                  let _tmp$17;
+                  const _bind$5 = i + 1 | 0;
+                  if (_bind$5 < 0 || _bind$5 >= tokens.len) {
+                    $panic();
+                  }
+                  const _p$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[_bind$5]);
+                  const _p$3 = "any";
+                  if (!(_p$2 === _p$3)) {
+                    const _bind$6 = i + 2 | 0;
+                    if (_bind$6 < 0 || _bind$6 >= tokens.len) {
+                      $panic();
+                    }
+                    _tmp$17 = _M0MPC16string6String8contains(tokens.buf[_bind$6], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__configN6recordS1321);
+                  } else {
+                    _tmp$17 = false;
+                  }
+                  _tmp$16 = _tmp$17;
+                } else {
+                  _tmp$16 = false;
+                }
+                if (_tmp$16) {
+                  const _bind$5 = i + 1 | 0;
+                  if (_bind$5 < 0 || _bind$5 >= tokens.len) {
+                    $panic();
+                  }
+                  const _tmp$17 = tokens.buf[_bind$5];
+                  const _bind$6 = i + 2 | 0;
+                  if (_bind$6 < 0 || _bind$6 >= tokens.len) {
+                    $panic();
+                  }
+                  _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(acl_rule_wildcards, { _0: key, _1: _tmp$17, _2: tokens.buf[_bind$6], _3: line_number });
+                }
+                _tmp$15 = i + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+          }
+          break _L;
+        }
         if (head === "vlan" && tokens.len >= 2) {
           if (1 >= tokens.len) {
             $panic();
@@ -3101,15 +3361,15 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             const _bind$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor17parse__vlan__list(tokens, 2);
             const _bind$3 = _bind$2.len;
             const _bind$4 = _bind$2.buf;
-            let _tmp$13 = 0;
+            let _tmp$14 = 0;
             while (true) {
-              const _ = _tmp$13;
+              const _ = _tmp$14;
               if (_ < _bind$3) {
                 const vlan = _bind$4[_];
                 if (!_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__int(vlans, vlan)) {
                   _M0MPC15array5Array4pushGiE(vlans, vlan);
                 }
-                _tmp$13 = _ + 1 | 0;
+                _tmp$14 = _ + 1 | 0;
                 continue;
               } else {
                 break;
@@ -3149,25 +3409,25 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
               _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(stp_priorities, { _0: "根桥", _1: _v, _2: line_number });
             }
           } else {
-            let _tmp$13;
+            let _tmp$14;
             if (1 >= tokens.len) {
               $panic();
             }
             if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "instance") {
-              let _tmp$14;
+              let _tmp$15;
               if (tokens.len >= 5) {
                 if (3 >= tokens.len) {
                   $panic();
                 }
-                _tmp$14 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "priority";
+                _tmp$15 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "priority";
               } else {
-                _tmp$14 = false;
+                _tmp$15 = false;
               }
-              _tmp$13 = _tmp$14;
+              _tmp$14 = _tmp$15;
             } else {
-              _tmp$13 = false;
+              _tmp$14 = false;
             }
-            if (_tmp$13) {
+            if (_tmp$14) {
               if (4 >= tokens.len) {
                 $panic();
               }
@@ -3189,28 +3449,28 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           }
           break _L;
         }
-        let _tmp$13;
+        let _tmp$14;
         if (head === "nat") {
-          let _tmp$14;
+          let _tmp$15;
           if (current < 0) {
-            let _tmp$15;
+            let _tmp$16;
             if (tokens.len >= 5) {
               if (1 >= tokens.len) {
                 $panic();
               }
-              _tmp$15 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "address-group";
+              _tmp$16 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "address-group";
             } else {
-              _tmp$15 = false;
+              _tmp$16 = false;
             }
-            _tmp$14 = _tmp$15;
+            _tmp$15 = _tmp$16;
           } else {
-            _tmp$14 = false;
+            _tmp$15 = false;
           }
-          _tmp$13 = _tmp$14;
+          _tmp$14 = _tmp$15;
         } else {
-          _tmp$13 = false;
+          _tmp$14 = false;
         }
-        if (_tmp$13) {
+        if (_tmp$14) {
           if (3 >= tokens.len) {
             $panic();
           }
@@ -3230,24 +3490,24 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
               if (2 >= tokens.len) {
                 $panic();
               }
-              const _tmp$14 = tokens.buf[2];
+              const _tmp$15 = tokens.buf[2];
               if (3 >= tokens.len) {
                 $panic();
               }
-              const _tmp$15 = tokens.buf[3];
+              const _tmp$16 = tokens.buf[3];
               if (4 >= tokens.len) {
                 $panic();
               }
-              _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(nat_groups, new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor8NatGroup(_tmp$14, _tmp$15, _start_v, tokens.buf[4], _end_v, line_number));
+              _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(nat_groups, new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor8NatGroup(_tmp$15, _tmp$16, _start_v, tokens.buf[4], _end_v, line_number));
             }
           }
           break _L;
         }
         if (!indented && head === "snmp-agent") {
           const _bind$2 = tokens.len - 2 | 0;
-          let _tmp$14 = 0;
+          let _tmp$15 = 0;
           while (true) {
-            const i = _tmp$14;
+            const i = _tmp$15;
             if (i < _bind$2) {
               if (i < 0 || i >= tokens.len) {
                 $panic();
@@ -3267,7 +3527,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                   _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(snmp_default_communities, { _0: kind, _1: line_number });
                 }
               }
-              _tmp$14 = i + 1 | 0;
+              _tmp$15 = i + 1 | 0;
               continue;
             } else {
               break;
@@ -3277,13 +3537,13 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           in_vty = false;
           break _L;
         }
-        let _tmp$14;
+        let _tmp$15;
         if (!indented) {
-          let _tmp$15;
+          let _tmp$16;
           if (head === "telnet") {
-            let _tmp$16;
+            let _tmp$17;
             if (tokens.len >= 3) {
-              let _tmp$17;
+              let _tmp$18;
               if (1 >= tokens.len) {
                 $panic();
               }
@@ -3291,52 +3551,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                 if (2 >= tokens.len) {
                   $panic();
                 }
-                _tmp$17 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "enable";
-              } else {
-                _tmp$17 = false;
-              }
-              _tmp$16 = _tmp$17;
-            } else {
-              _tmp$16 = false;
-            }
-            _tmp$15 = _tmp$16;
-          } else {
-            _tmp$15 = false;
-          }
-          _tmp$14 = _tmp$15;
-        } else {
-          _tmp$14 = false;
-        }
-        if (_tmp$14) {
-          telnet_line = line_number;
-          current = -1;
-          in_vty = false;
-          break _L;
-        }
-        let _tmp$15;
-        if (!indented) {
-          let _tmp$16;
-          if (head === "undo") {
-            let _tmp$17;
-            if (tokens.len >= 4) {
-              let _tmp$18;
-              if (1 >= tokens.len) {
-                $panic();
-              }
-              if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "telnet") {
-                let _tmp$19;
-                if (2 >= tokens.len) {
-                  $panic();
-                }
-                if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "server") {
-                  if (3 >= tokens.len) {
-                    $panic();
-                  }
-                  _tmp$19 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "enable";
-                } else {
-                  _tmp$19 = false;
-                }
-                _tmp$18 = _tmp$19;
+                _tmp$18 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "enable";
               } else {
                 _tmp$18 = false;
               }
@@ -3353,6 +3568,51 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           _tmp$15 = false;
         }
         if (_tmp$15) {
+          telnet_line = line_number;
+          current = -1;
+          in_vty = false;
+          break _L;
+        }
+        let _tmp$16;
+        if (!indented) {
+          let _tmp$17;
+          if (head === "undo") {
+            let _tmp$18;
+            if (tokens.len >= 4) {
+              let _tmp$19;
+              if (1 >= tokens.len) {
+                $panic();
+              }
+              if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "telnet") {
+                let _tmp$20;
+                if (2 >= tokens.len) {
+                  $panic();
+                }
+                if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "server") {
+                  if (3 >= tokens.len) {
+                    $panic();
+                  }
+                  _tmp$20 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "enable";
+                } else {
+                  _tmp$20 = false;
+                }
+                _tmp$19 = _tmp$20;
+              } else {
+                _tmp$19 = false;
+              }
+              _tmp$18 = _tmp$19;
+            } else {
+              _tmp$18 = false;
+            }
+            _tmp$17 = _tmp$18;
+          } else {
+            _tmp$17 = false;
+          }
+          _tmp$16 = _tmp$17;
+        } else {
+          _tmp$16 = false;
+        }
+        if (_tmp$16) {
           telnet_line = 0;
           break _L;
         }
@@ -3371,28 +3631,28 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(vty_auth_modes, { _0: _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]), _1: line_number });
           break _L;
         }
-        let _tmp$16;
+        let _tmp$17;
         if (in_vty) {
-          let _tmp$17;
+          let _tmp$18;
           if (head === "protocol") {
-            let _tmp$18;
+            let _tmp$19;
             if (tokens.len >= 3) {
               if (1 >= tokens.len) {
                 $panic();
               }
-              _tmp$18 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "inbound";
+              _tmp$19 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "inbound";
             } else {
-              _tmp$18 = false;
+              _tmp$19 = false;
             }
-            _tmp$17 = _tmp$18;
+            _tmp$18 = _tmp$19;
           } else {
-            _tmp$17 = false;
+            _tmp$18 = false;
           }
-          _tmp$16 = _tmp$17;
+          _tmp$17 = _tmp$18;
         } else {
-          _tmp$16 = false;
+          _tmp$17 = false;
         }
-        if (_tmp$16) {
+        if (_tmp$17) {
           if (2 >= tokens.len) {
             $panic();
           }
@@ -3407,6 +3667,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
           in_vty = false;
           in_ospf = false;
           in_bgp = false;
+          current_pool = -1;
           if (1 >= tokens.len) {
             $panic();
           }
@@ -3430,17 +3691,17 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
               break;
             }
           }
-          let _tmp$17;
+          let _tmp$18;
           if (lo < sorted_iface_names.len) {
             const _bind$2 = lo;
             if (_bind$2 < 0 || _bind$2 >= sorted_iface_names.len) {
               $panic();
             }
-            _tmp$17 = sorted_iface_names.buf[_bind$2] === lower_name;
+            _tmp$18 = sorted_iface_names.buf[_bind$2] === lower_name;
           } else {
-            _tmp$17 = false;
+            _tmp$18 = false;
           }
-          if (_tmp$17) {
+          if (_tmp$18) {
             const _bind$2 = lo;
             if (_bind$2 < 0 || _bind$2 >= sorted_iface_index.len) {
               $panic();
@@ -3473,22 +3734,22 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             }
             iface.link_type = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]);
           } else {
-            let _tmp$17;
+            let _tmp$18;
             if (second === "default") {
-              let _tmp$18;
+              let _tmp$19;
               if (2 >= tokens.len) {
                 $panic();
               }
               if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "vlan") {
-                _tmp$18 = tokens.len >= 4;
+                _tmp$19 = tokens.len >= 4;
               } else {
-                _tmp$18 = false;
+                _tmp$19 = false;
               }
-              _tmp$17 = _tmp$18;
+              _tmp$18 = _tmp$19;
             } else {
-              _tmp$17 = false;
+              _tmp$18 = false;
             }
-            if (_tmp$17) {
+            if (_tmp$18) {
               if (3 >= tokens.len) {
                 $panic();
               }
@@ -3506,40 +3767,40 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                   $panic();
                 }
                 const third = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]);
-                let _tmp$18;
+                let _tmp$19;
                 if (third === "allow-pass") {
                   if (3 >= tokens.len) {
                     $panic();
                   }
-                  _tmp$18 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "vlan";
+                  _tmp$19 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "vlan";
                 } else {
-                  _tmp$18 = false;
+                  _tmp$19 = false;
                 }
-                if (_tmp$18) {
-                  let _tmp$19;
+                if (_tmp$19) {
+                  let _tmp$20;
                   if (tokens.len >= 5) {
                     if (4 >= tokens.len) {
                       $panic();
                     }
-                    _tmp$19 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[4]) === "all";
+                    _tmp$20 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[4]) === "all";
                   } else {
-                    _tmp$19 = false;
+                    _tmp$20 = false;
                   }
-                  if (_tmp$19) {
+                  if (_tmp$20) {
                     iface.allow_all = true;
                   } else {
                     const _bind$3 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor17parse__vlan__list(tokens, 4);
                     const _bind$4 = _bind$3.len;
                     const _bind$5 = _bind$3.buf;
-                    let _tmp$20 = 0;
+                    let _tmp$21 = 0;
                     while (true) {
-                      const _ = _tmp$20;
+                      const _ = _tmp$21;
                       if (_ < _bind$4) {
                         const vlan = _bind$5[_];
                         if (!_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__int(iface.allow_pass, vlan)) {
                           _M0MPC15array5Array4pushGiE(iface.allow_pass, vlan);
                         }
-                        _tmp$20 = _ + 1 | 0;
+                        _tmp$21 = _ + 1 | 0;
                         continue;
                       } else {
                         break;
@@ -3548,22 +3809,22 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                   }
                   iface.allow_pass_line = line_number;
                 } else {
-                  let _tmp$19;
+                  let _tmp$20;
                   if (third === "pvid") {
-                    let _tmp$20;
+                    let _tmp$21;
                     if (3 >= tokens.len) {
                       $panic();
                     }
                     if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "vlan") {
-                      _tmp$20 = tokens.len >= 5;
+                      _tmp$21 = tokens.len >= 5;
                     } else {
-                      _tmp$20 = false;
+                      _tmp$21 = false;
                     }
-                    _tmp$19 = _tmp$20;
+                    _tmp$20 = _tmp$21;
                   } else {
-                    _tmp$19 = false;
+                    _tmp$20 = false;
                   }
-                  if (_tmp$19) {
+                  if (_tmp$20) {
                     if (4 >= tokens.len) {
                       $panic();
                     }
@@ -3581,57 +3842,57 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             }
           }
         } else {
-          let _tmp$17;
+          let _tmp$18;
           if (head === "ip") {
-            let _tmp$18;
+            let _tmp$19;
             if (tokens.len >= 3) {
               if (1 >= tokens.len) {
                 $panic();
               }
-              _tmp$18 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "address";
+              _tmp$19 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "address";
             } else {
-              _tmp$18 = false;
+              _tmp$19 = false;
             }
-            _tmp$17 = _tmp$18;
+            _tmp$18 = _tmp$19;
           } else {
-            _tmp$17 = false;
+            _tmp$18 = false;
           }
-          if (_tmp$17) {
+          if (_tmp$18) {
             _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18parse__ip__address(iface, tokens, line_number);
           } else {
-            let _tmp$18;
+            let _tmp$19;
             if (head === "ospf") {
-              let _tmp$19;
+              let _tmp$20;
               if (tokens.len >= 2) {
                 if (1 >= tokens.len) {
                   $panic();
                 }
-                _tmp$19 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "enable";
+                _tmp$20 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "enable";
               } else {
-                _tmp$19 = false;
+                _tmp$20 = false;
               }
-              _tmp$18 = _tmp$19;
+              _tmp$19 = _tmp$20;
             } else {
-              _tmp$18 = false;
+              _tmp$19 = false;
             }
-            if (_tmp$18) {
+            if (_tmp$19) {
               const _bind$3 = tokens.len - 1 | 0;
-              let _tmp$19 = 0;
+              let _tmp$20 = 0;
               while (true) {
-                const i = _tmp$19;
+                const i = _tmp$20;
                 if (i < _bind$3) {
                   if (i < 0 || i >= tokens.len) {
                     $panic();
                   }
                   if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[i]) === "area") {
-                    const _tmp$20 = iface.name;
+                    const _tmp$21 = iface.name;
                     const _bind$4 = i + 1 | 0;
                     if (_bind$4 < 0 || _bind$4 >= tokens.len) {
                       $panic();
                     }
-                    _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(ospf_interface_areas, { _0: _tmp$20, _1: tokens.buf[_bind$4], _2: line_number });
+                    _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(ospf_interface_areas, { _0: _tmp$21, _1: tokens.buf[_bind$4], _2: line_number });
                   }
-                  _tmp$19 = i + 1 | 0;
+                  _tmp$20 = i + 1 | 0;
                   continue;
                 } else {
                   break;
@@ -3640,47 +3901,47 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
             } else {
               if (head === "traffic-filter") {
                 const _bind$3 = tokens.len - 1 | 0;
-                let _tmp$19 = 0;
+                let _tmp$20 = 0;
                 while (true) {
-                  const i = _tmp$19;
+                  const i = _tmp$20;
                   if (i < _bind$3) {
                     if (i < 0 || i >= tokens.len) {
                       $panic();
                     }
                     if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[i]) === "acl") {
                       let ref_index = i + 1 | 0;
-                      let _tmp$20;
+                      let _tmp$21;
                       const _bind$4 = ref_index;
                       if (_bind$4 < 0 || _bind$4 >= tokens.len) {
                         $panic();
                       }
                       if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[_bind$4]) === "name") {
-                        _tmp$20 = (ref_index + 1 | 0) < tokens.len;
+                        _tmp$21 = (ref_index + 1 | 0) < tokens.len;
                       } else {
-                        _tmp$20 = false;
+                        _tmp$21 = false;
                       }
-                      if (_tmp$20) {
+                      if (_tmp$21) {
                         ref_index = ref_index + 1 | 0;
                       }
-                      const _tmp$21 = iface.name;
+                      const _tmp$22 = iface.name;
                       const _bind$5 = ref_index;
                       if (_bind$5 < 0 || _bind$5 >= tokens.len) {
                         $panic();
                       }
-                      _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(acl_refs, { _0: _tmp$21, _1: tokens.buf[_bind$5], _2: line_number });
+                      _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(acl_refs, { _0: _tmp$22, _1: tokens.buf[_bind$5], _2: line_number });
                     }
-                    _tmp$19 = i + 1 | 0;
+                    _tmp$20 = i + 1 | 0;
                     continue;
                   } else {
                     break;
                   }
                 }
               } else {
-                let _tmp$19;
+                let _tmp$20;
                 if (head === "dhcp") {
-                  let _tmp$20;
+                  let _tmp$21;
                   if (tokens.len >= 3) {
-                    let _tmp$21;
+                    let _tmp$22;
                     if (1 >= tokens.len) {
                       $panic();
                     }
@@ -3688,26 +3949,26 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                       if (2 >= tokens.len) {
                         $panic();
                       }
-                      _tmp$21 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "global";
+                      _tmp$22 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "global";
                     } else {
-                      _tmp$21 = false;
+                      _tmp$22 = false;
                     }
-                    _tmp$20 = _tmp$21;
+                    _tmp$21 = _tmp$22;
                   } else {
-                    _tmp$20 = false;
+                    _tmp$21 = false;
                   }
-                  _tmp$19 = _tmp$20;
+                  _tmp$20 = _tmp$21;
                 } else {
-                  _tmp$19 = false;
+                  _tmp$20 = false;
                 }
-                if (_tmp$19) {
+                if (_tmp$20) {
                   _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(dhcp_global_ifaces, { _0: iface.name, _1: line_number });
                 } else {
-                  let _tmp$20;
+                  let _tmp$21;
                   if (head === "dhcp") {
-                    let _tmp$21;
+                    let _tmp$22;
                     if (tokens.len >= 3) {
-                      let _tmp$22;
+                      let _tmp$23;
                       if (1 >= tokens.len) {
                         $panic();
                       }
@@ -3715,27 +3976,27 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                         if (2 >= tokens.len) {
                           $panic();
                         }
-                        _tmp$22 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "relay";
+                        _tmp$23 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "relay";
                       } else {
-                        _tmp$22 = false;
+                        _tmp$23 = false;
                       }
-                      _tmp$21 = _tmp$22;
+                      _tmp$22 = _tmp$23;
                     } else {
-                      _tmp$21 = false;
+                      _tmp$22 = false;
                     }
-                    _tmp$20 = _tmp$21;
+                    _tmp$21 = _tmp$22;
                   } else {
-                    _tmp$20 = false;
+                    _tmp$21 = false;
                   }
-                  if (_tmp$20) {
+                  if (_tmp$21) {
                     iface.dhcp_select_relay = true;
                     iface.dhcp_select_relay_line = line_number;
                   } else {
-                    let _tmp$21;
+                    let _tmp$22;
                     if (head === "dhcp") {
-                      let _tmp$22;
+                      let _tmp$23;
                       if (tokens.len >= 4) {
-                        let _tmp$23;
+                        let _tmp$24;
                         if (1 >= tokens.len) {
                           $panic();
                         }
@@ -3743,31 +4004,31 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                           if (2 >= tokens.len) {
                             $panic();
                           }
-                          _tmp$23 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "server-ip";
+                          _tmp$24 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "server-ip";
                         } else {
-                          _tmp$23 = false;
+                          _tmp$24 = false;
                         }
-                        _tmp$22 = _tmp$23;
+                        _tmp$23 = _tmp$24;
                       } else {
-                        _tmp$22 = false;
+                        _tmp$23 = false;
                       }
-                      _tmp$21 = _tmp$22;
+                      _tmp$22 = _tmp$23;
                     } else {
-                      _tmp$21 = false;
+                      _tmp$22 = false;
                     }
-                    if (_tmp$21) {
-                      const _tmp$22 = iface.dhcp_relay_servers;
+                    if (_tmp$22) {
+                      const _tmp$23 = iface.dhcp_relay_servers;
                       if (3 >= tokens.len) {
                         $panic();
                       }
-                      _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(_tmp$22, { _0: tokens.buf[3], _1: line_number });
+                      _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(_tmp$23, { _0: tokens.buf[3], _1: line_number });
                     } else {
                       if (head === "description" && tokens.len >= 2) {
                         const parts = _M0MPB13StringBuilder21StringBuilder_2einner(8);
                         const _bind$3 = tokens.len;
-                        let _tmp$22 = 1;
+                        let _tmp$23 = 1;
                         while (true) {
-                          const i = _tmp$22;
+                          const i = _tmp$23;
                           if (i < _bind$3) {
                             if (i > 1) {
                               const _p$2 = " ";
@@ -3778,7 +4039,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                             }
                             const _p$2 = tokens.buf[i];
                             parts.val = `${parts.val}${_p$2}`;
-                            _tmp$22 = i + 1 | 0;
+                            _tmp$23 = i + 1 | 0;
                             continue;
                           } else {
                             break;
@@ -3800,34 +4061,34 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                           }
                         } else {
                           if (head === "trunkport" && tokens.len >= 2) {
-                            const _tmp$22 = iface.trunk_members;
+                            const _tmp$23 = iface.trunk_members;
                             if (1 >= tokens.len) {
                               $panic();
                             }
-                            if (!_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__str(_tmp$22, tokens.buf[1])) {
-                              const _tmp$23 = iface.trunk_members;
+                            if (!_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13contains__str(_tmp$23, tokens.buf[1])) {
+                              const _tmp$24 = iface.trunk_members;
                               if (1 >= tokens.len) {
                                 $panic();
                               }
-                              _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(_tmp$23, tokens.buf[1]);
+                              _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(_tmp$24, tokens.buf[1]);
                             }
                           } else {
-                            let _tmp$22;
+                            let _tmp$23;
                             if (head === "vrrp") {
-                              let _tmp$23;
+                              let _tmp$24;
                               if (tokens.len >= 4) {
                                 if (1 >= tokens.len) {
                                   $panic();
                                 }
-                                _tmp$23 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "vrid";
+                                _tmp$24 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "vrid";
                               } else {
-                                _tmp$23 = false;
+                                _tmp$24 = false;
                               }
-                              _tmp$22 = _tmp$23;
+                              _tmp$23 = _tmp$24;
                             } else {
-                              _tmp$22 = false;
+                              _tmp$23 = false;
                             }
-                            if (_tmp$22) {
+                            if (_tmp$23) {
                               if (2 >= tokens.len) {
                                 $panic();
                               }
@@ -3838,11 +4099,11 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                 const _vrid = _Some;
                                 let found = -1;
                                 const _bind$4 = vrrp_entries.len;
-                                let _tmp$23 = 0;
+                                let _tmp$24 = 0;
                                 while (true) {
-                                  const i = _tmp$23;
+                                  const i = _tmp$24;
                                   if (i < _bind$4) {
-                                    let _tmp$24;
+                                    let _tmp$25;
                                     if (i < 0 || i >= vrrp_entries.len) {
                                       $panic();
                                     }
@@ -3850,14 +4111,14 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                       if (i < 0 || i >= vrrp_entries.len) {
                                         $panic();
                                       }
-                                      _tmp$24 = vrrp_entries.buf[i].vrid === _vrid;
+                                      _tmp$25 = vrrp_entries.buf[i].vrid === _vrid;
                                     } else {
-                                      _tmp$24 = false;
+                                      _tmp$25 = false;
                                     }
-                                    if (_tmp$24) {
+                                    if (_tmp$25) {
                                       found = i;
                                     }
-                                    _tmp$23 = i + 1 | 0;
+                                    _tmp$24 = i + 1 | 0;
                                     continue;
                                   } else {
                                     break;
@@ -3910,11 +4171,11 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                 }
                               }
                             } else {
-                              let _tmp$23;
+                              let _tmp$24;
                               if (head === "stp") {
-                                let _tmp$24;
+                                let _tmp$25;
                                 if (tokens.len >= 4) {
-                                  let _tmp$25;
+                                  let _tmp$26;
                                   if (1 >= tokens.len) {
                                     $panic();
                                   }
@@ -3922,19 +4183,19 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                     if (2 >= tokens.len) {
                                       $panic();
                                     }
-                                    _tmp$25 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "priority";
+                                    _tmp$26 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "priority";
                                   } else {
-                                    _tmp$25 = false;
+                                    _tmp$26 = false;
                                   }
-                                  _tmp$24 = _tmp$25;
+                                  _tmp$25 = _tmp$26;
                                 } else {
-                                  _tmp$24 = false;
+                                  _tmp$25 = false;
                                 }
-                                _tmp$23 = _tmp$24;
+                                _tmp$24 = _tmp$25;
                               } else {
-                                _tmp$23 = false;
+                                _tmp$24 = false;
                               }
-                              if (_tmp$23) {
+                              if (_tmp$24) {
                                 if (3 >= tokens.len) {
                                   $panic();
                                 }
@@ -3952,27 +4213,27 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                   _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(stp_priorities, { _0: _string_builder.val, _1: _v, _2: line_number });
                                 }
                               } else {
-                                let _tmp$24;
+                                let _tmp$25;
                                 if (head === "nat") {
-                                  let _tmp$25;
+                                  let _tmp$26;
                                   if (tokens.len >= 3) {
                                     if (1 >= tokens.len) {
                                       $panic();
                                     }
-                                    _tmp$25 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "outbound";
+                                    _tmp$26 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "outbound";
                                   } else {
-                                    _tmp$25 = false;
+                                    _tmp$26 = false;
                                   }
-                                  _tmp$24 = _tmp$25;
+                                  _tmp$25 = _tmp$26;
                                 } else {
-                                  _tmp$24 = false;
+                                  _tmp$25 = false;
                                 }
-                                if (_tmp$24) {
+                                if (_tmp$25) {
                                   let group_id = "";
                                   const _bind$3 = tokens.len - 1 | 0;
-                                  let _tmp$25 = 0;
+                                  let _tmp$26 = 0;
                                   while (true) {
-                                    const i = _tmp$25;
+                                    const i = _tmp$26;
                                     if (i < _bind$3) {
                                       if (i < 0 || i >= tokens.len) {
                                         $panic();
@@ -3984,52 +4245,52 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                         }
                                         group_id = tokens.buf[_bind$4];
                                       }
-                                      _tmp$25 = i + 1 | 0;
+                                      _tmp$26 = i + 1 | 0;
                                       continue;
                                     } else {
                                       break;
                                     }
                                   }
-                                  const _tmp$26 = iface.name;
+                                  const _tmp$27 = iface.name;
                                   if (2 >= tokens.len) {
                                     $panic();
                                   }
-                                  _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(nat_outbounds, { _0: _tmp$26, _1: tokens.buf[2], _2: group_id, _3: line_number });
+                                  _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(nat_outbounds, { _0: _tmp$27, _1: tokens.buf[2], _2: group_id, _3: line_number });
                                 } else {
-                                  let _tmp$25;
+                                  let _tmp$26;
                                   if (head === "dot1q") {
-                                    let _tmp$26;
+                                    let _tmp$27;
                                     if (tokens.len >= 4) {
-                                      let _tmp$27;
+                                      let _tmp$28;
                                       if (1 >= tokens.len) {
                                         $panic();
                                       }
                                       if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "termination") {
-                                        let _tmp$28;
+                                        let _tmp$29;
                                         if (2 >= tokens.len) {
                                           $panic();
                                         }
                                         if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "vid") {
-                                          _tmp$28 = true;
+                                          _tmp$29 = true;
                                         } else {
                                           if (2 >= tokens.len) {
                                             $panic();
                                           }
-                                          _tmp$28 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "vlan";
+                                          _tmp$29 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "vlan";
                                         }
-                                        _tmp$27 = _tmp$28;
+                                        _tmp$28 = _tmp$29;
                                       } else {
-                                        _tmp$27 = false;
+                                        _tmp$28 = false;
                                       }
-                                      _tmp$26 = _tmp$27;
+                                      _tmp$27 = _tmp$28;
                                     } else {
-                                      _tmp$26 = false;
+                                      _tmp$27 = false;
                                     }
-                                    _tmp$25 = _tmp$26;
+                                    _tmp$26 = _tmp$27;
                                   } else {
-                                    _tmp$25 = false;
+                                    _tmp$26 = false;
                                   }
-                                  if (_tmp$25) {
+                                  if (_tmp$26) {
                                     if (3 >= tokens.len) {
                                       $panic();
                                     }
@@ -4042,11 +4303,11 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                       iface.dot1q_line = line_number;
                                     }
                                   } else {
-                                    let _tmp$26;
+                                    let _tmp$27;
                                     if (head === "arp") {
-                                      let _tmp$27;
+                                      let _tmp$28;
                                       if (tokens.len >= 3) {
-                                        let _tmp$28;
+                                        let _tmp$29;
                                         if (1 >= tokens.len) {
                                           $panic();
                                         }
@@ -4054,19 +4315,19 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                           if (2 >= tokens.len) {
                                             $panic();
                                           }
-                                          _tmp$28 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "enable";
+                                          _tmp$29 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "enable";
                                         } else {
-                                          _tmp$28 = false;
+                                          _tmp$29 = false;
                                         }
-                                        _tmp$27 = _tmp$28;
+                                        _tmp$28 = _tmp$29;
                                       } else {
-                                        _tmp$27 = false;
+                                        _tmp$28 = false;
                                       }
-                                      _tmp$26 = _tmp$27;
+                                      _tmp$27 = _tmp$28;
                                     } else {
-                                      _tmp$26 = false;
+                                      _tmp$27 = false;
                                     }
-                                    if (_tmp$26) {
+                                    if (_tmp$27) {
                                       iface.arp_broadcast = true;
                                     } else {
                                       if (head === "mtu" && tokens.len >= 2) {
@@ -4082,22 +4343,22 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                           iface.mtu_line = line_number;
                                         }
                                       } else {
-                                        let _tmp$27;
+                                        let _tmp$28;
                                         if (head === "tcp") {
-                                          let _tmp$28;
+                                          let _tmp$29;
                                           if (tokens.len >= 3) {
                                             if (1 >= tokens.len) {
                                               $panic();
                                             }
-                                            _tmp$28 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "adjust-mss";
+                                            _tmp$29 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "adjust-mss";
                                           } else {
-                                            _tmp$28 = false;
+                                            _tmp$29 = false;
                                           }
-                                          _tmp$27 = _tmp$28;
+                                          _tmp$28 = _tmp$29;
                                         } else {
-                                          _tmp$27 = false;
+                                          _tmp$28 = false;
                                         }
-                                        if (_tmp$27) {
+                                        if (_tmp$28) {
                                           if (2 >= tokens.len) {
                                             $panic();
                                           }
@@ -4110,11 +4371,11 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                             iface.tcp_mss_line = line_number;
                                           }
                                         } else {
-                                          let _tmp$28;
+                                          let _tmp$29;
                                           if (head === "dhcp") {
-                                            let _tmp$29;
+                                            let _tmp$30;
                                             if (tokens.len >= 3) {
-                                              let _tmp$30;
+                                              let _tmp$31;
                                               if (1 >= tokens.len) {
                                                 $panic();
                                               }
@@ -4122,27 +4383,27 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                                 if (2 >= tokens.len) {
                                                   $panic();
                                                 }
-                                                _tmp$30 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "enable";
+                                                _tmp$31 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "enable";
                                               } else {
-                                                _tmp$30 = false;
+                                                _tmp$31 = false;
                                               }
-                                              _tmp$29 = _tmp$30;
+                                              _tmp$30 = _tmp$31;
                                             } else {
-                                              _tmp$29 = false;
+                                              _tmp$30 = false;
                                             }
-                                            _tmp$28 = _tmp$29;
+                                            _tmp$29 = _tmp$30;
                                           } else {
-                                            _tmp$28 = false;
+                                            _tmp$29 = false;
                                           }
-                                          if (_tmp$28) {
+                                          if (_tmp$29) {
                                             iface.dhcp_snooping_enable = true;
                                             iface.dhcp_snooping_line = line_number;
                                           } else {
-                                            let _tmp$29;
+                                            let _tmp$30;
                                             if (head === "dhcp") {
-                                              let _tmp$30;
+                                              let _tmp$31;
                                               if (tokens.len >= 3) {
-                                                let _tmp$31;
+                                                let _tmp$32;
                                                 if (1 >= tokens.len) {
                                                   $panic();
                                                 }
@@ -4150,31 +4411,31 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                                   if (2 >= tokens.len) {
                                                     $panic();
                                                   }
-                                                  _tmp$31 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "trust";
+                                                  _tmp$32 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "trust";
                                                 } else {
-                                                  _tmp$31 = false;
+                                                  _tmp$32 = false;
                                                 }
-                                                _tmp$30 = _tmp$31;
+                                                _tmp$31 = _tmp$32;
                                               } else {
-                                                _tmp$30 = false;
+                                                _tmp$31 = false;
                                               }
-                                              _tmp$29 = _tmp$30;
+                                              _tmp$30 = _tmp$31;
                                             } else {
-                                              _tmp$29 = false;
+                                              _tmp$30 = false;
                                             }
-                                            if (_tmp$29) {
+                                            if (_tmp$30) {
                                               iface.dhcp_snooping_trust = true;
                                             } else {
-                                              let _tmp$30;
+                                              let _tmp$31;
                                               if (head === "undo") {
-                                                let _tmp$31;
+                                                let _tmp$32;
                                                 if (tokens.len >= 4) {
-                                                  let _tmp$32;
+                                                  let _tmp$33;
                                                   if (1 >= tokens.len) {
                                                     $panic();
                                                   }
                                                   if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "dhcp") {
-                                                    let _tmp$33;
+                                                    let _tmp$34;
                                                     if (2 >= tokens.len) {
                                                       $panic();
                                                     }
@@ -4182,61 +4443,61 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                                       if (3 >= tokens.len) {
                                                         $panic();
                                                       }
-                                                      _tmp$33 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "enable";
+                                                      _tmp$34 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "enable";
                                                     } else {
-                                                      _tmp$33 = false;
+                                                      _tmp$34 = false;
                                                     }
-                                                    _tmp$32 = _tmp$33;
+                                                    _tmp$33 = _tmp$34;
                                                   } else {
-                                                    _tmp$32 = false;
+                                                    _tmp$33 = false;
                                                   }
-                                                  _tmp$31 = _tmp$32;
+                                                  _tmp$32 = _tmp$33;
                                                 } else {
-                                                  _tmp$31 = false;
+                                                  _tmp$32 = false;
                                                 }
-                                                _tmp$30 = _tmp$31;
+                                                _tmp$31 = _tmp$32;
                                               } else {
-                                                _tmp$30 = false;
+                                                _tmp$31 = false;
                                               }
-                                              if (_tmp$30) {
+                                              if (_tmp$31) {
                                                 iface.dhcp_snooping_enable = false;
                                                 iface.dhcp_snooping_line = 0;
                                               } else {
-                                                let _tmp$31;
+                                                let _tmp$32;
                                                 if (head === "port-security") {
-                                                  let _tmp$32;
+                                                  let _tmp$33;
                                                   if (tokens.len >= 2) {
                                                     if (1 >= tokens.len) {
                                                       $panic();
                                                     }
-                                                    _tmp$32 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "enable";
+                                                    _tmp$33 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "enable";
                                                   } else {
-                                                    _tmp$32 = false;
+                                                    _tmp$33 = false;
                                                   }
-                                                  _tmp$31 = _tmp$32;
+                                                  _tmp$32 = _tmp$33;
                                                 } else {
-                                                  _tmp$31 = false;
+                                                  _tmp$32 = false;
                                                 }
-                                                if (_tmp$31) {
+                                                if (_tmp$32) {
                                                   iface.port_security_enable = true;
                                                   iface.port_security_line = line_number;
                                                 } else {
-                                                  let _tmp$32;
+                                                  let _tmp$33;
                                                   if (head === "port-security") {
-                                                    let _tmp$33;
+                                                    let _tmp$34;
                                                     if (tokens.len >= 3) {
                                                       if (1 >= tokens.len) {
                                                         $panic();
                                                       }
-                                                      _tmp$33 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "max-mac-num";
+                                                      _tmp$34 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "max-mac-num";
                                                     } else {
-                                                      _tmp$33 = false;
+                                                      _tmp$34 = false;
                                                     }
-                                                    _tmp$32 = _tmp$33;
+                                                    _tmp$33 = _tmp$34;
                                                   } else {
-                                                    _tmp$32 = false;
+                                                    _tmp$33 = false;
                                                   }
-                                                  if (_tmp$32) {
+                                                  if (_tmp$33) {
                                                     if (2 >= tokens.len) {
                                                       $panic();
                                                     }
@@ -4251,11 +4512,11 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                                       iface.port_security_max_mac_line = line_number;
                                                     }
                                                   } else {
-                                                    let _tmp$33;
+                                                    let _tmp$34;
                                                     if (head === "port-security") {
-                                                      let _tmp$34;
+                                                      let _tmp$35;
                                                       if (tokens.len >= 3) {
-                                                        let _tmp$35;
+                                                        let _tmp$36;
                                                         if (1 >= tokens.len) {
                                                           $panic();
                                                         }
@@ -4263,19 +4524,19 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                                           if (2 >= tokens.len) {
                                                             $panic();
                                                           }
-                                                          _tmp$35 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "sticky";
+                                                          _tmp$36 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[2]) === "sticky";
                                                         } else {
-                                                          _tmp$35 = false;
+                                                          _tmp$36 = false;
                                                         }
-                                                        _tmp$34 = _tmp$35;
+                                                        _tmp$35 = _tmp$36;
                                                       } else {
-                                                        _tmp$34 = false;
+                                                        _tmp$35 = false;
                                                       }
-                                                      _tmp$33 = _tmp$34;
+                                                      _tmp$34 = _tmp$35;
                                                     } else {
-                                                      _tmp$33 = false;
+                                                      _tmp$34 = false;
                                                     }
-                                                    if (_tmp$33) {
+                                                    if (_tmp$34) {
                                                       iface.port_security_sticky = true;
                                                       iface.port_security_sticky_line = line_number;
                                                     } else {
@@ -4283,35 +4544,35 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                                         iface.shutdown = true;
                                                         iface.shutdown_line = line_number;
                                                       } else {
-                                                        let _tmp$34;
+                                                        let _tmp$35;
                                                         if (head === "undo") {
-                                                          let _tmp$35;
+                                                          let _tmp$36;
                                                           if (tokens.len >= 2) {
                                                             if (1 >= tokens.len) {
                                                               $panic();
                                                             }
-                                                            _tmp$35 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "shutdown";
+                                                            _tmp$36 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "shutdown";
                                                           } else {
-                                                            _tmp$35 = false;
+                                                            _tmp$36 = false;
                                                           }
-                                                          _tmp$34 = _tmp$35;
+                                                          _tmp$35 = _tmp$36;
                                                         } else {
-                                                          _tmp$34 = false;
+                                                          _tmp$35 = false;
                                                         }
-                                                        if (_tmp$34) {
+                                                        if (_tmp$35) {
                                                           iface.shutdown = false;
                                                           iface.shutdown_line = 0;
                                                         } else {
-                                                          let _tmp$35;
+                                                          let _tmp$36;
                                                           if (head === "undo") {
-                                                            let _tmp$36;
+                                                            let _tmp$37;
                                                             if (tokens.len >= 4) {
-                                                              let _tmp$37;
+                                                              let _tmp$38;
                                                               if (1 >= tokens.len) {
                                                                 $panic();
                                                               }
                                                               if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "dhcp") {
-                                                                let _tmp$38;
+                                                                let _tmp$39;
                                                                 if (2 >= tokens.len) {
                                                                   $panic();
                                                                 }
@@ -4319,36 +4580,36 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                                                   if (3 >= tokens.len) {
                                                                     $panic();
                                                                   }
-                                                                  _tmp$38 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "relay";
+                                                                  _tmp$39 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "relay";
                                                                 } else {
-                                                                  _tmp$38 = false;
+                                                                  _tmp$39 = false;
                                                                 }
-                                                                _tmp$37 = _tmp$38;
+                                                                _tmp$38 = _tmp$39;
                                                               } else {
-                                                                _tmp$37 = false;
+                                                                _tmp$38 = false;
                                                               }
-                                                              _tmp$36 = _tmp$37;
+                                                              _tmp$37 = _tmp$38;
                                                             } else {
-                                                              _tmp$36 = false;
+                                                              _tmp$37 = false;
                                                             }
-                                                            _tmp$35 = _tmp$36;
+                                                            _tmp$36 = _tmp$37;
                                                           } else {
-                                                            _tmp$35 = false;
+                                                            _tmp$36 = false;
                                                           }
-                                                          if (_tmp$35) {
+                                                          if (_tmp$36) {
                                                             iface.dhcp_select_relay = false;
                                                             iface.dhcp_select_relay_line = 0;
                                                           } else {
-                                                            let _tmp$36;
+                                                            let _tmp$37;
                                                             if (head === "undo") {
-                                                              let _tmp$37;
+                                                              let _tmp$38;
                                                               if (tokens.len >= 5) {
-                                                                let _tmp$38;
+                                                                let _tmp$39;
                                                                 if (1 >= tokens.len) {
                                                                   $panic();
                                                                 }
                                                                 if (_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[1]) === "dhcp") {
-                                                                  let _tmp$39;
+                                                                  let _tmp$40;
                                                                   if (2 >= tokens.len) {
                                                                     $panic();
                                                                   }
@@ -4356,30 +4617,30 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                                                     if (3 >= tokens.len) {
                                                                       $panic();
                                                                     }
-                                                                    _tmp$39 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "server-ip";
+                                                                    _tmp$40 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(tokens.buf[3]) === "server-ip";
                                                                   } else {
-                                                                    _tmp$39 = false;
+                                                                    _tmp$40 = false;
                                                                   }
-                                                                  _tmp$38 = _tmp$39;
+                                                                  _tmp$39 = _tmp$40;
                                                                 } else {
-                                                                  _tmp$38 = false;
+                                                                  _tmp$39 = false;
                                                                 }
-                                                                _tmp$37 = _tmp$38;
+                                                                _tmp$38 = _tmp$39;
                                                               } else {
-                                                                _tmp$37 = false;
+                                                                _tmp$38 = false;
                                                               }
-                                                              _tmp$36 = _tmp$37;
+                                                              _tmp$37 = _tmp$38;
                                                             } else {
-                                                              _tmp$36 = false;
+                                                              _tmp$37 = false;
                                                             }
-                                                            if (_tmp$36) {
+                                                            if (_tmp$37) {
                                                               const kept = new _M0TPB5ArrayGUsiEE([], 0);
                                                               const _bind$3 = iface.dhcp_relay_servers;
                                                               const _bind$4 = _bind$3.len;
                                                               const _bind$5 = _bind$3.buf;
-                                                              let _tmp$37 = 0;
+                                                              let _tmp$38 = 0;
                                                               while (true) {
-                                                                const _ = _tmp$37;
+                                                                const _ = _tmp$38;
                                                                 if (_ < _bind$4) {
                                                                   const _foreach_element = _bind$5[_];
                                                                   const _server_text = _foreach_element._0;
@@ -4391,7 +4652,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
                                                                   if (!(_server_text === _p$2)) {
                                                                     _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(kept, { _0: _server_text, _1: _server_line });
                                                                   }
-                                                                  _tmp$37 = _ + 1 | 0;
+                                                                  _tmp$38 = _ + 1 | 0;
                                                                   continue;
                                                                 } else {
                                                                   break;
@@ -4433,7 +4694,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__config(text) {
       break;
     }
   }
-  return new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor12ParsedConfig(vlans, interfaces, ospf_networks, ospf_interface_areas, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, vrrp_entries, stp_priorities, nat_groups, nat_outbounds, snmp_default_communities, telnet_line, vty_auth_modes, local_user_count, route_policies_defined, route_policies_with_node, ip_prefixes_defined, route_policy_refs, ip_prefix_refs, dhcp_snooping_global, dhcp_snooping_global_line, stelnet_line, ssh_users, rsa_key_line, vty_protocols);
+  return new _M0TP215pharaoh2007100118vrp_2dlab_2ddoctor12ParsedConfig(vlans, interfaces, ospf_networks, ospf_interface_areas, ospf_processes, global_router_ids, acl_rule_wildcards, static_routes, acls_defined, acl_refs, dhcp_enabled, dhcp_pools, dhcp_global_ifaces, bgp_local_as, bgp_line, bgp_peers, bgp_networks, vrrp_entries, stp_priorities, nat_groups, nat_outbounds, snmp_default_communities, telnet_line, vty_auth_modes, local_user_count, route_policies_defined, route_policies_with_node, ip_prefixes_defined, route_policy_refs, ip_prefix_refs, dhcp_snooping_global, dhcp_snooping_global_line, stelnet_line, ssh_users, rsa_key_line, vty_protocols);
 }
 function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13comes__before(a, b) {
   return a.line !== b.line ? a.line < b.line : _M0IP215pharaoh2007100118vrp_2dlab_2ddoctor8SeverityPB2Eq5equal(a.severity, 0) && _M0IP215pharaoh2007100118vrp_2dlab_2ddoctor8SeverityPB2Eq5equal(b.severity, 1);
@@ -4731,6 +4992,140 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor16check__acl__refs(config, d
     }
   }
 }
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10ipv4__text(value) {
+  if (16777216n === 0n) {
+    $panic();
+  }
+  const a = BigInt.asUintN(64, BigInt.asIntN(64, value) / BigInt.asIntN(64, 16777216n));
+  if (16777216n === 0n) {
+    $panic();
+  }
+  const _tmp = BigInt.asUintN(64, BigInt.asIntN(64, value) % BigInt.asIntN(64, 16777216n));
+  if (65536n === 0n) {
+    $panic();
+  }
+  const b = BigInt.asUintN(64, BigInt.asIntN(64, _tmp) / BigInt.asIntN(64, 65536n));
+  if (65536n === 0n) {
+    $panic();
+  }
+  const _tmp$2 = BigInt.asUintN(64, BigInt.asIntN(64, value) % BigInt.asIntN(64, 65536n));
+  if (256n === 0n) {
+    $panic();
+  }
+  const c = BigInt.asUintN(64, BigInt.asIntN(64, _tmp$2) / BigInt.asIntN(64, 256n));
+  if (256n === 0n) {
+    $panic();
+  }
+  const d = BigInt.asUintN(64, BigInt.asIntN(64, value) % BigInt.asIntN(64, 256n));
+  const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  _M0MPB13StringBuilder13write__objectGlE(_string_builder, a);
+  const _p = ".";
+  _string_builder.val = `${_string_builder.val}${_p}`;
+  _M0MPB13StringBuilder13write__objectGlE(_string_builder, b);
+  const _p$2 = ".";
+  _string_builder.val = `${_string_builder.val}${_p$2}`;
+  _M0MPB13StringBuilder13write__objectGlE(_string_builder, c);
+  const _p$3 = ".";
+  _string_builder.val = `${_string_builder.val}${_p$3}`;
+  _M0MPB13StringBuilder13write__objectGlE(_string_builder, d);
+  return _string_builder.val;
+}
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor21check__acl__wildcards(config, diagnostics) {
+  const _bind = config.acl_rule_wildcards;
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const _foreach_element = _bind$3[_];
+      const _direction = _foreach_element._0;
+      const _addr_text = _foreach_element._1;
+      const _wildcard_text = _foreach_element._2;
+      const _line = _foreach_element._3;
+      _L: {
+        const _bind$4 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11parse__ipv4(_wildcard_text);
+        let wildcard;
+        if (_bind$4 === undefined) {
+          break _L;
+        } else {
+          const _Some = _bind$4;
+          wildcard = _Some;
+        }
+        if (BigInt.asUintN(64, wildcard) === BigInt.asUintN(64, 4294967295n)) {
+          break _L;
+        }
+        const _bind$5 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor16mask__to__prefix(_wildcard_text);
+        let prefix;
+        if (_bind$5 === undefined) {
+          break _L;
+        } else {
+          const _Some = _bind$5;
+          prefix = _Some;
+        }
+        if (prefix < 8) {
+          break _L;
+        }
+        const correct = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10ipv4__text(BigInt.asUintN(64, 4294967295n - wildcard));
+        const direction_cn = _direction === "source" ? "源" : "目的";
+        let suggested_addr = _addr_text;
+        let addr_note = "";
+        const _bind$6 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11parse__ipv4(_addr_text);
+        if (_bind$6 === undefined) {
+        } else {
+          const _Some = _bind$6;
+          const _addr = _Some;
+          const network = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11network__of(_addr, prefix);
+          if (BigInt.asUintN(64, network) !== BigInt.asUintN(64, _addr)) {
+            suggested_addr = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10ipv4__text(network);
+            const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+            const _p = "地址也要写成网段地址 ";
+            _string_builder.val = `${_string_builder.val}${_p}`;
+            _M0MPB13StringBuilder13write__objectGsE(_string_builder, suggested_addr);
+            const _p$2 = "，不要写主机地址。";
+            _string_builder.val = `${_string_builder.val}${_p$2}`;
+            addr_note = _string_builder.val;
+          }
+        }
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "ACL 规则的";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, direction_cn);
+        const _p$2 = "地址 ";
+        _string_builder.val = `${_string_builder.val}${_p$2}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _addr_text);
+        const _p$3 = " 后面跟的 ";
+        _string_builder.val = `${_string_builder.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _wildcard_text);
+        const _p$4 = " 是子网掩码的写法，但 ACL 里要写通配符（反掩码）：0 表示必须匹配、1 表示不管，正好和掩码反着。这样写规则实际匹配的范围完全变样，该拦的拦不住、该放的放不了。";
+        _string_builder.val = `${_string_builder.val}${_p$4}`;
+        const _tmp$2 = _string_builder.val;
+        const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$5 = "把通配符改成 ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$5}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, correct);
+        const _p$6 = "：";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$6}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _direction);
+        const _p$7 = " ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$7}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, suggested_addr);
+        const _p$8 = " ";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$8}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, correct);
+        const _p$9 = "。";
+        _string_builder$2.val = `${_string_builder$2.val}${_p$9}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, addr_note);
+        _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_line, _tmp$2, _string_builder$2.val));
+        break _L;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
 function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10check__bgp(config, diagnostics) {
   const _bind = config.bgp_peers;
   const _bind$2 = _bind.len;
@@ -4986,6 +5381,179 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11check__dhcp(config, diagno
     }
   }
 }
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor21check__dhcp__excluded(config, diagnostics) {
+  const _bind = config.dhcp_pools;
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const pool = _bind$3[_];
+      _L: {
+        if (BigInt.asIntN(64, pool.network_value) < BigInt.asIntN(64, 0n) || (pool.prefix < 0 || pool.prefix > 32)) {
+          break _L;
+        }
+        const pool_net = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11network__of(pool.network_value, pool.prefix);
+        const _p = pool.prefix;
+        const pool_end = BigInt.asUintN(64, BigInt.asUintN(64, pool_net + BigInt.asUintN(64, 1n << BigInt(32 - _p & 63))) - 1n);
+        const _bind$4 = pool.excluded_ranges;
+        const _bind$5 = _bind$4.len;
+        const _bind$6 = _bind$4.buf;
+        let _tmp$2 = 0;
+        while (true) {
+          const _$2 = _tmp$2;
+          if (_$2 < _bind$5) {
+            const _foreach_element = _bind$6[_$2];
+            const _start_text = _foreach_element._0;
+            const _end_text = _foreach_element._1;
+            const _line = _foreach_element._2;
+            _L$2: {
+              _L$3: {
+                const _bind$7 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11parse__ipv4(_start_text);
+                const _bind$8 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11parse__ipv4(_end_text);
+                if (_bind$7 === undefined) {
+                  break _L$3;
+                } else {
+                  const _Some = _bind$7;
+                  const _start_v = _Some;
+                  if (_bind$8 === undefined) {
+                    break _L$3;
+                  } else {
+                    const _Some$2 = _bind$8;
+                    const _end_v = _Some$2;
+                    let range_text;
+                    if (_start_text === _end_text) {
+                      range_text = _start_text;
+                    } else {
+                      const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                      _M0MPB13StringBuilder13write__objectGsE(_string_builder, _start_text);
+                      const _p$2 = " - ";
+                      _string_builder.val = `${_string_builder.val}${_p$2}`;
+                      _M0MPB13StringBuilder13write__objectGsE(_string_builder, _end_text);
+                      range_text = _string_builder.val;
+                    }
+                    if (BigInt.asIntN(64, _start_v) > BigInt.asIntN(64, _end_v)) {
+                      const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                      const _p$2 = "地址池 ";
+                      _string_builder.val = `${_string_builder.val}${_p$2}`;
+                      _M0MPB13StringBuilder13write__objectGsE(_string_builder, pool.name);
+                      const _p$3 = " 的 excluded-ip-address 起始地址 ";
+                      _string_builder.val = `${_string_builder.val}${_p$3}`;
+                      _M0MPB13StringBuilder13write__objectGsE(_string_builder, _start_text);
+                      const _p$4 = " 比结束地址 ";
+                      _string_builder.val = `${_string_builder.val}${_p$4}`;
+                      _M0MPB13StringBuilder13write__objectGsE(_string_builder, _end_text);
+                      const _p$5 = " 还大，起止写反了，这条排除不生效，网关这类该留出来的地址可能被分给终端撞车。";
+                      _string_builder.val = `${_string_builder.val}${_p$5}`;
+                      const _tmp$3 = _string_builder.val;
+                      const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                      const _p$6 = "改成 excluded-ip-address ";
+                      _string_builder$2.val = `${_string_builder$2.val}${_p$6}`;
+                      _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _end_text);
+                      const _p$7 = " ";
+                      _string_builder$2.val = `${_string_builder$2.val}${_p$7}`;
+                      _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _start_text);
+                      _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_line, _tmp$3, _string_builder$2.val));
+                    } else {
+                      if (BigInt.asIntN(64, _start_v) < BigInt.asIntN(64, pool_net) || BigInt.asIntN(64, _end_v) > BigInt.asIntN(64, pool_end)) {
+                        let fix;
+                        if (pool.prefix <= 30) {
+                          const example_lo = BigInt.asUintN(64, pool_net + 1n);
+                          let example_hi = BigInt.asUintN(64, pool_net + 10n);
+                          if (BigInt.asIntN(64, example_hi) > BigInt.asIntN(64, BigInt.asUintN(64, pool_end - 1n))) {
+                            example_hi = BigInt.asUintN(64, pool_end - 1n);
+                          }
+                          if (BigInt.asIntN(64, example_hi) < BigInt.asIntN(64, example_lo)) {
+                            example_hi = example_lo;
+                          }
+                          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                          const _p$2 = "把排除范围改到地址池网段 ";
+                          _string_builder.val = `${_string_builder.val}${_p$2}`;
+                          _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10ipv4__text(pool_net));
+                          const _p$3 = "/";
+                          _string_builder.val = `${_string_builder.val}${_p$3}`;
+                          _M0MPB13StringBuilder13write__objectGiE(_string_builder, pool.prefix);
+                          const _p$4 = " 里面，如 excluded-ip-address ";
+                          _string_builder.val = `${_string_builder.val}${_p$4}`;
+                          _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10ipv4__text(example_lo));
+                          const _p$5 = " ";
+                          _string_builder.val = `${_string_builder.val}${_p$5}`;
+                          _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10ipv4__text(example_hi));
+                          const _p$6 = "（一般排除网关和服务器占用的那一段）";
+                          _string_builder.val = `${_string_builder.val}${_p$6}`;
+                          fix = _string_builder.val;
+                        } else {
+                          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                          const _p$2 = "把排除范围改到地址池网段 ";
+                          _string_builder.val = `${_string_builder.val}${_p$2}`;
+                          _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10ipv4__text(pool_net));
+                          const _p$3 = "/";
+                          _string_builder.val = `${_string_builder.val}${_p$3}`;
+                          _M0MPB13StringBuilder13write__objectGiE(_string_builder, pool.prefix);
+                          const _p$4 = " 里面";
+                          _string_builder.val = `${_string_builder.val}${_p$4}`;
+                          fix = _string_builder.val;
+                        }
+                        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+                        const _p$2 = "地址池 ";
+                        _string_builder.val = `${_string_builder.val}${_p$2}`;
+                        _M0MPB13StringBuilder13write__objectGsE(_string_builder, pool.name);
+                        const _p$3 = " 的 excluded-ip-address ";
+                        _string_builder.val = `${_string_builder.val}${_p$3}`;
+                        _M0MPB13StringBuilder13write__objectGsE(_string_builder, range_text);
+                        const _p$4 = " 不在地址池网段 ";
+                        _string_builder.val = `${_string_builder.val}${_p$4}`;
+                        _M0MPB13StringBuilder13write__objectGsE(_string_builder, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10ipv4__text(pool_net));
+                        const _p$5 = "/";
+                        _string_builder.val = `${_string_builder.val}${_p$5}`;
+                        _M0MPB13StringBuilder13write__objectGiE(_string_builder, pool.prefix);
+                        const _p$6 = " 里面。这条排除不生效，该留出来的地址（网关、服务器）照样可能被分给终端，地址撞车就上不了网。";
+                        _string_builder.val = `${_string_builder.val}${_p$6}`;
+                        _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_line, _string_builder.val, fix));
+                      }
+                    }
+                  }
+                }
+                break _L$2;
+              }
+              const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+              const _p$2 = "地址池 ";
+              _string_builder.val = `${_string_builder.val}${_p$2}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder, pool.name);
+              const _p$3 = " 的 excluded-ip-address ";
+              _string_builder.val = `${_string_builder.val}${_p$3}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder, _start_text);
+              const _p$4 = " ";
+              _string_builder.val = `${_string_builder.val}${_p$4}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder, _end_text);
+              const _p$5 = " 里有不是合法 IPv4 的地址，这条排除不生效。";
+              _string_builder.val = `${_string_builder.val}${_p$5}`;
+              const _tmp$3 = _string_builder.val;
+              const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+              const _p$6 = "改成 excluded-ip-address 起始IP 结束IP，如 excluded-ip-address ";
+              _string_builder$2.val = `${_string_builder$2.val}${_p$6}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10ipv4__text(BigInt.asUintN(64, pool_net + 1n)));
+              const _p$7 = " ";
+              _string_builder$2.val = `${_string_builder$2.val}${_p$7}`;
+              _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10ipv4__text(BigInt.asUintN(64, pool_net + 10n)));
+              _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_line, _tmp$3, _string_builder$2.val));
+            }
+            _tmp$2 = _$2 + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        break _L;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
 function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18check__dhcp__relay(config, diagnostics) {
   const _bind = config.interfaces;
   const _bind$2 = _bind.len;
@@ -5230,12 +5798,12 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor20check__duplicate__ip(confi
 }
 function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__of(name) {
   const lower = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12lower__ascii(name);
-  if (lower.length <= _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1774.length) {
+  if (lower.length <= _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1930.length) {
     return -1;
   }
   const chars = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(lower);
-  const prefix_chars = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1774);
-  const _bind = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1774.length;
+  const prefix_chars = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor9chars__of(_M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1930);
+  const _bind = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1930.length;
   let _tmp = 0;
   while (true) {
     const i = _tmp;
@@ -5257,7 +5825,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__of(name) {
     }
   }
   const rest = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-  const _bind$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1774.length;
+  const _bind$2 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor18eth__trunk__id__ofN6prefixS1930.length;
   const _bind$3 = chars.len;
   let _tmp$2 = _bind$2;
   while (true) {
@@ -5474,6 +6042,98 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor35check__eth__trunk__and__de
         break _L;
       }
       _tmp$2 = i + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor28check__link__type__conflicts(config, diagnostics) {
+  const _bind = config.interfaces;
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const iface = _bind$3[_];
+      if (iface.link_type === "access") {
+        if (iface.allow_all || iface.allow_pass.len > 0) {
+          let vlan;
+          if (iface.allow_pass.len > 0) {
+            const _bind$4 = iface.allow_pass;
+            if (0 >= _bind$4.len) {
+              $panic();
+            }
+            vlan = _bind$4.buf[0];
+          } else {
+            vlan = 10;
+          }
+          const _tmp$2 = iface.allow_pass_line;
+          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p = "接口 ";
+          _string_builder.val = `${_string_builder.val}${_p}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder, iface.name);
+          const _p$2 = " 是 access 口（port link-type access），却配了 port trunk allow-pass。allow-pass 是 trunk 口的命令，在 access 口上不生效，这个口只能通 port default vlan 指定的那一个 VLAN，其他 VLAN 的流量到这里就被拦下了。";
+          _string_builder.val = `${_string_builder.val}${_p$2}`;
+          const _tmp$3 = _string_builder.val;
+          const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$3 = "二选一：这个口要接终端就删掉 port trunk allow-pass，敲 port default vlan ";
+          _string_builder$2.val = `${_string_builder$2.val}${_p$3}`;
+          _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, vlan);
+          const _p$4 = "；要接交换机就先敲 port link-type trunk 再配 allow-pass";
+          _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+          _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_tmp$2, _tmp$3, _string_builder$2.val));
+        }
+        if (iface.pvid_vlan > 0) {
+          const _tmp$2 = iface.pvid_line;
+          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p = "接口 ";
+          _string_builder.val = `${_string_builder.val}${_p}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder, iface.name);
+          const _p$2 = " 是 access 口（port link-type access），却配了 port trunk pvid vlan ";
+          _string_builder.val = `${_string_builder.val}${_p$2}`;
+          _M0MPB13StringBuilder13write__objectGiE(_string_builder, iface.pvid_vlan);
+          const _p$3 = "。pvid 是 trunk/hybrid 口的命令，在 access 口上不生效，不带标签的帧还是进 port default vlan 指定的 VLAN。";
+          _string_builder.val = `${_string_builder.val}${_p$3}`;
+          const _tmp$3 = _string_builder.val;
+          const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$4 = "二选一：接终端就删掉 port trunk pvid，敲 port default vlan ";
+          _string_builder$2.val = `${_string_builder$2.val}${_p$4}`;
+          _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, iface.pvid_vlan);
+          const _p$5 = "；接交换机就先敲 port link-type trunk";
+          _string_builder$2.val = `${_string_builder$2.val}${_p$5}`;
+          _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_tmp$2, _tmp$3, _string_builder$2.val));
+        }
+      } else {
+        if (iface.link_type === "trunk" && iface.default_vlan > 0) {
+          const _tmp$2 = iface.default_vlan_line;
+          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p = "接口 ";
+          _string_builder.val = `${_string_builder.val}${_p}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder, iface.name);
+          const _p$2 = " 是 trunk 口（port link-type trunk），却配了 port default vlan ";
+          _string_builder.val = `${_string_builder.val}${_p$2}`;
+          _M0MPB13StringBuilder13write__objectGiE(_string_builder, iface.default_vlan);
+          const _p$3 = "。default vlan 是 access 口的命令，在 trunk 口上不生效，VLAN ";
+          _string_builder.val = `${_string_builder.val}${_p$3}`;
+          _M0MPB13StringBuilder13write__objectGiE(_string_builder, iface.default_vlan);
+          const _p$4 = " 没写进 allow-pass 的话照样过不去。";
+          _string_builder.val = `${_string_builder.val}${_p$4}`;
+          const _tmp$3 = _string_builder.val;
+          const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$5 = "二选一：接交换机就删掉 port default vlan，敲 port trunk allow-pass vlan ";
+          _string_builder$2.val = `${_string_builder$2.val}${_p$5}`;
+          _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, iface.default_vlan);
+          const _p$6 = "（不带标签的帧归哪个 VLAN 用 port trunk pvid vlan ";
+          _string_builder$2.val = `${_string_builder$2.val}${_p$6}`;
+          _M0MPB13StringBuilder13write__objectGiE(_string_builder$2, iface.default_vlan);
+          const _p$7 = "）；接终端就先敲 port link-type access";
+          _string_builder$2.val = `${_string_builder$2.val}${_p$7}`;
+          _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(_tmp$2, _tmp$3, _string_builder$2.val));
+        }
+      }
+      _tmp = _ + 1 | 0;
       continue;
     } else {
       return;
@@ -5935,6 +6595,104 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11check__ospf(config, diagno
         _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13warning__diag(_line, _string_builder.val, "统一成一种：要么只用 network 宣告，要么接口区域号和拓扑一致"));
       }
       _tmp$3 = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor22check__one__router__id(id_text, line, where_used, diagnostics) {
+  const _bind = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11parse__ipv4(id_text);
+  if (_bind === undefined) {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    _M0MPB13StringBuilder13write__objectGsE(_string_builder, where_used);
+    const _p = "「";
+    _string_builder.val = `${_string_builder.val}${_p}`;
+    _M0MPB13StringBuilder13write__objectGsE(_string_builder, id_text);
+    const _p$2 = "」格式不对。router-id 长得像 IP 地址，要写四段 0-255 的数字，如 1.1.1.1。";
+    _string_builder.val = `${_string_builder.val}${_p$2}`;
+    _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(line, _string_builder.val, "改成 router-id 1.1.1.1 这种写法（每台设备写不同的，如 2.2.2.2）"));
+    return;
+  } else {
+    const _Some = _bind;
+    const _value = _Some;
+    if (16777216n === 0n) {
+      $panic();
+    }
+    const first_octet = BigInt.asUintN(64, BigInt.asIntN(64, _value) / BigInt.asIntN(64, 16777216n));
+    if (BigInt.asUintN(64, _value) === BigInt.asUintN(64, 0n) || (BigInt.asUintN(64, _value) === BigInt.asUintN(64, 4294967295n) || BigInt.asIntN(64, first_octet) >= BigInt.asIntN(64, 224n) && BigInt.asIntN(64, first_octet) <= BigInt.asIntN(64, 239n))) {
+      const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder, where_used);
+      const _p = " ";
+      _string_builder.val = `${_string_builder.val}${_p}`;
+      _M0MPB13StringBuilder13write__objectGsE(_string_builder, id_text);
+      const _p$2 = " 是 0.0.0.0、组播或广播地址，这类地址不能当 router-id，OSPF 进程起不来或邻居建不起来。";
+      _string_builder.val = `${_string_builder.val}${_p$2}`;
+      _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor11error__diag(line, _string_builder.val, "改成 router-id 1.1.1.1 这种普通单播地址（每台设备写不同的，如 2.2.2.2）"));
+      return;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor23check__ospf__router__id(config, diagnostics) {
+  const _bind = config.global_router_ids;
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const _foreach_element = _bind$3[_];
+      const _id_text = _foreach_element._0;
+      const _line = _foreach_element._1;
+      _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor22check__one__router__id(_id_text, _line, "全局 router id", diagnostics);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$4 = config.ospf_processes;
+  const _bind$5 = _bind$4.len;
+  const _bind$6 = _bind$4.buf;
+  let _tmp$2 = 0;
+  while (true) {
+    const _ = _tmp$2;
+    if (_ < _bind$5) {
+      const process = _bind$6[_];
+      const _p = process.router_id_text;
+      const _p$2 = "";
+      if (!(_p === _p$2)) {
+        const _tmp$3 = process.router_id_text;
+        const _tmp$4 = process.router_id_line;
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p$3 = "OSPF 进程 ";
+        _string_builder.val = `${_string_builder.val}${_p$3}`;
+        _M0MPB13StringBuilder13write__objectGsE(_string_builder, process.process_id);
+        const _p$4 = " 的 router-id";
+        _string_builder.val = `${_string_builder.val}${_p$4}`;
+        _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor22check__one__router__id(_tmp$3, _tmp$4, _string_builder.val, diagnostics);
+      } else {
+        if (config.global_router_ids.len === 0) {
+          const _tmp$3 = process.line;
+          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$3 = "配了 OSPF 进程 ";
+          _string_builder.val = `${_string_builder.val}${_p$3}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder, process.process_id);
+          const _p$4 = "，但没写 router-id（全局 router id 也没有）。设备会自己挑一个接口 IP 当 ID，接口 down 或设备重启后 ID 可能变，邻居关系跟着震荡，实验拓扑里要求的 ID 也对不上。";
+          _string_builder.val = `${_string_builder.val}${_p$4}`;
+          const _tmp$4 = _string_builder.val;
+          const _string_builder$2 = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+          const _p$5 = "进 ospf ";
+          _string_builder$2.val = `${_string_builder$2.val}${_p$5}`;
+          _M0MPB13StringBuilder13write__objectGsE(_string_builder$2, process.process_id);
+          const _p$6 = " 敲 router-id 1.1.1.1（每台设备写不同的，如 2.2.2.2），或在 system-view 敲 router id 1.1.1.1";
+          _string_builder$2.val = `${_string_builder$2.val}${_p$6}`;
+          _M0MPC15array5Array4pushGRP215pharaoh2007100118vrp_2dlab_2ddoctor10DiagnosticE(diagnostics, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13warning__diag(_tmp$3, _tmp$4, _string_builder$2.val));
+        }
+      }
+      _tmp$2 = _ + 1 | 0;
       continue;
     } else {
       return;
@@ -6416,7 +7174,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10check__stp(config, diagnos
       const _where_used = _foreach_element._0;
       const _value = _foreach_element._1;
       const _line = _foreach_element._2;
-      const is_port = _M0MPC16string6String8contains(_where_used, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10check__stpN6recordS2097);
+      const is_port = _M0MPC16string6String8contains(_where_used, _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10check__stpN6recordS2298);
       const step = is_port ? 16 : 4096;
       const max_value = is_port ? 240 : 61440;
       if (_value < 0 || (_value > max_value || (_value % step | 0) !== 0)) {
@@ -6462,7 +7220,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__parts(name) 
     }
   }
   if (dot <= 0 || dot >= (chars.len - 1 | 0)) {
-    return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS2113;
+    return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS2314;
   }
   const parent = _M0MPB13StringBuilder21StringBuilder_2einner(8);
   const _bind$2 = dot;
@@ -6499,7 +7257,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__parts(name) 
   }
   const _bind$5 = _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor10parse__int(suffix.val);
   if (_bind$5 === undefined) {
-    return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS2114;
+    return _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor19subinterface__partsN5tupleS2315;
   } else {
     const _Some = _bind$5;
     const _id = _Some;
@@ -7299,6 +8057,10 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13check__config(text) {
   _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor20check__route__policy(config, diagnostics);
   _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor31check__snooping__port__security(config, diagnostics);
   _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor17check__ssh__login(config, diagnostics);
+  _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor28check__link__type__conflicts(config, diagnostics);
+  _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor21check__acl__wildcards(config, diagnostics);
+  _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor23check__ospf__router__id(config, diagnostics);
+  _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor21check__dhcp__excluded(config, diagnostics);
   _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor17sort__diagnostics(diagnostics);
   return diagnostics;
 }
@@ -7975,7 +8737,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intent(text) {
               if (2 >= tokens.len) {
                 $panic();
               }
-              if (_M0MPC16string6String8contains(tokens.buf[2], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intentN6recordS2434)) {
+              if (_M0MPC16string6String8contains(tokens.buf[2], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intentN6recordS2635)) {
                 const parts = new _M0TPB5ArrayGsE([], 0);
                 let cur = _M0MPB13StringBuilder21StringBuilder_2einner(8);
                 if (2 >= tokens.len) {
@@ -8053,7 +8815,7 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intent(text) {
               if (1 >= tokens.len) {
                 $panic();
               }
-              if (_M0MPC16string6String8contains(tokens.buf[1], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intentN6recordS2435)) {
+              if (_M0MPC16string6String8contains(tokens.buf[1], _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor13parse__intentN6recordS2636)) {
                 const parts = new _M0TPB5ArrayGsE([], 0);
                 let cur = _M0MPB13StringBuilder21StringBuilder_2einner(8);
                 if (1 >= tokens.len) {
@@ -8259,5 +9021,5 @@ function _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14intent__report(config_text
   return out.val;
 }
 (() => {
-  _M0FP415pharaoh2007100118vrp_2dlab_2ddoctor3cmd3web13register__api((text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12report__json(text), (text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor6report(text), () => "#\nsysname SW1\n#\nvlan batch 10 20\n#\ninterface GigabitEthernet0/0/1\n port link-type access\n port default vlan 10\n#\ninterface GigabitEthernet0/0/2\n port link-type access\n port default vlan 30\n#\ninterface GigabitEthernet0/0/24\n port link-type trunk\n#\ninterface Vlanif10\n ip address 192.168.10.1 255.255.255.0\n shutdown\n#\ninterface Vlanif20\n ip address 192.168.10.2 24\n#\nreturn\n", () => "0.6.0", (a_text, b_text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor16topology__report(a_text, b_text), (config_text, intent_text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14intent__report(config_text, intent_text), (a_text, b_text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14topology__json(a_text, b_text), (config_text, intent_text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12intent__json(config_text, intent_text));
+  _M0FP415pharaoh2007100118vrp_2dlab_2ddoctor3cmd3web13register__api((text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12report__json(text), (text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor6report(text), () => "#\nsysname SW1\n#\nvlan batch 10 20\n#\ninterface GigabitEthernet0/0/1\n port link-type access\n port default vlan 10\n#\ninterface GigabitEthernet0/0/2\n port link-type access\n port default vlan 30\n#\ninterface GigabitEthernet0/0/24\n port link-type trunk\n#\ninterface Vlanif10\n ip address 192.168.10.1 255.255.255.0\n shutdown\n#\ninterface Vlanif20\n ip address 192.168.10.2 24\n#\nreturn\n", () => "0.7.0", (a_text, b_text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor16topology__report(a_text, b_text), (config_text, intent_text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14intent__report(config_text, intent_text), (a_text, b_text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor14topology__json(a_text, b_text), (config_text, intent_text) => _M0FP215pharaoh2007100118vrp_2dlab_2ddoctor12intent__json(config_text, intent_text));
 })();

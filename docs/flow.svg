@@ -47,7 +47,7 @@
     <circle cx="516" cy="162" r="17" fill="url(#accent)"/>
     <text x="516" y="168" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">3</text>
     <text x="544" y="169" font-size="18" font-weight="700" fill="#17211f">逐行检查</text>
-    <text x="502" y="202" font-size="13.5" fill="#43514d">21 类单机检查</text>
+    <text x="502" y="202" font-size="13.5" fill="#43514d">25 类单机检查</text>
     <text x="502" y="224" font-size="13.5" fill="#43514d">双机对比 / 意图对照</text>
     <text x="502" y="246" font-size="13.5" fill="#5f6f69">拿不准只报提醒</text>
 

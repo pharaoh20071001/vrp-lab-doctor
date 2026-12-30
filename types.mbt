@@ -94,6 +94,17 @@ pub(all) struct StaticRoute {
 }
 
 ///|
+/// 一个 OSPF 进程（ospf 视图，按进程号聚合；同一进程多次进入合并）。
+/// router_id_text 为空表示这个进程没配 router-id（全局 router id 另记）。
+#derive(Debug)
+pub(all) struct OspfProcess {
+  process_id : String
+  line : Int32
+  mut router_id_text : String
+  mut router_id_line : Int32
+}
+
+///|
 /// 一个 DHCP 地址池（ip pool 视图）。
 #derive(Debug)
 pub(all) struct DhcpPool {
@@ -104,6 +115,9 @@ pub(all) struct DhcpPool {
   mut gateway_text : String
   mut gateway_value : Int64
   mut gateway_line : Int32
+  // excluded-ip-address 排除范围：(起始地址原文, 结束地址原文, 行号)，
+  // 只写一个地址时起止相同。原文保留，写错的留给检查时报。
+  mut excluded_ranges : Array[(String, String, Int32)]
 }
 
 ///|
@@ -162,6 +176,12 @@ pub(all) struct ParsedConfig {
   interfaces : Array[InterfaceConfig]
   ospf_networks : Array[OspfNetwork]
   ospf_interface_areas : Array[(String, String, Int32)]
+  ospf_processes : Array[OspfProcess]
+  // 全局 router id（system-view 的 router id / router-id）：(地址原文, 行号)
+  global_router_ids : Array[(String, Int32)]
+  // ACL rule 里的源/目的通配符：(source 或 destination, 地址原文, 通配符原文, 行号)；
+  // any 和通配符写 0 的主机规则不记（没有写反的可能）。
+  acl_rule_wildcards : Array[(String, String, String, Int32)]
   static_routes : Array[StaticRoute]
   acls_defined : Array[String]
   acl_refs : Array[(String, String, Int32)]

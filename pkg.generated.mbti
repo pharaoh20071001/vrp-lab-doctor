@@ -72,6 +72,7 @@ pub(all) struct DhcpPool {
   mut gateway_text : String
   mut gateway_value : Int64
   mut gateway_line : Int32
+  mut excluded_ranges : Array[(String, String, Int32)]
 }
 
 #derive(Eq, @debug.Debug)
@@ -156,11 +157,22 @@ pub(all) struct OspfNetwork {
 }
 
 #derive(@debug.Debug)
+pub(all) struct OspfProcess {
+  process_id : String
+  line : Int32
+  mut router_id_text : String
+  mut router_id_line : Int32
+}
+
+#derive(@debug.Debug)
 pub(all) struct ParsedConfig {
   vlans : Array[Int32]
   interfaces : Array[InterfaceConfig]
   ospf_networks : Array[OspfNetwork]
   ospf_interface_areas : Array[(String, String, Int32)]
+  ospf_processes : Array[OspfProcess]
+  global_router_ids : Array[(String, Int32)]
+  acl_rule_wildcards : Array[(String, String, String, Int32)]
   static_routes : Array[StaticRoute]
   acls_defined : Array[String]
   acl_refs : Array[(String, String, Int32)]

@@ -154,7 +154,7 @@ pub fn intent_json(config_text : String, intent_text : String) -> String {
 ///|
 /// 工具版本号。
 pub fn version() -> String {
-  "0.6.0"
+  "0.7.0"
 }
 
 ///|

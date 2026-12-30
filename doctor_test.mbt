@@ -318,7 +318,7 @@ test "ospf: network covering an interface ip passes" {
     #|interface Vlanif10
     #| ip address 192.168.10.1 255.255.255.0
     #|#
-    #|ospf 1
+    #|ospf 1 router-id 1.1.1.1
     #| area 0.0.0.0
     #|  network 192.168.10.0 0.0.0.255
     #|
@@ -354,7 +354,7 @@ test "ospf: multiple areas warn, interface area mismatch warns" {
       #| ip address 192.168.20.1 24
       #| ospf enable 1 area 0.0.0.9
       #|#
-      #|ospf 1
+      #|ospf 1 router-id 1.1.1.1
       #| area 0.0.0.0
       #|  network 192.168.10.0 0.0.0.255
       #| area 0.0.0.1
@@ -419,7 +419,7 @@ test "examples: correct config shape passes, typical errors are caught" {
     #| ip address 192.168.10.1 255.255.255.0
     #|interface Vlanif20
     #| ip address 192.168.20.1 24
-    #|ospf 1
+    #|ospf 1 router-id 1.1.1.1
     #| area 0.0.0.0
     #|  network 192.168.10.0 0.0.0.255
     #|ip route-static 192.168.30.0 255.255.255.0 192.168.10.2
@@ -986,7 +986,7 @@ test "cli helpers: exit code, colored report, version, usage" {
   assert_true(
     @vrp-lab-doctor.report_colored("vlan batch 10\n").contains("体检通过"),
   )
-  assert_eq(@vrp-lab-doctor.version(), "0.6.0")
+  assert_eq(@vrp-lab-doctor.version(), "0.7.0")
   assert_true(@vrp-lab-doctor.cli_usage().contains("--demo"))
 }
 
@@ -1523,7 +1523,7 @@ test "check s: defined route-policy and ip-prefix pass" {
     #|route-policy RP-IN permit node 10
     #| if-match ip-prefix PL-IN
     #|#
-    #|ospf 1
+    #|ospf 1 router-id 1.1.1.1
     #| area 0.0.0.0
     #| import-route direct route-policy RP-IN
     #| filter-policy ip-prefix PL-IN import
@@ -1565,7 +1565,7 @@ test "check s: route-policy without any node warns" {
   let text =
     #|route-policy RP-EMPTY
     #|#
-    #|ospf 1
+    #|ospf 1 router-id 1.1.1.1
     #| import-route direct route-policy RP-EMPTY
     #|
   assert_eq(errors_of(text).length(), 0)
@@ -1591,7 +1591,7 @@ test "check s: definition after interface block and forward reference pass" {
   let text =
     #|interface GigabitEthernet0/0/1
     #| ip address 10.0.0.1 24
-    #|ospf 1
+    #|ospf 1 router-id 1.1.1.1
     #| import-route direct route-policy RP-LATE
     #|#
     #|route-policy RP-LATE permit node 10
@@ -1648,8 +1648,8 @@ test "intent_json: shape, counts and clean match" {
 }
 
 ///|
-test "version is 0.6.0" {
-  assert_eq(@vrp-lab-doctor.version(), "0.6.0")
+test "version is 0.7.0" {
+  assert_eq(@vrp-lab-doctor.version(), "0.7.0")
 }
 
 ///|
@@ -1809,4 +1809,219 @@ test "performance shape: 5000-line config completes with right result" {
   // 1 + 1250*4 = 5001 行；接口名重复聚合，配置本身无错
   assert_eq(@vrp-lab-doctor.check_config(out.to_string()).length(), 0)
   assert_eq(@vrp-lab-doctor.exit_code_of(out.to_string()), 0)
+}
+
+///|
+test "check v: access port with trunk allow-pass and pvid is an error" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10 20
+      #|interface GigabitEthernet0/0/1
+      #| port link-type access
+      #| port trunk allow-pass vlan 10 20
+      #|interface GigabitEthernet0/0/2
+      #| port link-type access
+      #| port trunk pvid vlan 10
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 2)
+  assert_eq(errors[0].line, 4)
+  assert_true(errors[0].message.contains("access"))
+  assert_true(errors[0].fix.contains("port default vlan 10"))
+  assert_eq(errors[1].line, 7)
+  assert_true(errors[1].message.contains("pvid"))
+}
+
+///|
+test "check v: trunk port with port default vlan is an error" {
+  let errors = errors_of(
+    (
+      #|vlan batch 10 20
+      #|interface GigabitEthernet0/0/24
+      #| port link-type trunk
+      #| port trunk allow-pass vlan 10 20
+      #| port default vlan 10
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 5)
+  assert_true(errors[0].message.contains("trunk"))
+  assert_true(errors[0].fix.contains("port trunk allow-pass vlan 10"))
+}
+
+///|
+test "check v: hybrid port and missing link-type are not flagged" {
+  let hybrid =
+    #|vlan batch 10 20
+    #|interface GigabitEthernet0/0/1
+    #| port link-type hybrid
+    #| port hybrid tagged vlan 10 20
+    #| port hybrid pvid vlan 10
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(hybrid).length(), 0)
+  // 没写 link-type 不猜模式：allow-pass 和 default vlan 都不报矛盾
+  let no_link_type =
+    #|vlan batch 10 20
+    #|interface GigabitEthernet0/0/1
+    #| port trunk allow-pass vlan 10 20
+    #|interface GigabitEthernet0/0/2
+    #| port default vlan 10
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(no_link_type).length(), 0)
+}
+
+///|
+test "check w: acl wildcard written as subnet mask is an error" {
+  let errors = errors_of(
+    (
+      #|acl number 2000
+      #| rule 5 permit source 192.168.10.0 255.255.255.0
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 2)
+  assert_true(errors[0].message.contains("通配符"))
+  assert_true(errors[0].fix.contains("source 192.168.10.0 0.0.0.255"))
+}
+
+///|
+test "check w: advanced acl destination mask is an error with network addr" {
+  let errors = errors_of(
+    (
+      #|acl number 3000
+      #| rule 5 deny ip source 192.168.10.0 0.0.0.255 destination 192.168.20.5 255.255.255.0
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("目的"))
+  // 地址写的是主机地址，修复建议顺带给出网段地址
+  assert_true(errors[0].fix.contains("destination 192.168.20.0 0.0.0.255"))
+}
+
+///|
+test "check w: correct wildcard, any and host rule pass" {
+  let text =
+    #|acl number 3000
+    #| rule 5 deny ip source 192.168.10.0 0.0.0.255 destination 192.168.20.0 0.0.0.255
+    #| rule 10 permit ip source any destination any
+    #| rule 15 permit ip source 192.168.10.5 0 destination 10.0.0.0 0.255.255.255
+    #| rule 20 permit ip source 192.168.10.0 255.255.255.255
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
+}
+
+///|
+test "check x: ospf without router-id warns" {
+  let text =
+    #|ospf 1
+    #| area 0.0.0.0
+    #|
+  let warnings = warnings_of(text)
+  assert_eq(warnings.length(), 1)
+  assert_eq(warnings[0].line, 1)
+  assert_true(warnings[0].message.contains("router-id"))
+  assert_true(warnings[0].fix.contains("router-id 1.1.1.1"))
+  assert_eq(errors_of(text).length(), 0)
+}
+
+///|
+test "check x: bad router-id values are errors" {
+  let zero = errors_of("ospf 1 router-id 0.0.0.0\n")
+  assert_eq(zero.length(), 1)
+  assert_true(zero[0].message.contains("0.0.0.0"))
+  let multicast =
+    #|ospf 1
+    #| router-id 224.0.0.1
+    #|
+  assert_eq(errors_of(multicast).length(), 1)
+  assert_eq(warnings_of(multicast).length(), 0)
+  let malformed = errors_of("router id 1.1.1\nospf 1\n")
+  assert_eq(malformed.length(), 1)
+  assert_true(malformed[0].message.contains("格式不对"))
+}
+
+///|
+test "check x: router-id in process, inline and global all pass" {
+  let inline = "ospf 1 router-id 1.1.1.1\n area 0.0.0.0\n"
+  assert_eq(@vrp-lab-doctor.check_config(inline).length(), 0)
+  let in_view =
+    #|ospf 1
+    #| router-id 1.1.1.1
+    #| area 0.0.0.0
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(in_view).length(), 0)
+  let global =
+    #|router id 1.1.1.1
+    #|ospf 1
+    #| area 0.0.0.0
+    #|ospf 2
+    #| area 0.0.0.1
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(global).length(), 0)
+}
+
+///|
+test "check y: excluded range outside pool subnet is an error" {
+  let errors = errors_of(
+    (
+      #|dhcp enable
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #| dhcp select global
+      #|ip pool vlan10
+      #| network 192.168.10.0 mask 255.255.255.0
+      #| gateway-list 192.168.10.1
+      #| excluded-ip-address 192.168.20.1 192.168.20.10
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_eq(errors[0].line, 9)
+  assert_true(errors[0].message.contains("不在地址池网段"))
+  assert_true(errors[0].fix.contains("excluded-ip-address 192.168.10.1"))
+}
+
+///|
+test "check y: excluded range reversed is an error" {
+  let errors = errors_of(
+    (
+      #|dhcp enable
+      #|vlan batch 10
+      #|interface Vlanif10
+      #| ip address 192.168.10.1 24
+      #| dhcp select global
+      #|ip pool vlan10
+      #| network 192.168.10.0 mask 255.255.255.0
+      #| gateway-list 192.168.10.1
+      #| excluded-ip-address 192.168.10.10 192.168.10.1
+      #|
+    ),
+  )
+  assert_eq(errors.length(), 1)
+  assert_true(errors[0].message.contains("写反"))
+  assert_true(
+    errors[0].fix.contains("excluded-ip-address 192.168.10.1 192.168.10.10"),
+  )
+}
+
+///|
+test "check y: excluded range inside pool subnet passes" {
+  let text =
+    #|dhcp enable
+    #|vlan batch 10
+    #|interface Vlanif10
+    #| ip address 192.168.10.1 24
+    #| dhcp select global
+    #|ip pool vlan10
+    #| network 192.168.10.0 mask 255.255.255.0
+    #| gateway-list 192.168.10.1
+    #| excluded-ip-address 192.168.10.1 192.168.10.10
+    #| excluded-ip-address 192.168.10.254
+    #|
+  assert_eq(@vrp-lab-doctor.check_config(text).length(), 0)
 }

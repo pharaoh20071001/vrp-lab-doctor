@@ -1,4 +1,4 @@
-// ---------- 五类检查 ----------
+// ---------- 单机检查（25 类） ----------
 
 ///|
 fn error_diag(line : Int32, message : String, fix : String) -> Diagnostic {
@@ -1314,6 +1314,253 @@ fn check_ssh_login(
 }
 
 ///|
+/// 32 位数值转点分十进制文本，给修复建议拼地址用。
+fn ipv4_text(value : Int64) -> String {
+  let a = value / 16777216
+  let b = value % 16777216 / 65536
+  let c = value % 65536 / 256
+  let d = value % 256
+  "\{a}.\{b}.\{c}.\{d}"
+}
+
+///|
+/// 检查 v：接口 link-type 与 VLAN 配置矛盾。
+/// - access 口配了 port trunk allow-pass / port trunk pvid（trunk 命令在
+///   access 口上不生效，设备会拒绝或忽略，放行的 VLAN 全过不去）
+/// - trunk 口配了 port default vlan（default vlan 是 access 口的命令，
+///   trunk 口上不生效）
+/// hybrid 口两种写法都合法、没写 link-type 的口不猜，都不报。
+fn check_link_type_conflicts(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for iface in config.interfaces {
+    if iface.link_type == "access" {
+      if iface.allow_all || iface.allow_pass.length() > 0 {
+        let vlan = if iface.allow_pass.length() > 0 {
+          iface.allow_pass[0]
+        } else {
+          10
+        }
+        diagnostics.push(
+          error_diag(
+            iface.allow_pass_line,
+            "接口 \{iface.name} 是 access 口（port link-type access），却配了 port trunk allow-pass。allow-pass 是 trunk 口的命令，在 access 口上不生效，这个口只能通 port default vlan 指定的那一个 VLAN，其他 VLAN 的流量到这里就被拦下了。",
+            "二选一：这个口要接终端就删掉 port trunk allow-pass，敲 port default vlan \{vlan}；要接交换机就先敲 port link-type trunk 再配 allow-pass",
+          ),
+        )
+      }
+      if iface.pvid_vlan > 0 {
+        diagnostics.push(
+          error_diag(
+            iface.pvid_line,
+            "接口 \{iface.name} 是 access 口（port link-type access），却配了 port trunk pvid vlan \{iface.pvid_vlan}。pvid 是 trunk/hybrid 口的命令，在 access 口上不生效，不带标签的帧还是进 port default vlan 指定的 VLAN。",
+            "二选一：接终端就删掉 port trunk pvid，敲 port default vlan \{iface.pvid_vlan}；接交换机就先敲 port link-type trunk",
+          ),
+        )
+      }
+    } else if iface.link_type == "trunk" && iface.default_vlan > 0 {
+      diagnostics.push(
+        error_diag(
+          iface.default_vlan_line,
+          "接口 \{iface.name} 是 trunk 口（port link-type trunk），却配了 port default vlan \{iface.default_vlan}。default vlan 是 access 口的命令，在 trunk 口上不生效，VLAN \{iface.default_vlan} 没写进 allow-pass 的话照样过不去。",
+          "二选一：接交换机就删掉 port default vlan，敲 port trunk allow-pass vlan \{iface.default_vlan}（不带标签的帧归哪个 VLAN 用 port trunk pvid vlan \{iface.default_vlan}）；接终端就先敲 port link-type access",
+        ),
+      )
+    }
+  }
+}
+
+///|
+/// 检查 w：ACL 规则通配符掩码写反。
+/// ACL 的 source/destination 后面跟的是通配符（反掩码）：0 必须匹配、
+/// 1 不管，正好和子网掩码反着。学生最容易把 255.255.255.0 这种正掩码
+/// 直接抄进来，规则实际匹配的范围完全变样（只匹配末位为 0 的地址）。
+/// 只抓第一段为 255 的正掩码形状（/8 及更长，现实里写反的就是这种）；
+/// 合法通配符 0.0.0.255、any、主机规则的 0、等价于 any 的
+/// 255.255.255.255 都不报，冷门反掩码写法也不猜。
+fn check_acl_wildcards(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for (direction, addr_text, wildcard_text, line) in config.acl_rule_wildcards {
+    let wildcard = match parse_ipv4(wildcard_text) {
+      Some(v) => v
+      None => continue
+    }
+    if wildcard == 4294967295 {
+      continue // 255.255.255.255 等价于 any，是合法通配符
+    }
+    let prefix = match mask_to_prefix(wildcard_text) {
+      Some(v) => v
+      None => continue // 不是正掩码形状，是正常通配符
+    }
+    if prefix < 8 {
+      continue
+    }
+    let correct = ipv4_text(4294967295 - wildcard)
+    let direction_cn = if direction == "source" { "源" } else { "目的" }
+    // 地址本身也不是网段地址时，顺带把该写的网段地址算出来
+    let mut suggested_addr = addr_text
+    let mut addr_note = ""
+    match parse_ipv4(addr_text) {
+      Some(addr) => {
+        let network = network_of(addr, prefix)
+        if network != addr {
+          suggested_addr = ipv4_text(network)
+          addr_note = "地址也要写成网段地址 \{suggested_addr}，不要写主机地址。"
+        }
+      }
+      None => ()
+    }
+    diagnostics.push(
+      error_diag(
+        line,
+        "ACL 规则的\{direction_cn}地址 \{addr_text} 后面跟的 \{wildcard_text} 是子网掩码的写法，但 ACL 里要写通配符（反掩码）：0 表示必须匹配、1 表示不管，正好和掩码反着。这样写规则实际匹配的范围完全变样，该拦的拦不住、该放的放不了。",
+        "把通配符改成 \{correct}：\{direction} \{suggested_addr} \{correct}。\{addr_note}",
+      ),
+    )
+  }
+}
+
+///|
+/// 单个 router-id 的合法性：格式不对、0.0.0.0、组播/广播地址都当不了 ID。
+fn check_one_router_id(
+  id_text : String,
+  line : Int32,
+  where_used : String,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  match parse_ipv4(id_text) {
+    None =>
+      diagnostics.push(
+        error_diag(
+          line,
+          "\{where_used}「\{id_text}」格式不对。router-id 长得像 IP 地址，要写四段 0-255 的数字，如 1.1.1.1。",
+          "改成 router-id 1.1.1.1 这种写法（每台设备写不同的，如 2.2.2.2）",
+        ),
+      )
+    Some(value) => {
+      let first_octet = value / 16777216
+      if value == 0 ||
+        value == 4294967295 ||
+        (first_octet >= 224 && first_octet <= 239) {
+        diagnostics.push(
+          error_diag(
+            line,
+            "\{where_used} \{id_text} 是 0.0.0.0、组播或广播地址，这类地址不能当 router-id，OSPF 进程起不来或邻居建不起来。",
+            "改成 router-id 1.1.1.1 这种普通单播地址（每台设备写不同的，如 2.2.2.2）",
+          ),
+        )
+      }
+    }
+  }
+}
+
+///|
+/// 检查 x：OSPF router-id。
+/// - 配了 ospf 进程却没写 router-id（进程内和全局 router id 都没有）：
+///   设备会自己挑一个接口 IP 当 ID，接口 down 或重启后 ID 可能变，
+///   邻居跟着震荡，实验里也对不上拓扑要求，只提醒。
+/// - router-id 格式非法 / 0.0.0.0 / 组播段：错误。
+/// ospf 1 router-id X、ospf 视图内 router-id X、全局 router id X
+/// 三种写法都认；BGP 视图的 router-id 不算 OSPF 的。
+fn check_ospf_router_id(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for (id_text, line) in config.global_router_ids {
+    check_one_router_id(id_text, line, "全局 router id", diagnostics)
+  }
+  for process in config.ospf_processes {
+    if process.router_id_text != "" {
+      check_one_router_id(
+        process.router_id_text,
+        process.router_id_line,
+        "OSPF 进程 \{process.process_id} 的 router-id",
+        diagnostics,
+      )
+    } else if config.global_router_ids.length() == 0 {
+      diagnostics.push(
+        warning_diag(
+          process.line,
+          "配了 OSPF 进程 \{process.process_id}，但没写 router-id（全局 router id 也没有）。设备会自己挑一个接口 IP 当 ID，接口 down 或设备重启后 ID 可能变，邻居关系跟着震荡，实验拓扑里要求的 ID 也对不上。",
+          "进 ospf \{process.process_id} 敲 router-id 1.1.1.1（每台设备写不同的，如 2.2.2.2），或在 system-view 敲 router id 1.1.1.1",
+        ),
+      )
+    }
+  }
+}
+
+///|
+/// 检查 y：DHCP 地址池 excluded-ip-address 排除范围。
+/// - 起止写反（起始比结束大）
+/// - 排除范围不在地址池网段内（整段在外面或一部分探出去都不行，
+///   这条不生效，该排除的网关/服务器地址照样可能被分给终端撞车）
+/// 地址池网段没解析出来时不猜、不报。
+fn check_dhcp_excluded(
+  config : ParsedConfig,
+  diagnostics : Array[Diagnostic],
+) -> Unit {
+  for pool in config.dhcp_pools {
+    if pool.network_value < 0 || pool.prefix < 0 || pool.prefix > 32 {
+      continue
+    }
+    let pool_net = network_of(pool.network_value, pool.prefix)
+    let pool_end = pool_net + subnet_size(pool.prefix) - 1
+    for (start_text, end_text, line) in pool.excluded_ranges {
+      match (parse_ipv4(start_text), parse_ipv4(end_text)) {
+        (Some(start_v), Some(end_v)) => {
+          let range_text = if start_text == end_text {
+            start_text
+          } else {
+            "\{start_text} - \{end_text}"
+          }
+          if start_v > end_v {
+            diagnostics.push(
+              error_diag(
+                line,
+                "地址池 \{pool.name} 的 excluded-ip-address 起始地址 \{start_text} 比结束地址 \{end_text} 还大，起止写反了，这条排除不生效，网关这类该留出来的地址可能被分给终端撞车。",
+                "改成 excluded-ip-address \{end_text} \{start_text}",
+              ),
+            )
+          } else if start_v < pool_net || end_v > pool_end {
+            let fix = if pool.prefix <= 30 {
+              let example_lo = pool_net + 1
+              let mut example_hi = pool_net + 10
+              if example_hi > pool_end - 1 {
+                example_hi = pool_end - 1
+              }
+              if example_hi < example_lo {
+                example_hi = example_lo
+              }
+              "把排除范围改到地址池网段 \{ipv4_text(pool_net)}/\{pool.prefix} 里面，如 excluded-ip-address \{ipv4_text(example_lo)} \{ipv4_text(example_hi)}（一般排除网关和服务器占用的那一段）"
+            } else {
+              "把排除范围改到地址池网段 \{ipv4_text(pool_net)}/\{pool.prefix} 里面"
+            }
+            diagnostics.push(
+              error_diag(
+                line,
+                "地址池 \{pool.name} 的 excluded-ip-address \{range_text} 不在地址池网段 \{ipv4_text(pool_net)}/\{pool.prefix} 里面。这条排除不生效，该留出来的地址（网关、服务器）照样可能被分给终端，地址撞车就上不了网。",
+                fix,
+              ),
+            )
+          }
+        }
+        _ =>
+          diagnostics.push(
+            error_diag(
+              line,
+              "地址池 \{pool.name} 的 excluded-ip-address \{start_text} \{end_text} 里有不是合法 IPv4 的地址，这条排除不生效。",
+              "改成 excluded-ip-address 起始IP 结束IP，如 excluded-ip-address \{ipv4_text(pool_net + 1)} \{ipv4_text(pool_net + 10)}",
+            ),
+          )
+      }
+    }
+  }
+}
+
+///|
 /// 对整段配置做全部检查，结果按行号排序（同行错误排在提醒前面）。
 pub fn check_config(text : String) -> Array[Diagnostic] {
   let config = parse_config(text)
@@ -1339,6 +1586,10 @@ pub fn check_config(text : String) -> Array[Diagnostic] {
   check_route_policy(config, diagnostics)
   check_snooping_port_security(config, diagnostics)
   check_ssh_login(config, diagnostics)
+  check_link_type_conflicts(config, diagnostics)
+  check_acl_wildcards(config, diagnostics)
+  check_ospf_router_id(config, diagnostics)
+  check_dhcp_excluded(config, diagnostics)
   sort_diagnostics(diagnostics)
   diagnostics
 }
