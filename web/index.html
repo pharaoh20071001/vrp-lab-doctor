@@ -1762,7 +1762,7 @@
   if (!api) {
     $("version").textContent = "核心未加载";
     result.innerHTML = emptyState("检查核心没加载成功",
-      "请确认 index.html 和 doctor.js 在同一个文件夹里，或按 README 重新编译：moon build --target js --release cmd/web");
+      "请确认 index.html 和 doctor.js 在同一个文件夹里，或按 README 重新编译：bash scripts/build-web.sh（会自动加回许可声明头）");
     btnCheck.disabled = true;
     return;
   }
