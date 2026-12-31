@@ -574,6 +574,8 @@
     padding:0 6px;border-radius:6px;
   }
   .board-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+  #board-troubleshoot .board-grid{grid-template-columns:1.08fr .92fr;gap:14px}
+  #board-troubleshoot .board-grid>.panel:last-child{position:sticky;top:14px}
   .board-grid.wide-left{grid-template-columns:1.08fr .92fr}
   .stack{display:grid;gap:18px;align-content:start}
   .result-panel{margin-top:18px}
@@ -814,7 +816,7 @@
     flex:none;font-size:11px;font-weight:750;color:var(--faint);
     font-variant-numeric:tabular-nums;margin-top:4px;
   }
-  .cmd-list{display:grid;gap:8px;padding:2px 14px 16px;max-height:760px;overflow-y:auto;align-content:start}
+  .cmd-list{display:grid;gap:8px;padding:2px 12px 14px;max-height:calc(100vh - 230px);min-height:420px;overflow-y:auto;align-content:start}
   .cmd-row{
     appearance:none;cursor:pointer;text-align:left;width:100%;font-family:inherit;
     display:flex;align-items:center;gap:11px;
@@ -839,7 +841,9 @@
   @media (max-width:920px){
     .board-nav{top:8px;margin-bottom:18px}
     .board-nav button{flex:none;padding:10px 15px;font-size:13.5px}
-    .board-grid,.board-grid.wide-left{grid-template-columns:1fr}
+    .board-grid,.board-grid.wide-left,#board-troubleshoot .board-grid{grid-template-columns:1fr}
+    #board-troubleshoot .board-grid>.panel:last-child{position:static}
+    .cmd-list{max-height:760px;min-height:0}
     textarea.mini-code{height:260px;font-size:16px;line-height:26px}
     textarea.mini-code.intent-code{height:190px}
     .card-grid{grid-template-columns:1fr}
@@ -3666,7 +3670,7 @@ return
     ["服务状态", [16, 17, 18, 19, 20, 21, 22, 23]],
     ["系统与常用操作", [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]]
   ];
-  var cmdOpenGroups = { 0: true };
+  var cmdOpenGroups = { 0: true, 1: true };
   function cmdRow(c) {
     return '<button type="button" class="cmd-row" data-cmd="' + esc(c[0]) + '">' +
       '<span class="cmd-text">' + esc(c[0]) + "</span>" +
